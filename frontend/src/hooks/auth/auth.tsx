@@ -70,7 +70,6 @@ export function useAuthInner() {
     _setLocalStorage(ls);
 
     if (!lt && pathname !== "/signup" && pathname !== "/login") {
-      console.log("No token found, redirecting to login");
       router.push("/login");
       setIsLoading(false);
       return;
