@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "common/api/api";
 import { jwtDecode } from "jwt-decode";
+import { usePathname } from "next/navigation";
 import { useRouter } from "next/router";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
@@ -17,7 +18,6 @@ type DecodedToken =
 
 const parseJWT = (token: string | null): DecodedToken => {
   if (!token) {
-    console.log("[Auth] parseJWT: No token provided");
     return {
       isAuthenticated: false,
       userId: null,
@@ -26,22 +26,11 @@ const parseJWT = (token: string | null): DecodedToken => {
 
   try {
     const decoded = jwtDecode(token);
-    console.log("[Auth] parseJWT: Decoded token:", decoded);
 
-    const iat = decoded.iat ? new Date(decoded.iat * 1000) : null;
     const exp = decoded.exp ? new Date(decoded.exp * 1000) : null;
     const userId = decoded.sub || null;
 
-    console.log("[Auth] parseJWT: Extracted claims:", {
-      iat: iat?.toISOString(),
-      exp: exp?.toISOString(),
-      userId,
-      now: new Date().toISOString(),
-      isExpired: exp ? exp < new Date() : "no exp"
-    });
-
     if (!exp || !userId) {
-      console.log("[Auth] parseJWT: Missing required claims (exp or sub)");
       return {
         isAuthenticated: false,
         userId: null,
@@ -49,20 +38,17 @@ const parseJWT = (token: string | null): DecodedToken => {
     }
 
     if (exp && exp < new Date()) {
-      console.log("[Auth] parseJWT: Token is expired");
       return {
         isAuthenticated: false,
         userId: null,
       };
     }
 
-    console.log("[Auth] parseJWT: Token is valid");
     return {
       isAuthenticated: true,
       userId,
     };
   } catch (error) {
-    console.log("[Auth] parseJWT: Error decoding token:", error);
     return {
       isAuthenticated: false,
       userId: null,
@@ -75,30 +61,27 @@ export function useAuthInner() {
   const [token, setToken] = useState<string | null>(null);
   const [_localStorage, _setLocalStorage] = useState<Storage>();
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
     const ls = window.localStorage;
     const lt = ls.getItem("artemis_auth_token") ?? "";
 
-    console.log("[Auth] Initializing auth hook, token from localStorage:", lt ? "present" : "absent");
-
     _setLocalStorage(ls);
 
-    if (!lt) {
-      console.log("[Auth] No token found, redirecting to login");
+    if (!lt && pathname !== "/signup" && pathname !== "/login") {
+      console.log("No token found, redirecting to login");
       router.push("/login");
       setIsLoading(false);
       return;
     }
 
-    console.log("[Auth] Token found, setting token state");
     setToken(lt);
     setIsLoading(false);
   }, [router]);
 
   const { isAuthenticated, userId } = useMemo(() => {
     const result = parseJWT(token);
-    console.log("[Auth] Parsed JWT:", { token: token ? "present" : "null", isAuthenticated: result.isAuthenticated, userId: result.userId });
     return result;
   }, [token]);
 

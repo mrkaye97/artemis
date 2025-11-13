@@ -55,7 +55,6 @@ export const useWorkEnvironmentPreferences = () => {
   const queryClient = useQueryClient();
   const workEnvironmentRoute = "/api/preferences/work-environment";
 
-  console.log("isAuthenticated", isAuthenticated, "isLoading", isLoading);
   const workEnvironmentPreferencesQuery = apiClient.useQuery(
     "get",
     workEnvironmentRoute,
