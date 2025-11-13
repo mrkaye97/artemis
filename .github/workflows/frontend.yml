@@ -1,0 +1,72 @@
+name: ci-frontend
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - frontend/**
+      - .github/**
+  pull_request:
+    paths:
+      - frontend/**
+      - .github/**
+concurrency:
+  group: "${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}"
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./frontend
+    env:
+      DOTENVENC_PASS: "${{ secrets.DOTENVENC_PASS }}"
+    steps:
+      - uses: actions/checkout@v3
+      - name: Set up Node 20
+        uses: actions/setup-node@v3
+        with:
+          node-version: 20
+      - uses: actions/cache@v4
+        name: Create cache
+        with:
+          path: frontend/yarn.lock
+          key: yarn-lock-test-${{ hashFiles('**/yarn.lock') }}
+      - name: Install dependencies
+        run: yarn install
+      - name: Prettier
+        run: npx prettier . --check
+      - name: Lint
+        run: yarn run lint
+      - name: Compile TS
+        run: npx tsc
+  deploy-frontend:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    needs: [test]
+    env:
+      DIGITALOCEAN_ACCESS_TOKEN: "${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}"
+      DIGITALOCEAN_FRONTEND_APP_ID: "${{ secrets.DIGITALOCEAN_FRONTEND_APP_ID }}"
+      DOTENVENC_PASS: "${{ secrets.DOTENVENC_PASS }}"
+    defaults:
+      run:
+        working-directory: ./frontend
+    steps:
+      - uses: actions/checkout@v3
+      - name: Install doctl
+        uses: digitalocean/action-doctl@v2
+        with:
+          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+      - name: Log in to DigitalOcean Container Registry with short-lived credentials
+        run: doctl registry login --expiry-seconds 1200
+      - name: Update App Spec
+        run: >-
+          ./scripts/create-app-spec.sh
+
+          doctl apps update ${{ secrets.DIGITALOCEAN_FRONTEND_APP_ID }} --spec app-spec.yaml
+
+          rm -rf app-spec.yaml
+
+          doctl apps create-deployment ${{ secrets.DIGITALOCEAN_FRONTEND_APP_ID }} --force-rebuild

@@ -1,0 +1,222 @@
+import Link from "next/link";
+import { components } from "types/schema";
+import { HeroIconOption, HeroIcon } from "components/base/icons";
+import { Button } from "components/ui/button";
+import PostingCard from "./postingCard";
+import {
+  useCompanyPreferences,
+  UserPreferenceStatusEnum,
+} from "hooks/api/preferences";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/router";
+import DOMPurify from "dompurify";
+import { useAuth } from "hooks/auth/auth";
+
+type Posting = components["schemas"]["PostingWithCompany"];
+
+type PostingProp = { posting: Posting };
+
+type DetailViewProps = PostingProp;
+
+export function CompanyMetadataLine({
+  value,
+  icon,
+  href,
+}: {
+  value: string | number | null | undefined;
+  href?: string;
+  icon: HeroIconOption;
+}) {
+  return (
+    value && (
+      <div className="container flex flex-row items-center gap-x-2 px-0 py-1">
+        <HeroIcon option={icon} classes={[]} />
+        {href ? (
+          <Link
+            href={href}
+            target={"_blank"}
+            style={{
+              textDecoration: "underline",
+            }}
+          >
+            <p>{value}</p>
+          </Link>
+        ) : (
+          <p>{value}</p>
+        )}
+      </div>
+    )
+  );
+}
+
+type CompanyPreferenceButtonsProps = Pick<
+  PostingProp["posting"]["company"],
+  "id" | "name"
+>;
+
+export function CompanyPreferenceButtons({
+  id,
+  name,
+}: CompanyPreferenceButtonsProps) {
+  const [status, setStatus] = useState<UserPreferenceStatusEnum | null>(null);
+  const router = useRouter();
+  const { createAuthHeader } = useAuth();
+
+  const {
+    data: _companyPreferences,
+    isLoading,
+    deleteMutation,
+    createMutation,
+  } = useCompanyPreferences();
+
+  const companyPreferences = _companyPreferences || [];
+
+  useEffect(() => {
+    if (isLoading) return;
+
+    setStatus(
+      companyPreferences.find((p) => p.company_id === id)?.status || null,
+    );
+  }, [isLoading, id]);
+
+  async function handleChange({
+    currentStatus,
+    targetStatus,
+  }: {
+    currentStatus: UserPreferenceStatusEnum | null;
+    targetStatus: UserPreferenceStatusEnum;
+  }) {
+    if (currentStatus !== targetStatus) {
+      setStatus(targetStatus);
+      await createMutation.mutateAsync({
+        body: {
+          company_id: id,
+          status: targetStatus,
+        },
+        headers: createAuthHeader(),
+      });
+    } else {
+      setStatus(null);
+      await deleteMutation.mutateAsync({
+        params: {
+          query: {
+            company_id: id,
+          },
+        },
+        headers: createAuthHeader(),
+      });
+    }
+  }
+
+  return (
+    <div className="container flex w-full flex-col gap-y-2 p-0">
+      <Button
+        variant="outlined"
+        onClick={async () =>
+          handleChange({
+            currentStatus: status,
+            targetStatus: "FAVORITED",
+          })
+        }
+      >
+        <HeroIcon
+          option={
+            status === "FAVORITED"
+              ? HeroIconOption.HeartSolid
+              : HeroIconOption.HeartOutlined
+          }
+          classes={[
+            status === "FAVORITED" ? ["fill-red", "text-red"].join(" ") : "",
+          ]}
+        />
+        {status === "FAVORITED" ? "Un-favorite " + name : "Favorite " + name}
+      </Button>
+      <Button
+        variant="outlined"
+        onClick={async () =>
+          handleChange({
+            currentStatus: status,
+            targetStatus: "EXCLUDED",
+          })
+        }
+      >
+        <HeroIcon
+          option={HeroIconOption.EyeSlashOutlined}
+          classes={[
+            status === "EXCLUDED"
+              ? ["fill-slate-500", "text-slate-500"].join(" ")
+              : "",
+          ]}
+        />
+        {status === "EXCLUDED" ? "Un-exclude " + name : "Exclude " + name}
+      </Button>
+      <Button
+        variant="outlined"
+        onClick={() => {
+          router.push(`/companies/${id}/jobs`);
+        }}
+      >
+        View all jobs at {name}
+      </Button>
+    </div>
+  );
+}
+
+function CompanyDetailPane({ posting }: PostingProp) {
+  return (
+    <div className="container w-full flex-1 flex-col rounded-md border border-brand-primary bg-white p-4 md:flex md:max-w-[33%] md:px-8">
+      <div className="mb-4 flex flex-row items-center gap-x-2 pt-2">
+        <div className="zen-h4">{posting.company.name}</div>
+      </div>
+      <CompanyMetadataLine
+        href={posting.company.site_url}
+        value={posting.company.site_url
+          .replace("http://", "")
+          .replace("https://", "")}
+        icon={HeroIconOption.Link}
+      />
+      {posting.company.description && (
+        <div className="overflow-y-auto pt-4">
+          <p className="zen-emphasis1">Overview</p>
+          <p className="zen-body1">{posting.company.description}</p>
+        </div>
+      )}
+      <div className="mt-4 gap-y-4 overflow-y-auto">
+        <p className="zen-emphasis1 mb-2">Actions</p>
+        <CompanyPreferenceButtons
+          id={posting.company.id}
+          name={posting.company.name}
+        />
+      </div>
+    </div>
+  );
+}
+
+function DetailPanes({ posting }: PostingProp) {
+  return (
+    <div className="mt-1 flex w-full flex-col gap-2 py-2 md:flex-row md:px-0 xl:m-auto">
+      {posting.content__html && (
+        <div className="flex flex-[2] flex-col gap-y-8 overflow-y-auto rounded-md border border-brand-primary bg-white px-4 py-6 md:max-w-[66%] md:px-8">
+          <div
+            dangerouslySetInnerHTML={{
+              __html: DOMPurify.sanitize(posting.content__html),
+            }}
+            className=""
+          />
+        </div>
+      )}
+      <CompanyDetailPane posting={posting} />
+    </div>
+  );
+}
+
+export default function DetailView({ posting }: DetailViewProps) {
+  return (
+    <div className="container flex w-full flex-col items-center justify-center px-0 py-4 md:px-0">
+      <div className="w-full px-0 md:flex-row">
+        <PostingCard posting={posting} includeEmptyDiv={false} view="detail" />
+      </div>
+      <DetailPanes posting={posting} />
+    </div>
+  );
+}

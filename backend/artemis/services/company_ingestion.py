@@ -1,0 +1,85 @@
+import instructor
+from bs4 import BeautifulSoup
+from openai import AsyncOpenAI
+
+from artemis.config import settings
+from artemis.types.internal.posting_parsing import JobPosting
+
+openai_client = instructor.patch(AsyncOpenAI(api_key=settings.openai_api_key))
+
+
+def _format_posting(html: str, index: int) -> str:
+    content = BeautifulSoup(html, "html.parser").get_text("\n")
+    return f"""
+        Posting #{index}:
+
+        ```
+        {content}
+        ```
+    """
+
+
+async def create_company_description(
+    name: str, postings: list[JobPosting]
+) -> str | None:
+    posting_contents = "\n".join(
+        [
+            _format_posting(posting.content__html, ix)
+            for ix, posting in enumerate(postings)
+            if posting.content__html
+        ]
+    )
+
+    try:
+        completion = await openai_client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[
+                {
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": f"""
+                                You're an expert on {name} and your job is to write a useful, informative, interesting, and approachable description of {name} to help job seekers understand what they do, learn more about them, and decide if they're interested in applying to a role there. Your task is that you will be given a couple of example job postings at {name}, and you should write a description of {name} (what they do, what their mission is, what their values are, etc.) that is engaging and helpful.
+
+                                You must follow the following instructions:
+
+                                1. It should not sound like a sales pitch for {name}, and the tone should be neutral and informative.
+                                2. This description will be shown directly to job seekers on our website, which is a third-party job board that helps job hunters find relevant jobs to them with no promotional content, spam, etc.
+                                3. You're an expert, so your tone should be definitive and confident.
+                                4. The description should be brief (think 100-200 words) and to the point, and it must only be a single paragraph.
+                                5. Don't write any random tidbits or trivia - that's not the point of these descriptions.
+                                6. You shouldn't use terms like "is an innovative company focused on X" or anything - if you want to say something like that, just say "Foobar is focused on X".
+                                7. To reiterate, you should NOT say something like "Klaviyo is a company focused on email marketing ..." - Just say "Klaviyo is an email marketing platform ...".
+                                8. Please use language like "focused on" sparingly. It's very formal and sounds very consulting-y.
+                                9. Your description must be in English.
+
+                                Here is an example of a good company description for Klaviyo, as an example:
+
+                                ```
+                                Klaviyo is a marketing automation platform helping creators own their destiny. Klaviyo provides a suite of tools, ranging from email, SMS, customer data platform, and more to help businesses grow by making it easy for them to engage with their customers, drive engagement, and drive sales. Klaviyo is trusted by over 100,000 brands, from mom and pop shops to larger names like Patagonia and Marine Layer, to help them grow their businesses and connect with their customers.
+                                ```
+
+                                Here's another:
+
+                                ```
+                                Strava is a social media fitness app used by millions of athletes around the world to track their workouts, connect with friends, and compete in challenges. Strava's mission is to build the most engaged community of athletes in the world, and they do this by providing a platform that allows athletes to track their workouts, share their progress, and connect with other athletes. Strava is used by athletes of all levels, from beginners to professionals, and is known for its engaging challenges, leaderboards, and social features that make it easy for athletes to connect with each other and stay motivated.
+                                ```
+
+                                To help you, here are a few job postings from the company's website that you can use to get a sense of what the company does:
+
+                                ```
+                                {posting_contents}
+                                ```
+                            """,
+                        },
+                    ],
+                },
+            ],
+        )
+
+        description = completion.choices[0].message.content
+
+        return description.strip() if description else None
+    except Exception:
+        return ""

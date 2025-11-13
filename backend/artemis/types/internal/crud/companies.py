@@ -1,0 +1,105 @@
+import re
+from urllib.parse import urlparse
+from uuid import UUID
+
+from pydantic import field_validator
+
+from artemis.db.models import ATS
+from artemis.types.shared import BaseModel
+
+
+class Company(BaseModel):
+    id: UUID
+
+    name: str
+    site_url: str
+
+    description: str | None
+
+    is_favorite: bool | None
+    is_ignored: bool | None
+
+
+class CompanyBase(BaseModel):
+    name: str
+
+    ats: ATS
+    site_url: str
+
+    ats_api_url: str
+
+    board_url: str
+
+    description: str | None
+
+    last_ats_extraction_response_content_hash: str | None = None
+
+    @field_validator("name")
+    @classmethod
+    def parse_name(cls, v: str) -> str:
+        return v.strip()
+
+    @field_validator("site_url")
+    @classmethod
+    def parse_site_url(cls, v: str) -> str:
+        parsed = urlparse(v)
+
+        netloc = parsed.netloc.rstrip("/").replace("www.", "")
+
+        url = "https://" + netloc + parsed.path
+        url = url.rstrip("/")
+
+        url_after_reconstruction = urlparse(url)
+
+        if url_after_reconstruction.scheme != "https":
+            raise ValueError("Site URL must be HTTPS")
+
+        if url_after_reconstruction.params:
+            raise ValueError("Site URL must not contain params")
+
+        if url_after_reconstruction.query:
+            raise ValueError("Site URL must not contain a query")
+
+        if url_after_reconstruction.fragment:
+            raise ValueError("Site URL must not contain a fragment")
+
+        if "www." in url_after_reconstruction.netloc:
+            raise ValueError("Site URL must not contain www.")
+
+        return url
+
+    @field_validator("ats_api_url")
+    @classmethod
+    def assert_correctly_formatted_ats_api_url(cls, v: str) -> str:
+        import artemis.services.ats as ats
+
+        for system in ats.AvailableATSSystems:
+            ats_instance = system.value("https://foo.com/jobs")
+
+            pattern = re.compile(
+                ats_instance.get_api_url_constructor().replace("{}", "(.*)")
+            )
+            if bool(pattern.match(v)):
+                return v
+
+        raise ValueError(
+            "ATS API URL must match one of the `api_url_constructor` patterns in the ATSes defined."
+        )
+
+
+class CompanyCreate(CompanyBase):
+    pass
+
+
+class CompanyDoNotUseOnFrontEnd(CompanyBase):
+    id: UUID
+
+
+class CompanyUpdate(BaseModel):
+    name: str | None = None
+    site_url: str | None = None
+    ats: ATS | None = None
+    ats_api_url: str | None = None
+    board_url: str | None = None
+    description: str | None = None
+    ats_is_incorrect: bool | None = None

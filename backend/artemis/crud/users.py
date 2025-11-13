@@ -1,0 +1,88 @@
+from uuid import UUID
+
+from sqlalchemy import select, update
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from artemis.db.models import User, UserPassword
+from artemis.services.auth import hash_password
+from artemis.types.internal.crud.auth import UserRegistration
+from artemis.types.internal.crud.users import User as UserSchema
+from artemis.types.internal.crud.users import UserUpdate
+
+
+def parse_user(db_user: User) -> UserSchema:
+    return UserSchema(
+        id=db_user.id,
+        email=db_user.email,
+        preferences__maximum_years_of_experience=db_user.preferences__maximum_years_of_experience,
+        preferences__minimum_salary=db_user.preferences__minimum_salary,
+        preferences__minimum_years_of_experience=db_user.preferences__minimum_years_of_experience,
+        first_name=db_user.first_name,
+        created_at=db_user.created_at,
+    )
+
+
+async def get_user(db: AsyncSession, user_id: UUID) -> UserSchema:
+    return parse_user(
+        (await db.execute(select(User).filter(User.id == user_id))).scalar_one()
+    )
+
+
+async def get_user_by_email(db: AsyncSession, email: str) -> UserSchema | None:
+    user = await db.scalar(select(User).filter(User.email == email))
+
+    if not user:
+        return None
+
+    return parse_user(user)
+
+
+async def create_user(db: AsyncSession, registration: UserRegistration) -> UserSchema:
+    db_user = User(
+        first_name=registration.first_name,
+        email=registration.email,
+    )
+
+    db.add(db_user)
+    await db.commit()
+
+    db_user_password = UserPassword(
+        user_id=db_user.id, password_hash=hash_password(registration.password)
+    )
+    db.add(db_user_password)
+
+    await db.commit()
+
+    return parse_user(db_user)
+
+
+async def authenticate_user(
+    db: AsyncSession, email: str, password: str
+) -> UserSchema | None:
+    pw = hash_password(password)
+
+    maybe_user = (
+        await db.execute(
+            select(User)
+            .join(UserPassword, UserPassword.user_id == User.id)
+            .where(User.email == email, UserPassword.password_hash == pw)
+        )
+    ).one_or_none()
+
+    if not maybe_user:
+        return None
+
+    return parse_user(maybe_user.t[0])
+
+
+async def update_user(
+    db: AsyncSession,
+    id: UUID,
+    updates: UserUpdate,
+) -> UserSchema:
+    _updates = updates.model_dump(exclude_unset=True)
+
+    await db.execute(update(User).filter(User.id == id).values(**_updates))
+    await db.commit()
+
+    return await get_user(db, user_id=id)

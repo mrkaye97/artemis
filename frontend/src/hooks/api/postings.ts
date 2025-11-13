@@ -1,0 +1,81 @@
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { apiClient, fetchClient } from "common/api/api";
+import { useCleanPostingData } from "common/api/postings";
+import { useAuth } from "hooks/auth/auth";
+import { paths } from "types/schema";
+
+type Omit<T, K extends keyof T> = Pick<T, Exclude<keyof T, K>>;
+type DistributeOmit<T, K extends PropertyKey> = T extends unknown
+  ? K extends keyof T
+    ? Omit<T, K>
+    : T
+  : never;
+
+type PostingBodies = DistributeOmit<
+  paths["/api/postings"]["post"]["requestBody"]["content"]["application/json"],
+  "skip"
+>;
+
+export const infinitePostingsQueryKey = "get_postings";
+
+export function useInfinitePostings({
+  body,
+  enabled,
+}: {
+  body: PostingBodies;
+  enabled: boolean;
+}) {
+  const { createAuthHeader } = useAuth();
+
+  const queryResult = useInfiniteQuery({
+    queryKey: [infinitePostingsQueryKey, { ...body }],
+    queryFn: async ({ pageParam = 0 }: { pageParam?: number }) => {
+      const response = await fetchClient.POST("/api/postings", {
+        body: {
+          ...body,
+          skip: pageParam,
+        },
+        headers: createAuthHeader(),
+      });
+
+      return response.data;
+    },
+    retry: 3,
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, allPages) => {
+      if (!lastPage) {
+        return undefined;
+      }
+
+      return lastPage.postings.length === body.limit
+        ? allPages.length * body.limit
+        : undefined;
+    },
+    enabled,
+  });
+
+  const { postings, postingCount } = useCleanPostingData(queryResult.data);
+
+  return {
+    ...queryResult,
+    data: {
+      postings,
+      postingCount,
+    },
+  };
+}
+
+export function usePosting(postingId: string) {
+   const { createAuthHeader } = useAuth();
+
+   const {data, isLoading, isError} = apiClient.useQuery("get", "/api/postings/{id}", {
+    params: {
+      path: {
+        id: postingId,
+      }
+    },
+    headers: createAuthHeader(),
+   })
+
+   return {data, isLoading, isError}
+}

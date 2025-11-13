@@ -1,0 +1,106 @@
+name: ci-backend
+"on":
+  push:
+    branches:
+      - main
+    paths:
+      - backend/**
+      - .github/**
+  pull_request:
+    paths:
+      - backend/**
+      - .github/**
+concurrency:
+  group: "${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}"
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./backend
+    env:
+      DOTENVENC_PASS: "${{ secrets.DOTENVENC_PASS }}"
+    steps:
+      - uses: actions/checkout@v3
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v3
+        with:
+          python-version: "3.12"
+      - name: Install Poetry
+        uses: snok/install-poetry@v1
+        with:
+          virtualenvs-create: true
+          virtualenvs-in-project: true
+          installer-parallel: true
+      - uses: actions/cache@v3
+        name: Create cache
+        with:
+          path: backend/.venv
+          key: venv-lint-${{ hashFiles('**/poetry.lock') }}
+      - name: Install dependencies
+        if: steps.cached-poetry-dependencies.outputs.cache-hit != 'true'
+        run: poetry install --no-interaction --no-root
+      - name: Run isort
+        run: poetry run isort . --check-only --diff
+      - name: Run Black
+        run: poetry run black . --check --verbose --diff --color
+      - name: Run MyPy
+        run: poetry run mypy . --strict
+  test:
+    runs-on: ubuntu-latest
+    env:
+      PROPELAUTH_API_KEY: "${{ secrets.PROPELAUTH_API_KEY }}"
+      PROPELAUTH_AUTH_URL: "${{ secrets.PROPELAUTH_AUTH_URL }}"
+      DOTENVENC_PASS: "${{ secrets.DOTENVENC_PASS }}"
+    defaults:
+      run:
+        working-directory: ./backend
+    steps:
+      - uses: actions/checkout@v3
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v3
+        with:
+          python-version: "3.12"
+      - name: Install Poetry
+        uses: snok/install-poetry@v1
+        with:
+          virtualenvs-create: true
+          virtualenvs-in-project: true
+          installer-parallel: true
+      - uses: actions/cache@v3
+        name: Create cache
+        with:
+          path: backend/.venv
+          key: venv-test-${{ hashFiles('**/poetry.lock') }}
+      - name: Install dependencies
+        if: steps.cached-poetry-dependencies.outputs.cache-hit != 'true'
+        run: poetry install --no-interaction --no-root
+      - name: Set up Node 20
+        uses: actions/setup-node@v3
+        with:
+          node-version: 20
+      - name: Install CLI
+        working-directory: ./cli
+        run: pip install .
+      - name: Set Env Vars
+        run: |
+          env_vars=$(zcli config read --env test --add-mask)
+          for i in $env_vars; do
+              i=$(echo $i | sed 's/=.*//g')=$(echo ${i#*=} | base64 -di | base64 -di)
+              echo ::add-mask::${i#*=}
+              printf '%s\n' "$i" >> $GITHUB_ENV
+          done
+      - name: Diff Config
+        run: zcli config diff
+      - name: Install punkt
+        run: poetry run python -c "import nltk; nltk.download('punkt'); nltk.download('punkt_tab')"
+      - name: Run tests
+        run: |
+          # source .venv/bin/activate
+          zcli test
+      - name: Check TypeScript Schema
+        working-directory: .
+        run: zcli openapi check-hash
