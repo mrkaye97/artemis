@@ -18,7 +18,7 @@ services:
     ports:
       - "5442:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "postgres"]
       interval: 30s
@@ -103,6 +103,4 @@ services:
 
 volumes:
   postgres_data:
-    driver: local
   minio_data:
-    driver: local
