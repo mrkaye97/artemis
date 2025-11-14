@@ -1,4 +1,4 @@
-.PHONY: help install fmt check lint test clean openapi-generate openapi-check frontend-fmt frontend-check frontend-lint run run-no-rebuild migration migrate rollback
+.PHONY: help install fmt check lint test clean openapi-generate openapi-check frontend-fmt frontend-check frontend-lint run run-no-rebuild migration migrate rollback psql
 
 help:
 	@echo "Available targets:"
@@ -128,3 +128,6 @@ ifdef count
 else
 	cd backend && (export DATABASE_URL=postgresql://postgres:postgres@localhost:5442/artemis && poetry run alembic downgrade $(id); unset DATABASE_URL)
 endif
+
+psql:
+	psql postgresql://postgres:postgres@localhost:5442/artemis

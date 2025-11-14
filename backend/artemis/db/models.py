@@ -172,6 +172,9 @@ class Company(Base, ZenColumnsMixin):
         String(128), unique=False
     )
 
+    favicon_external_key: Mapped[str | None] = mapped_column(Text())
+    favicon_cdn_url: Mapped[str | None] = mapped_column(Text())
+
     posting = relationship("Posting", back_populates="company", cascade="all, delete")
 
     preferences__company = relationship(
