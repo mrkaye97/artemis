@@ -15,7 +15,10 @@ class Settings(BaseSettings):
 
     openai_api_key: str
 
-    model_config = SettingsConfigDict(extra="ignore", env_file=".env")
+    model_config = SettingsConfigDict(
+        extra="ignore",
+        env_file=".env",
+    )
 
 
 settings = Settings()

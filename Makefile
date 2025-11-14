@@ -1,4 +1,4 @@
-.PHONY: help install fmt check lint test clean openapi-generate openapi-check frontend-fmt frontend-check frontend-lint run run-no-rebuild
+.PHONY: help install fmt check lint test clean openapi-generate openapi-check frontend-fmt frontend-check frontend-lint run run-no-rebuild migration migrate rollback
 
 help:
 	@echo "Available targets:"
@@ -12,6 +12,11 @@ help:
 	@echo "Docker targets:"
 	@echo "  run                 - Build and run docker containers (db, artemis, web, db-migrate, worker)"
 	@echo "  run-no-rebuild      - Run docker containers without rebuilding"
+	@echo ""
+	@echo "Migration targets:"
+	@echo "  migration           - Create a new migration (usage: make migration msg='description' [auto=true])"
+	@echo "  migrate             - Run migrations to head or specific version (usage: make migrate [id=version])"
+	@echo "  rollback            - Rollback migrations (usage: make rollback [id=version|count=N])"
 	@echo ""
 	@echo "OpenAPI targets:"
 	@echo "  openapi-generate    - Generate TypeScript schema from OpenAPI spec"
@@ -88,3 +93,38 @@ run:
 
 run-no-rebuild:
 	docker compose up db artemis web db-migrate worker minio
+
+# Migration targets
+migration:
+ifndef msg
+	@echo "Error: msg parameter is required"
+	@echo "Usage: make migration msg='your migration description' [auto=true]"
+	@exit 1
+endif
+ifdef auto
+	cd backend && (export DATABASE_URL=postgresql://postgres:postgres@localhost:5442/artemis && poetry run alembic revision --autogenerate -m '$(msg)'; unset DATABASE_URL)
+else
+	cd backend && (export DATABASE_URL=postgresql://postgres:postgres@localhost:5442/artemis && poetry run alembic revision -m '$(msg)'; unset DATABASE_URL)
+endif
+
+migrate:
+	cd backend && (export DATABASE_URL=postgresql://postgres:postgres@localhost:5442/artemis && poetry run alembic upgrade $(if $(id),$(id),head); unset DATABASE_URL)
+
+rollback:
+ifeq ($(id)$(count),)
+	@echo "Error: You must specify either 'id' or 'count'"
+	@echo "Usage: make rollback id=version_id"
+	@echo "   or: make rollback count=N"
+	@exit 1
+endif
+ifneq ($(id),)
+ifneq ($(count),)
+	@echo "Error: You must specify only one of 'id' or 'count'"
+	@exit 1
+endif
+endif
+ifdef count
+	cd backend && (export DATABASE_URL=postgresql://postgres:postgres@localhost:5442/artemis && poetry run alembic downgrade -$(count); unset DATABASE_URL)
+else
+	cd backend && (export DATABASE_URL=postgresql://postgres:postgres@localhost:5442/artemis && poetry run alembic downgrade $(id); unset DATABASE_URL)
+endif
