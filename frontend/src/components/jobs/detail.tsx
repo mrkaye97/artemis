@@ -120,9 +120,9 @@ export function CompanyPreferenceButtons({
         }
       >
         {status === "FAVORITED" ? (
-          <Heart className="size-6 fill-red" fill="currentColor" />
+          <Heart className="size-6 text-accent-lime" fill="currentColor" />
         ) : (
-          <Heart className="size-6" />
+          <Heart className="size-6 text-content-secondary" />
         )}
         {status === "FAVORITED" ? "Un-favorite " + name : "Favorite " + name}
       </Button>
@@ -135,7 +135,10 @@ export function CompanyPreferenceButtons({
           })
         }
       >
-        <EyeOff className={status === "EXCLUDED" ? "size-6 fill-slate-500 text-slate-500" : "size-6"} />
+        <EyeOff
+          className={status === "EXCLUDED" ? "size-6 text-coral" : "size-6 text-content-secondary"}
+          fill={status === "EXCLUDED" ? "currentColor" : "none"}
+        />
         {status === "EXCLUDED" ? "Un-exclude " + name : "Exclude " + name}
       </Button>
       <Button

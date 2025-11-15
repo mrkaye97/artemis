@@ -287,23 +287,18 @@ async def get_posting_matches(
                         OR NOT EXISTS (
                             SELECT 1
                             FROM preferences__keyword
-                            WHERE user_id = :user_id
+                            WHERE
+                                user_id = :user_id
+                                AND status = 'FAVORITED'
                         )
                     )
-                    AND (
-                        NOT EXISTS (
-                            SELECT 1
-                            FROM preferences__keyword pk
-                            WHERE
-                                pk.user_id = :user_id
-                                AND pk.status = 'EXCLUDED'
-                                AND p.link_text ILIKE '%' || pk.keyword || '%'
-                        )
-                        OR NOT EXISTS (
-                            SELECT 1
-                            FROM preferences__keyword
-                            WHERE user_id = :user_id
-                        )
+                    AND NOT EXISTS (
+                        SELECT 1
+                        FROM preferences__keyword pk
+                        WHERE
+                            pk.user_id = :user_id
+                            AND pk.status = 'EXCLUDED'
+                            AND p.link_text ILIKE '%' || pk.keyword || '%'
                     )
                     AND p.id NOT IN (
                         SELECT posting_id
@@ -417,23 +412,18 @@ async def get_posting_matches(
                         OR NOT EXISTS (
                             SELECT 1
                             FROM preferences__keyword
-                            WHERE user_id = :user_id
+                            WHERE
+                                user_id = :user_id
+                                AND status = 'FAVORITED'
                         )
                     )
-                    AND (
-                        NOT EXISTS (
-                            SELECT 1
-                            FROM preferences__keyword pk
-                            WHERE
-                                pk.user_id = :user_id
-                                AND pk.status = 'EXCLUDED'
-                                AND p.link_text ILIKE '%' || pk.keyword || '%'
-                        )
-                        OR NOT EXISTS (
-                            SELECT 1
-                            FROM preferences__keyword
-                            WHERE user_id = :user_id
-                        )
+                    AND NOT EXISTS (
+                        SELECT 1
+                        FROM preferences__keyword pk
+                        WHERE
+                            pk.user_id = :user_id
+                            AND pk.status = 'EXCLUDED'
+                            AND p.link_text ILIKE '%' || pk.keyword || '%'
                     )
                     AND p.id NOT IN (
                         SELECT posting_id

@@ -7,7 +7,6 @@ import {
   Calendar,
   Store,
   Bookmark,
-  Ban,
   ArchiveX,
 } from "lucide-react";
 import { Button } from "components/ui/button";
@@ -127,7 +126,7 @@ function InteractionButtons({
     <div className="flex flex-row items-center gap-x-2">
       {status === "excluded" ? (
         <IconButton
-          icon={<Ban className="size-6 fill-red" fill="currentColor" />}
+          icon={<ArchiveX className="size-6 text-coral" fill="currentColor" />}
           onClick={async (event) => {
             event.stopPropagation();
             event.preventDefault();
@@ -146,7 +145,7 @@ function InteractionButtons({
         />
       ) : (
         <IconButton
-          icon={<Ban className="size-6" />}
+          icon={<ArchiveX className="size-6 text-content-secondary" />}
           onClick={async (event) => {
             event.stopPropagation();
             event.preventDefault();
@@ -165,7 +164,7 @@ function InteractionButtons({
       )}
       {status === "saved" ? (
         <IconButton
-          icon={<Bookmark className="size-6 fill-red" fill="currentColor" />}
+          icon={<Bookmark className="size-6 text-accent-lime" fill="currentColor" />}
           onClick={async (event) => {
             event.stopPropagation();
             event.preventDefault();
@@ -183,7 +182,7 @@ function InteractionButtons({
         />
       ) : (
         <IconButton
-          icon={<Bookmark className="size-6" />}
+          icon={<Bookmark className="size-6 text-content-secondary" />}
           onClick={async (event) => {
             event.stopPropagation();
             event.preventDefault();
@@ -281,13 +280,13 @@ function PostingMetadata({ posting }: PostingCardProps) {
         <div className="flex max-w-[400px] flex-1 flex-col gap-x-4 gap-y-1 p-0">
           {locationText && (
             <div className="flex flex-row items-center gap-x-2">
-              <MapPin className="size-6" />
+              <MapPin className="size-6 text-accent-lime" />
               {locationText}
             </div>
           )}
           {posting.employment_type && (
             <div className="flex flex-row items-center gap-x-2">
-              <Briefcase className="size-6" />
+              <Briefcase className="size-6 text-accent-lime" />
               {posting.employment_type}
             </div>
           )}
@@ -295,13 +294,13 @@ function PostingMetadata({ posting }: PostingCardProps) {
         <div className="flex flex-1 flex-col gap-x-4 gap-y-1 p-0 md:w-1/2">
           {posting.salary__minimum && (
             <div className="flex flex-row items-center gap-x-2">
-              <BadgeDollarSign className="size-6" />
+              <BadgeDollarSign className="size-6 text-accent-lime" />
               {formatSalary({ posting })}
             </div>
           )}
           {posting.years_of_experience && (
             <div className="flex flex-row items-center gap-x-2">
-              <Briefcase className="size-6" />
+              <Briefcase className="size-6 text-accent-lime" />
               {posting.years_of_experience}+ years
             </div>
           )}{" "}
@@ -309,7 +308,7 @@ function PostingMetadata({ posting }: PostingCardProps) {
       </div>
       {posting.is_open ? (
         <div className="flex flex-row items-center gap-x-2 md:max-w-[200px] md:justify-end">
-          <Calendar className="size-6" />
+          <Calendar className="size-6 text-accent-lime" />
           <div className="flex flex-row items-center gap-x-2">
             {reformatDate(posting.last_opened_at)}
             <NewOrRepostedBadge
