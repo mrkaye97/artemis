@@ -28,7 +28,7 @@ export default function ErrorPage({
 }: ErrorPageProps) {
   return (
     <div className="flex h-dvh w-full flex-col items-center justify-between">
-      <div className="bg-desktop-landing-background-top min-h-48 w-full pb-12 md:min-h-72 md:pb-48" />
+      <div className="min-h-48 w-full pb-12 md:min-h-72 md:pb-48" />
       <div className="flex size-full flex-col items-center justify-center gap-y-6">
         <p className="text-2xl font-semibold text-brand-primary md:text-5xl">
           {statusToMessage(statusCode)}
@@ -38,7 +38,7 @@ export default function ErrorPage({
           {buttonText}
         </Button>
       </div>
-      <div className="bg-desktop-landing-background-bottom min-h-48 w-full pt-12 md:min-h-72 md:pt-48" />
+      <div className="min-h-48 w-full pt-12 md:min-h-72 md:pt-48" />
     </div>
   );
 }

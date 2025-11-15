@@ -70,7 +70,7 @@ export function PreferenceSelectorToggle({
       onPressedChange={(event) => {
         handleChange(event.valueOf());
       }}
-      className="border-surface-tertiary text-text-primary data-[state=on]:text-text-primary rounded-2xl border bg-transparent font-normal hover:bg-surface-brand-100 data-[state=on]:border-2 data-[state=on]:border-brand-primary data-[state=on]:bg-surface-brand-100 md:hover:bg-surface-brand-100"
+      className="border-surface-tertiary text-primary data-[state=on]:text-primary rounded-2xl border bg-transparent font-normal hover:bg-surface-brand-100 data-[state=on]:border-2 data-[state=on]:border-brand-primary data-[state=on]:bg-surface-brand-100 md:hover:bg-surface-brand-100"
     >
       {label}
     </Toggle>
@@ -214,8 +214,8 @@ export function NoStatuses({
   label: string;
 }) {
   return (
-    <div className="rounded-xl border border-[#0000001f] bg-[#FAFAFA] p-4 md:w-[440px]">
-      <p className="artemis-body2 text-center">{`You don't have any ${status.toLowerCase()} ${label.toLowerCase()}`}</p>
+    <div className="border-surface-tertiary rounded-xl border bg-surface-secondary p-4 md:w-[440px]">
+      <p className="artemis-body2 text-center text-content-secondary">{`You don't have any ${status.toLowerCase()} ${label.toLowerCase()}`}</p>
     </div>
   );
 }
