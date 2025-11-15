@@ -86,7 +86,10 @@ export function interactionStatusToLabel(status: InteractionStatus) {
 
 export function usePostingView() {
   const location = useLocation();
-  const search = useSearch({ strict: false }) as { status?: string; since?: string };
+  const search = useSearch({ strict: false }) as {
+    status?: string;
+    since?: string;
+  };
   const statusParam = search.status || null;
   const sinceParam = search.since || null;
 

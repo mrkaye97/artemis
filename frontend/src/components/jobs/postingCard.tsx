@@ -124,7 +124,7 @@ function InteractionButtons({
     <div className="flex flex-row items-center gap-x-2">
       {status === "excluded" ? (
         <IconButton
-          icon={<ArchiveX className="size-6 text-coral" fill="currentColor" />}
+          icon={<ArchiveX className="text-coral size-6" fill="currentColor" />}
           onClick={async (event) => {
             event.stopPropagation();
             event.preventDefault();
@@ -162,7 +162,9 @@ function InteractionButtons({
       )}
       {status === "saved" ? (
         <IconButton
-          icon={<Bookmark className="size-6 text-accent-lime" fill="currentColor" />}
+          icon={
+            <Bookmark className="size-6 text-accent-lime" fill="currentColor" />
+          }
           onClick={async (event) => {
             event.stopPropagation();
             event.preventDefault();
@@ -196,11 +198,7 @@ function InteractionButtons({
           }}
         />
       )}
-      <a
-        href={posting.link_href}
-        target={"_blank"}
-        rel={"noopener noreferrer"}
-      >
+      <a href={posting.link_href} target={"_blank"} rel={"noopener noreferrer"}>
         <Button
           onClick={(event) => {
             event.stopPropagation();

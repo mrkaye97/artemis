@@ -1,18 +1,18 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { usePosting } from 'hooks/api/postings'
-import { JobDetailPageUI } from 'components/jobs/pages/detail'
-import Layout from 'components/layouts/layout'
+import { createFileRoute } from "@tanstack/react-router";
+import { usePosting } from "hooks/api/postings";
+import { JobDetailPageUI } from "components/jobs/pages/detail";
+import Layout from "components/layouts/layout";
 
 function Jobs() {
-  const { posting } = Route.useParams()
+  const { posting } = Route.useParams();
 
-  const { isLoading, data } = usePosting(posting)
+  const { isLoading, data } = usePosting(posting);
 
   if (!data) {
-    return null
+    return null;
   }
 
-  const postings = data.postings
+  const postings = data.postings;
 
   return (
     <JobDetailPageUI
@@ -21,7 +21,7 @@ function Jobs() {
       isFetched={true}
       fetchNextPage={() => {}}
     />
-  )
+  );
 }
 
 function PostingPage() {
@@ -29,9 +29,9 @@ function PostingPage() {
     <Layout showNav>
       <Jobs />
     </Layout>
-  )
+  );
 }
 
-export const Route = createFileRoute('/postings/$posting')({
+export const Route = createFileRoute("/postings/$posting")({
   component: PostingPage,
-})
+});

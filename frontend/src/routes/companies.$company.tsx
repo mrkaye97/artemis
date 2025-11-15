@@ -1,21 +1,21 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { ExternalLink } from 'lucide-react'
-import { useCompany } from 'hooks/api/companies'
+import { createFileRoute } from "@tanstack/react-router";
+import { ExternalLink } from "lucide-react";
+import { useCompany } from "hooks/api/companies";
 
 import {
   CompanyMetadataLine,
   CompanyPreferenceButtons,
-} from 'components/jobs/detail'
-import Layout from 'components/layouts/layout'
-import { CompanyFavicon } from 'components/jobs/postingCard'
+} from "components/jobs/detail";
+import Layout from "components/layouts/layout";
+import { CompanyFavicon } from "components/jobs/postingCard";
 
 function CompanyPage() {
-  const { company } = Route.useParams()
+  const { company } = Route.useParams();
 
-  const { data: companyMetadata, isLoading, isError } = useCompany(company)
+  const { data: companyMetadata, isLoading, isError } = useCompany(company);
 
   if (isLoading || !companyMetadata || isError) {
-    return <div />
+    return <div />;
   }
 
   return (
@@ -29,8 +29,8 @@ function CompanyPage() {
         <CompanyMetadataLine
           href={companyMetadata.site_url}
           value={companyMetadata.site_url
-            .replace('http://', '')
-            .replace('https://', '')}
+            .replace("http://", "")
+            .replace("https://", "")}
           icon={ExternalLink}
         />
         {companyMetadata.description && (
@@ -48,9 +48,9 @@ function CompanyPage() {
         </div>
       </div>
     </Layout>
-  )
+  );
 }
 
-export const Route = createFileRoute('/companies/$company')({
+export const Route = createFileRoute("/companies/$company")({
   component: CompanyPage,
-})
+});

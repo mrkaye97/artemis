@@ -89,9 +89,7 @@ export default function LocationPreferences() {
     (option: AutocompleteOption, selectedIds: string[]) => (
       <div className="container flex flex-row items-center justify-between p-1 hover:bg-surface-brand-100">
         <p className="artemis-body2 p-1">{option.label}</p>
-        {selectedIds.includes(option.value) && (
-          <Check className="h-4 w-4" />
-        )}
+        {selectedIds.includes(option.value) && <Check className="h-4 w-4" />}
       </div>
     ),
     [],

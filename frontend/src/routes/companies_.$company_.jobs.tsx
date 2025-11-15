@@ -1,12 +1,12 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { useInfinitePostings } from 'hooks/api/postings'
-import { JobsPage } from 'components/jobs/jobPage'
-import { usePostingView } from 'hooks/postings/view'
-import Layout from 'components/layouts/layout'
+import { createFileRoute } from "@tanstack/react-router";
+import { useInfinitePostings } from "hooks/api/postings";
+import { JobsPage } from "components/jobs/jobPage";
+import { usePostingView } from "hooks/postings/view";
+import Layout from "components/layouts/layout";
 
 function Jobs() {
-  const { company } = Route.useParams()
-  const { since } = usePostingView()
+  const { company } = Route.useParams();
+  const { since } = usePostingView();
 
   const {
     fetchNextPage,
@@ -17,16 +17,16 @@ function Jobs() {
     data,
   } = useInfinitePostings({
     body: {
-      query_type: 'single_company',
+      query_type: "single_company",
       limit: 50,
       company_id: company,
       since,
     },
-    enabled: company !== '',
-  })
+    enabled: company !== "",
+  });
 
   if (isLoading) {
-    return <div />
+    return <div />;
   }
   return (
     <JobsPage
@@ -41,7 +41,7 @@ function Jobs() {
         hasNextPage
       }
     />
-  )
+  );
 }
 
 function CompanyJobsPage() {
@@ -49,9 +49,9 @@ function CompanyJobsPage() {
     <Layout showNav>
       <Jobs />
     </Layout>
-  )
+  );
 }
 
-export const Route = createFileRoute('/companies/$company/jobs')({
+export const Route = createFileRoute("/companies_/$company_/jobs")({
   component: CompanyJobsPage,
-})
+});

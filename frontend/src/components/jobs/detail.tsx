@@ -136,7 +136,11 @@ export function CompanyPreferenceButtons({
         }
       >
         <EyeOff
-          className={status === "EXCLUDED" ? "size-6 text-coral" : "size-6 text-content-secondary"}
+          className={
+            status === "EXCLUDED"
+              ? "text-coral size-6"
+              : "size-6 text-content-secondary"
+          }
           fill={status === "EXCLUDED" ? "currentColor" : "none"}
         />
         {status === "EXCLUDED" ? "Un-exclude " + name : "Exclude " + name}
@@ -144,7 +148,7 @@ export function CompanyPreferenceButtons({
       <Button
         variant="outlined"
         onClick={() => {
-          navigate({ to: `/companies/${id}/jobs` });
+          navigate({ to: "/companies/$company/jobs", params: { company: id } });
         }}
       >
         View all jobs at {name}

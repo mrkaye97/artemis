@@ -87,7 +87,11 @@ function CompanyLinkArea({ name, id, favicon_external_key }: Company) {
   const { handleOpenChange } = usePreferencePopoverStore();
 
   return (
-    <Link to={`/companies/${id}`} onClick={() => handleOpenChange(false)}>
+    <Link
+      to="/companies/$company"
+      params={{ company: id }}
+      onClick={() => handleOpenChange(false)}
+    >
       <div className="flex flex-row items-center justify-start gap-x-2 px-1">
         <CompanyFavicon faviconKey={favicon_external_key} />
         <p>{name}</p>

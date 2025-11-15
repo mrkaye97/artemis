@@ -116,7 +116,8 @@ export function JobsPage({
               p && (
                 <Link
                   key={p.id}
-                  to={`/postings/${p.id}`}
+                  to="/postings/$posting"
+                  params={{ posting: p.id }}
                   target="_blank"
                 >
                   <PostingCard

@@ -158,7 +158,10 @@ export function FavoriteExcludeAutocompleteOption({
             }}
           >
             <EyeOff
-              className={cn("size-6", status === "EXCLUDED" ? "text-coral" : "text-content-secondary")}
+              className={cn(
+                "size-6",
+                status === "EXCLUDED" ? "text-coral" : "text-content-secondary",
+              )}
               fill={status === "EXCLUDED" ? "currentColor" : "none"}
             />
           </Button>
@@ -177,7 +180,12 @@ export function FavoriteExcludeAutocompleteOption({
             }}
           >
             <Heart
-              className={cn("size-6", status === "FAVORITED" ? "text-accent-lime" : "text-content-secondary")}
+              className={cn(
+                "size-6",
+                status === "FAVORITED"
+                  ? "text-accent-lime"
+                  : "text-content-secondary",
+              )}
               fill={status === "FAVORITED" ? "currentColor" : "none"}
             />
           </Button>
