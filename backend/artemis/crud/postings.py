@@ -188,70 +188,107 @@ async def get_posting_matches(
     match status:
         case PostingMatchStatus.ALL:
             query = """
-                SELECT *
-                FROM posting p
-                WHERE
-                    p.is_open
-                    AND p.company_id NOT IN (
-                        SELECT company_id
-                        FROM preferences__company
-                        WHERE
-                            user_id = :user_id
-                            AND status <> 'EXCLUDED'
-                    )
-                    AND (
-                        p.country_id = (
-                            SELECT country_id
-                            FROM preferences__country
-                            WHERE user_id = :user_id
-                            LIMIT 1
+                WITH candidates AS (
+                    SELECT *
+                    FROM posting p
+                    WHERE
+                        p.is_open
+                        AND p.company_id NOT IN (
+                            SELECT company_id
+                            FROM preferences__company
+                            WHERE
+                                user_id = :user_id
+                                AND status <> 'EXCLUDED'
                         )
-                        OR NOT EXISTS (
-                            SELECT 1
-                            FROM preferences__country
-                            WHERE user_id = :user_id
+                        AND (
+                            p.country_id = (
+                                SELECT country_id
+                                FROM preferences__country
+                                WHERE user_id = :user_id
+                                LIMIT 1
+                            )
+                            OR NOT EXISTS (
+                                SELECT 1
+                                FROM preferences__country
+                                WHERE user_id = :user_id
+                            )
                         )
-                    )
-                    AND (
-                        p.job_title_synonym_id IN (
-                            SELECT s.id
-                            FROM job_title_synonym s
-                            JOIN job_title t ON s.job_title_id = t.id
-                            WHERE t.id IN (
-                                SELECT job_title_id
+                        AND (
+                            p.job_title_synonym_id IN (
+                                SELECT s.id
+                                FROM job_title_synonym s
+                                JOIN job_title t ON s.job_title_id = t.id
+                                WHERE t.id IN (
+                                    SELECT job_title_id
+                                    FROM preferences__job_title
+                                    WHERE user_id = :user_id
+                                )
+                            )
+                            OR NOT EXISTS (
+                                SELECT 1
                                 FROM preferences__job_title
                                 WHERE user_id = :user_id
                             )
                         )
-                        OR NOT EXISTS (
-                            SELECT 1
-                            FROM preferences__job_title
-                            WHERE user_id = :user_id
+                        AND (
+                            p.employment_type_id IN (
+                                SELECT employment_type_id
+                                FROM preferences__employment_type
+                                WHERE user_id = :user_id
+                            ) OR NOT EXISTS (
+                                SELECT 1
+                                FROM preferences__employment_type
+                                WHERE user_id = :user_id
+                            )
                         )
-                    )
-                    AND (
-                        p.employment_type_id IN (
-                            SELECT employment_type_id
-                            FROM preferences__employment_type
-                            WHERE user_id = :user_id
-                        ) OR NOT EXISTS (
-                            SELECT 1
-                            FROM preferences__employment_type
-                            WHERE user_id = :user_id
+                        AND (
+                            p.work_environment_id IN (
+                                SELECT work_environment_id
+                                FROM preferences__work_environment
+                                WHERE user_id = :user_id
+                            ) OR NOT EXISTS (
+                                SELECT 1
+                                FROM preferences__work_environment
+                                WHERE user_id = :user_id
+                            )
                         )
+                ), posting_cities AS (
+                    SELECT DISTINCT c.id, c.name, c.latitude, c.longitude, c.country_id, c.geo_subdivision_id
+                    FROM city c
+                    WHERE c.id IN (
+                        SELECT city_id
+                        FROM candidates
                     )
-                    AND (
-                        p.work_environment_id IN (
-                            SELECT work_environment_id
-                            FROM preferences__work_environment
-                            WHERE user_id = :user_id
-                        ) OR NOT EXISTS (
-                            SELECT 1
-                            FROM preferences__work_environment
-                            WHERE user_id = :user_id
-                        )
+                ), preferred_cities AS (
+                    SELECT id, name, latitude, longitude, country_id, geo_subdivision_id
+                    FROM city
+                    WHERE id IN (
+                        SELECT city_id
+                        FROM preferences__city
+                        WHERE user_id = :user_id
                     )
-                    AND (
+                ), city_distances_to_preferred AS (
+                    SELECT
+                        c.id,
+                        ( 6371 * acos(
+                            cos( radians(p.latitude) )
+                            * cos( radians( c.latitude ) )
+                            * cos( radians( c.longitude ) - radians(p.longitude) )
+                            + sin( radians(p.latitude) )
+                            * sin( radians( c.latitude ) )
+                        ) ) as distance
+                    FROM posting_cities c, preferred_cities p
+                    WHERE c.id IS NOT NULL AND p.id IS NOT NULL AND c.latitude IS NOT NULL AND c.longitude IS NOT NULL AND p.latitude IS NOT NULL AND p.longitude IS NOT NULL
+                ), near_enough_cities AS (
+                    SELECT DISTINCT id
+                    FROM city_distances_to_preferred
+                    WHERE distance <= 80
+                )
+
+                SELECT *
+                FROM candidates p
+                WHERE
+                    (
                         p.salary__maximum IS NULL
                         OR p.salary__maximum >= (
                             SELECT preferences__minimum_salary
@@ -305,6 +342,38 @@ async def get_posting_matches(
                         WHERE
                             user_id = :user_id
                             AND status = 'EXCLUDED'
+                    )
+                    AND (
+                        p.city_id IS NULL
+                        OR p.city_id IN (
+                            SELECT id
+                            FROM near_enough_cities
+                        )
+                        OR NOT EXISTS (
+                            SELECT 1
+                            FROM preferences__city
+                            WHERE user_id = :user_id
+                        )
+                        OR (
+                            p.city_id IN (
+                                SELECT c.id
+                                FROM city c
+                                JOIN geo_subdivision gs ON c.geo_subdivision_id = gs.id
+                                JOIN preferences__geo_subdivision pg ON gs.id = pg.geo_subdivision_id
+                                WHERE pg.user_id = :user_id
+                            )
+                            AND NOT EXISTS (
+                                SELECT 1
+                                FROM preferences__city
+                                WHERE
+                                    user_id = :user_id
+                                    AND city_id IN (
+                                        SELECT c.id
+                                        FROM city c
+                                        JOIN geo_subdivision gs ON c.geo_subdivision_id = gs.id
+                                    )
+                            )
+                        )
                     )
                     AND p.last_opened_at >= :since
                 ORDER BY
@@ -313,70 +382,107 @@ async def get_posting_matches(
                 OFFSET :offset
             """
             count_query = """
-                SELECT COUNT(*)
-                FROM posting p
-                WHERE
-                    p.is_open
-                    AND p.company_id NOT IN (
-                        SELECT company_id
-                        FROM preferences__company
-                        WHERE
-                            user_id = :user_id
-                            AND status <> 'EXCLUDED'
-                    )
-                    AND (
-                        p.country_id = (
-                            SELECT country_id
-                            FROM preferences__country
-                            WHERE user_id = :user_id
-                            LIMIT 1
+                WITH candidates AS (
+                    SELECT *
+                    FROM posting p
+                    WHERE
+                        p.is_open
+                        AND p.company_id NOT IN (
+                            SELECT company_id
+                            FROM preferences__company
+                            WHERE
+                                user_id = :user_id
+                                AND status <> 'EXCLUDED'
                         )
-                        OR NOT EXISTS (
-                            SELECT 1
-                            FROM preferences__country
-                            WHERE user_id = :user_id
+                        AND (
+                            p.country_id = (
+                                SELECT country_id
+                                FROM preferences__country
+                                WHERE user_id = :user_id
+                                LIMIT 1
+                            )
+                            OR NOT EXISTS (
+                                SELECT 1
+                                FROM preferences__country
+                                WHERE user_id = :user_id
+                            )
                         )
-                    )
-                    AND (
-                        p.job_title_synonym_id IN (
-                            SELECT s.id
-                            FROM job_title_synonym s
-                            JOIN job_title t ON s.job_title_id = t.id
-                            WHERE t.id IN (
-                                SELECT job_title_id
+                        AND (
+                            p.job_title_synonym_id IN (
+                                SELECT s.id
+                                FROM job_title_synonym s
+                                JOIN job_title t ON s.job_title_id = t.id
+                                WHERE t.id IN (
+                                    SELECT job_title_id
+                                    FROM preferences__job_title
+                                    WHERE user_id = :user_id
+                                )
+                            )
+                            OR NOT EXISTS (
+                                SELECT 1
                                 FROM preferences__job_title
                                 WHERE user_id = :user_id
                             )
                         )
-                        OR NOT EXISTS (
-                            SELECT 1
-                            FROM preferences__job_title
-                            WHERE user_id = :user_id
+                        AND (
+                            p.employment_type_id IN (
+                                SELECT employment_type_id
+                                FROM preferences__employment_type
+                                WHERE user_id = :user_id
+                            ) OR NOT EXISTS (
+                                SELECT 1
+                                FROM preferences__employment_type
+                                WHERE user_id = :user_id
+                            )
                         )
-                    )
-                    AND (
-                        p.employment_type_id IN (
-                            SELECT employment_type_id
-                            FROM preferences__employment_type
-                            WHERE user_id = :user_id
-                        ) OR NOT EXISTS (
-                            SELECT 1
-                            FROM preferences__employment_type
-                            WHERE user_id = :user_id
+                        AND (
+                            p.work_environment_id IN (
+                                SELECT work_environment_id
+                                FROM preferences__work_environment
+                                WHERE user_id = :user_id
+                            ) OR NOT EXISTS (
+                                SELECT 1
+                                FROM preferences__work_environment
+                                WHERE user_id = :user_id
+                            )
                         )
+                ), posting_cities AS (
+                    SELECT DISTINCT c.id, c.name, c.latitude, c.longitude, c.country_id, c.geo_subdivision_id
+                    FROM city c
+                    WHERE c.id IN (
+                        SELECT city_id
+                        FROM candidates
                     )
-                    AND (
-                        p.work_environment_id IN (
-                            SELECT work_environment_id
-                            FROM preferences__work_environment
-                            WHERE user_id = :user_id
-                        ) OR NOT EXISTS (
-                            SELECT 1
-                            FROM preferences__work_environment
-                            WHERE user_id = :user_id
-                        )
+                ), preferred_cities AS (
+                    SELECT id, name, latitude, longitude, country_id, geo_subdivision_id
+                    FROM city
+                    WHERE id IN (
+                        SELECT city_id
+                        FROM preferences__city
+                        WHERE user_id = :user_id
                     )
-                    AND (
+                ), city_distances_to_preferred AS (
+                    SELECT
+                        c.id,
+                        ( 6371 * acos(
+                            cos( radians(p.latitude) )
+                            * cos( radians( c.latitude ) )
+                            * cos( radians( c.longitude ) - radians(p.longitude) )
+                            + sin( radians(p.latitude) )
+                            * sin( radians( c.latitude ) )
+                        ) ) as distance
+                    FROM posting_cities c, preferred_cities p
+                    WHERE c.id IS NOT NULL AND p.id IS NOT NULL AND c.latitude IS NOT NULL AND c.longitude IS NOT NULL AND p.latitude IS NOT NULL AND p.longitude IS NOT NULL
+                ), near_enough_cities AS (
+                    SELECT DISTINCT id
+                    FROM city_distances_to_preferred
+                    WHERE distance <= 80
+                )
+
+                SELECT COUNT(*)
+                FROM candidates p
+                WHERE
+                    (
                         p.salary__maximum IS NULL
                         OR p.salary__maximum >= (
                             SELECT preferences__minimum_salary
@@ -430,6 +536,38 @@ async def get_posting_matches(
                         WHERE
                             user_id = :user_id
                             AND status = 'EXCLUDED'
+                    )
+                    AND (
+                        p.city_id IS NULL
+                        OR p.city_id IN (
+                            SELECT id
+                            FROM near_enough_cities
+                        )
+                        OR NOT EXISTS (
+                            SELECT 1
+                            FROM preferences__city
+                            WHERE user_id = :user_id
+                        )
+                        OR (
+                            p.city_id IN (
+                                SELECT c.id
+                                FROM city c
+                                JOIN geo_subdivision gs ON c.geo_subdivision_id = gs.id
+                                JOIN preferences__geo_subdivision pg ON gs.id = pg.geo_subdivision_id
+                                WHERE pg.user_id = :user_id
+                            )
+                            AND NOT EXISTS (
+                                SELECT 1
+                                FROM preferences__city
+                                WHERE
+                                    user_id = :user_id
+                                    AND city_id IN (
+                                        SELECT c.id
+                                        FROM city c
+                                        JOIN geo_subdivision gs ON c.geo_subdivision_id = gs.id
+                                    )
+                            )
+                        )
                     )
                     AND p.last_opened_at >= :since
             """
