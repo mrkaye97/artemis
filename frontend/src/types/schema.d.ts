@@ -261,12 +261,6 @@ export interface components {
       country_id: string | null;
       /** Geo Subdivision Id */
       geo_subdivision_id: string | null;
-      /** Capital */
-      capital: string | null;
-      /** Population */
-      population: number | null;
-      /** Simplemaps Id */
-      simplemaps_id: string | null;
       /** Country Iso2 */
       country_iso2: string | null;
     };
@@ -540,8 +534,6 @@ export interface components {
       query_type: "matched";
       /** @default all */
       include?: components["schemas"]["PostingMatchStatus"];
-      /** @default best_match */
-      sort_by?: components["schemas"]["PostingSortOrder"];
     };
     /**
      * PostingMatchStatus
@@ -560,11 +552,6 @@ export interface components {
       /** Total */
       total: number;
     };
-    /**
-     * PostingSortOrder
-     * @enum {string}
-     */
-    PostingSortOrder: "best_match" | "most_recent";
     /** PostingWithCompany */
     PostingWithCompany: {
       /**

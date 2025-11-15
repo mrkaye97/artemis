@@ -184,7 +184,6 @@ async def get_posting_matches(
     limit: int,
     offset: int,
     status: PostingMatchStatus,
-    sort_by: PostingSortOrder,
     since: datetime = datetime(1970, 1, 1, tzinfo=timezone.utc),
 ) -> PostingResponse:
     match status:
@@ -282,6 +281,95 @@ async def get_posting_matches(
                 LIMIT :limit
                 OFFSET :offset
             """
+            count_query = """
+                SELECT COUNT(*)
+                FROM posting p
+                WHERE
+                    p.is_open
+                    AND p.company_id NOT IN (
+                        SELECT company_id
+                        FROM preferences__company
+                        WHERE
+                            user_id = :user_id
+                            AND status <> 'EXCLUDED'
+                    )
+                    AND (
+                        p.country_id = (
+                            SELECT country_id
+                            FROM preferences__country
+                            WHERE user_id = :user_id
+                            LIMIT 1
+                        )
+                        OR NOT EXISTS (
+                            SELECT 1
+                            FROM preferences__country
+                            WHERE user_id = :user_id
+                        )
+                    )
+                    AND (
+                        p.job_title_synonym_id IN (
+                            SELECT s.id
+                            FROM job_title_synonym s
+                            JOIN job_title t ON s.job_title_id = t.id
+                            WHERE t.id IN (
+                                SELECT job_title_id
+                                FROM preferences__job_title
+                                WHERE user_id = :user_id
+                            )
+                        )
+                        OR NOT EXISTS (
+                            SELECT 1
+                            FROM preferences__job_title
+                            WHERE user_id = :user_id
+                        )
+                    )
+                    AND (
+                        p.employment_type_id IN (
+                            SELECT employment_type_id
+                            FROM preferences__employment_type
+                            WHERE user_id = :user_id
+                        ) OR NOT EXISTS (
+                            SELECT 1
+                            FROM preferences__employment_type
+                            WHERE user_id = :user_id
+                        )
+                    )
+                    AND (
+                        p.work_environment_id IN (
+                            SELECT work_environment_id
+                            FROM preferences__work_environment
+                            WHERE user_id = :user_id
+                        ) OR NOT EXISTS (
+                            SELECT 1
+                            FROM preferences__work_environment
+                            WHERE user_id = :user_id
+                        )
+                    )
+                    AND (
+                        p.salary__maximum IS NULL
+                        OR p.salary__maximum >= (
+                            SELECT preferences__minimum_salary
+                            FROM "user"
+                            WHERE id = :user_id
+                        )
+                    )
+                    AND (
+                        p.years_of_experience IS NULL
+                        OR (
+                            p.years_of_experience <= (
+                                SELECT preferences__maximum_years_of_experience
+                                FROM "user"
+                                WHERE id = :user_id
+                            )
+                            AND p.years_of_experience >= (
+                                SELECT preferences__minimum_years_of_experience
+                                FROM "user"
+                                WHERE id = :user_id
+                            )
+                        )
+                    )
+                    AND p.last_opened_at >= :since
+            """
         case PostingMatchStatus.SAVED:
             query = """
                 SELECT *
@@ -300,6 +388,20 @@ async def get_posting_matches(
                     p.last_opened_at DESC
                 LIMIT :limit
                 OFFSET :offset
+            """
+            count_query = """
+                SELECT COUNT(*)
+                FROM posting p
+                WHERE
+                    p.is_open
+                    AND p.id IN (
+                        SELECT posting_id
+                        FROM application
+                        WHERE
+                            user_id = :user_id
+                            AND status = 'SAVED'
+                    )
+                    AND p.last_opened_at >= :since
             """
         case PostingMatchStatus.EXCLUDED:
             query = """
@@ -320,6 +422,20 @@ async def get_posting_matches(
                 LIMIT :limit
                 OFFSET :offset
             """
+            count_query = """
+                SELECT COUNT(*)
+                FROM posting p
+                WHERE
+                    p.is_open
+                    AND p.id IN (
+                        SELECT posting_id
+                        FROM application
+                        WHERE
+                            user_id = :user_id
+                            AND status = 'EXCLUDED'
+                    )
+                    AND p.last_opened_at >= :since
+            """
         case PostingMatchStatus.APPLIED:
             query = """
                 SELECT *
@@ -338,6 +454,20 @@ async def get_posting_matches(
                     p.last_opened_at DESC
                 LIMIT :limit
                 OFFSET :offset
+            """
+            count_query = """
+                SELECT COUNT(*)
+                FROM posting p
+                WHERE
+                    p.is_open
+                    AND p.id IN (
+                        SELECT posting_id
+                        FROM application
+                        WHERE
+                            user_id = :user_id
+                            AND status NOT IN ('EXCLUDED', 'SAVED')
+                    )
+                    AND p.last_opened_at >= :since
             """
         case _:
             raise Exception("Only ALL status is implemented in SQL version")
@@ -359,9 +489,24 @@ async def get_posting_matches(
         ).all()
     ]
 
+    count = cast(
+        int,
+        (
+            await db.execute(
+                text(
+                    count_query,
+                ),
+                {
+                    "user_id": str(user_id),
+                    "since": since,
+                },
+            )
+        ).scalar_one(),
+    )
+
     ps = await populate_posting_metadata(db, user_id, postings)
 
-    return PostingResponse(postings=ps, total=len(ps))
+    return PostingResponse(postings=ps, total=count)
 
 
 async def populate_posting_metadata(

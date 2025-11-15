@@ -60,7 +60,6 @@ async def list_postings(
                 offset=body.skip,
                 status=body.include,
                 since=since,
-                sort_by=body.sort_by,
             )
         case "single_company":
             assert isinstance(body, SingleCompanyPostingsPost)

@@ -37,7 +37,6 @@ class BasePostingRequestBody(BaseModel):
 class MatchedPostingsPost(BasePostingRequestBody):
     query_type: Literal["matched"]
     include: PostingMatchStatus = PostingMatchStatus.ALL
-    sort_by: PostingSortOrder = PostingSortOrder.BEST_MATCH
 
 
 class SingleCompanyPostingsPost(BasePostingRequestBody):
