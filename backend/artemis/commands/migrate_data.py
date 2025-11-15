@@ -122,6 +122,139 @@ async def backfill_cities(db: AsyncConnection) -> None:
         await local_db.commit()
 
 
+async def backfill_employment_types(db: AsyncConnection) -> None:
+    employment_types = (
+        await db.execute(text("SELECT name FROM employment_types"))
+    ).fetchall()
+
+    query = """
+        WITH inputs AS (
+            SELECT UNNEST(CAST(:names AS TEXT[])) AS name
+        )
+
+        INSERT INTO employment_type (name)
+        SELECT i.name
+        FROM inputs i
+        ON CONFLICT DO NOTHING
+    """
+
+    async with database.SessionManager() as local_db:
+        names = [row[0] for row in employment_types]
+
+        await local_db.execute(text(query), {"names": names})
+        await local_db.commit()
+
+
+async def backfill_work_environments(db: AsyncConnection) -> None:
+    work_environments = (
+        await db.execute(text("SELECT name FROM work_environments"))
+    ).fetchall()
+
+    query = """
+        WITH inputs AS (
+            SELECT UNNEST(CAST(:names AS TEXT[])) AS name
+        )
+
+        INSERT INTO work_environment (name)
+        SELECT i.name
+        FROM inputs i
+        ON CONFLICT DO NOTHING
+    """
+
+    async with database.SessionManager() as local_db:
+        names = [row[0] for row in work_environments]
+
+        await local_db.execute(text(query), {"names": names})
+        await local_db.commit()
+
+
+async def backfill_job_fields(db: AsyncConnection) -> None:
+    job_fields = (await db.execute(text("SELECT name FROM job_fields"))).fetchall()
+
+    query = """
+        WITH inputs AS (
+            SELECT UNNEST(CAST(:names AS TEXT[])) AS name
+        )
+
+        INSERT INTO job_field (name)
+        SELECT i.name
+        FROM inputs i
+        ON CONFLICT DO NOTHING
+    """
+
+    async with database.SessionManager() as local_db:
+        names = [row[0] for row in job_fields]
+
+        await local_db.execute(text(query), {"names": names})
+        await local_db.commit()
+
+
+async def backfill_job_titles(db: AsyncConnection) -> None:
+    job_titles = (
+        await db.execute(
+            text(
+                "SELECT t.name, f.name AS field_name FROM job_titles t JOIN job_fields f ON t.job_field_id = f.id"
+            )
+        )
+    ).fetchall()
+
+    query = """
+        WITH inputs AS (
+            SELECT
+                UNNEST(CAST(:names AS TEXT[])) AS name,
+                UNNEST(CAST(:field_names AS TEXT[])) AS field_name
+        )
+
+        INSERT INTO job_title (name, job_field_id)
+        SELECT i.name, f.id
+        FROM inputs i
+        JOIN job_field f ON i.field_name = f.name
+        ON CONFLICT DO NOTHING
+    """
+
+    async with database.SessionManager() as local_db:
+        names = [row[0] for row in job_titles]
+        field_names = [row[1] for row in job_titles]
+
+        await local_db.execute(
+            text(query), {"names": names, "field_names": field_names}
+        )
+        await local_db.commit()
+
+
+async def backfill_job_title_synonyms(db: AsyncConnection) -> None:
+    job_title_synonyms = (
+        await db.execute(
+            text(
+                "SELECT s.name, t.name AS title_name FROM job_title_synonyms s JOIN job_titles t ON s.job_title_id = t.id"
+            )
+        )
+    ).fetchall()
+
+    query = """
+        WITH inputs AS (
+            SELECT
+                UNNEST(CAST(:names AS TEXT[])) AS name,
+                UNNEST(CAST(:title_names AS TEXT[])) AS title_name
+        )
+
+        INSERT INTO job_title_synonym (name, job_title_id)
+        SELECT i.name, t.id
+        FROM inputs i
+        JOIN job_title t ON i.title_name = t.name
+        ON CONFLICT DO NOTHING
+    """
+
+    async with database.SessionManager() as local_db:
+        names = [row[0] for row in job_title_synonyms]
+        title_names = [row[1] for row in job_title_synonyms]
+
+        await local_db.execute(
+            text(query), {"names": names, "title_names": title_names}
+        )
+        await local_db.commit()
+
+
 async def main() -> None:
     prod_db = os.getenv("ZEN_PRODUCTION_DB_URL").replace(
         "postgresql://", "postgresql+asyncpg://"
@@ -131,6 +264,11 @@ async def main() -> None:
         await backfill_countries(conn)
         await backfill_geo_subdivisions(conn)
         await backfill_cities(conn)
+        await backfill_employment_types(conn)
+        await backfill_work_environments(conn)
+        await backfill_job_fields(conn)
+        await backfill_job_titles(conn)
+        await backfill_job_title_synonyms(conn)
 
 
 if __name__ == "__main__":

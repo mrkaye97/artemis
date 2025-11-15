@@ -74,10 +74,6 @@ class City(BaseModel):
     country_id: UUID | None
     geo_subdivision_id: UUID | None
 
-    capital: str | None
-    population: int | None
-
-    simplemaps_id: UUID | None
     country_iso2: str | None
 
 

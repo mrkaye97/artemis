@@ -14,16 +14,12 @@ class CityQueryResult(Protocol):
     name: str
     latitude: float | None
     longitude: float | None
-    capital: str | None
-    population: int | None
-    simplemaps_id: UUID | None
     geo_subdivision_id: UUID | None
     country_id: UUID | None
     geo_subdivision_name: str | None
     country_name: str | None
     iso2: str | None
     iso3: str | None
-    city__ascii: str | None
 
 
 def _validate_city(city: CityQueryResult) -> City:
@@ -33,12 +29,8 @@ def _validate_city(city: CityQueryResult) -> City:
         country_name=city.country_name,
         name=city.name,
         geo_subdivision_id=city.geo_subdivision_id,
-        city__ascii=city.city__ascii,
         latitude=city.latitude,
         longitude=city.longitude,
-        capital=city.capital,
-        population=city.population,
-        simplemaps_id=city.simplemaps_id,
         country_iso2=city.iso2,
         country_id=city.country_id,
     )
@@ -103,17 +95,11 @@ async def create_city(
     longitude: float | None = None,
     country_id: UUID | None = None,
     geo_subdivision_id: UUID | None = None,
-    capital: str | None = None,
-    population: int | None = None,
-    simplemaps_id: UUID | None = None,
 ) -> models.City:
     db_city = models.City(
         name=name,
         latitude=latitude,
         longitude=longitude,
-        capital=capital,
-        population=population,
-        simplemaps_id=simplemaps_id,
         geo_subdivision_id=geo_subdivision_id,
         country_id=country_id,
     )

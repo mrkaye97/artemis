@@ -481,7 +481,6 @@ async def _infer_city_from_city_and_country(
         return r[0]
 
     ## If everything is unique here, just grab the first one
-    ## ordered by the simplemaps id.
     ## The reason for this is to (e.g.) map London, UK to London, GB
     ## without breaking anything else.
     ## There are two london records in the db -- one with ISO2 of UK, and one of GB

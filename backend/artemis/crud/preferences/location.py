@@ -75,9 +75,6 @@ async def list_cities(
             longitude=x.longitude,
             country_id=x.country_id,
             geo_subdivision_id=x.geo_subdivision_id,
-            capital=x.capital,
-            population=x.population,
-            simplemaps_id=x.simplemaps_id,
             country_iso2=x.country_iso2,
         )
         for x in query_result.all()
