@@ -175,9 +175,7 @@ async def backfill_work_environments(db: AsyncConnection) -> None:
 
 
 async def backfill_job_fields(db: AsyncConnection) -> None:
-    job_fields = (
-        await db.execute(text("SELECT name FROM job_fields WHERE name = 'Engineering'"))
-    ).fetchall()
+    job_fields = (await db.execute(text("SELECT name FROM job_fields"))).fetchall()
 
     query = """
         WITH inputs AS (
