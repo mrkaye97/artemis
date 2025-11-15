@@ -276,6 +276,12 @@ async def backfill_companies(db: AsyncConnection) -> None:
                         FROM postings
                         WHERE
                             is_open
+                            AND last_opened_at >= (NOW() - INTERVAL '90 days')
+                            AND country_id = (
+                                SELECT id
+                                FROM countries
+                                WHERE iso2 = 'US'
+                            )
                             AND (
                                 city_id IN (
                                     SELECT city_id

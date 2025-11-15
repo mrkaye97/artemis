@@ -30,6 +30,7 @@ class CompanyQueryResult(Protocol):
     created_at: datetime
     updated_at: datetime
     favicon_external_key: str | None
+    last_ats_extraction_response_content_hash: str | None
 
 
 def build_company_query() -> Select[tuple[CompanyQueryResult]]:
@@ -45,6 +46,7 @@ def build_company_query() -> Select[tuple[CompanyQueryResult]]:
         models.Company.created_at,
         models.Company.updated_at,
         models.Company.favicon_external_key,
+        models.Company.last_ats_extraction_response_content_hash,
     )
 
 
