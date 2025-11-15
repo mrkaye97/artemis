@@ -128,31 +128,7 @@ async def list_geo_subdivisions(
 async def create_city_preference(
     db: AsyncSession, user_id: UUID, city_id: UUID
 ) -> None:
-    await db.execute(
-        insert(CityPreference).from_select(
-            [
-                "user_id",
-                "city_id",
-            ],
-            (
-                select(
-                    literal_column(str(user_id)).label("user_id"),
-                    literal_column(str(city_id)).label("city_id"),
-                )
-                .select_from(City)
-                .filter(City.id == city_id)
-                .join(GeoSubdivision, City.geo_subdivision_id == GeoSubdivision.id)
-                .join(
-                    GeoSubdivisionPreference,
-                    and_(
-                        GeoSubdivision.id
-                        == GeoSubdivisionPreference.geo_subdivision_id,
-                        GeoSubdivisionPreference.user_id == user_id,
-                    ),
-                )
-            ),
-        )
-    )
+    db.add(CityPreference(user_id=user_id, city_id=city_id))
     await db.commit()
 
     return None
@@ -250,26 +226,8 @@ async def delete_country_preference(
 async def create_geo_subdivision_preference(
     db: AsyncSession, user_id: UUID, geo_subdivision_id: UUID
 ) -> None:
-    await db.execute(
-        insert(GeoSubdivisionPreference).from_select(
-            ["user_id", "geo_subdivision_id"],
-            (
-                select(
-                    literal_column(str(user_id)).label("user_id"),
-                    literal_column(str(geo_subdivision_id)).label("geo_subdivision_id"),
-                )
-                .select_from(GeoSubdivision)
-                .filter(GeoSubdivision.id == geo_subdivision_id)
-                .join(Country, GeoSubdivision.country_id == Country.id)
-                .join(
-                    CountryPreference,
-                    and_(
-                        Country.id == CountryPreference.country_id,
-                        CountryPreference.user_id == user_id,
-                    ),
-                )
-            ),
-        )
+    db.add(
+        GeoSubdivisionPreference(user_id=user_id, geo_subdivision_id=geo_subdivision_id)
     )
     await db.commit()
 
