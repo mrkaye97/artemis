@@ -187,142 +187,137 @@ async def get_posting_matches(
     sort_by: PostingSortOrder,
     since: datetime = datetime(1970, 1, 1, tzinfo=timezone.utc),
 ) -> PostingResponse:
-    # schema: PostingSearchServiceBaseSchema
-
-    # match status:
-    #     case PostingMatchStatus.ALL:
-    #         schema = MatchedPostingSearchServiceSchema(
-    #             applications=user_preferences.applications,
-    #             excluded_company_ids=user_preferences.excluded_companies,
-    #             favorite_company_ids=user_preferences.favorite_companies,
-    #             fields_and_titles=user_preferences.field_and_title,
-    #             employment_types=user_preferences.employment_types,
-    #             location=user_preferences.location,
-    #             work_environments=user_preferences.work_environments,
-    #             minimum_salary=user_preferences.minimum_salary,
-    #             minimum_years_of_experience=user_preferences.minimum_years_of_experience,
-    #             maximum_years_of_experience=user_preferences.maximum_years_of_experience,
-    #             penalize_words=user_preferences.penalize_words,
-    #             boost_words=user_preferences.boost_words,
-    #             since=since,
-    #         )
-    #         # query = await es.build_matched_posting_query(
-    #         #     schema=schema,
-    #         #     limit=limit,
-    #         #     offset=offset,
-    #         #     exclude_interacted_with=False,
-    #         #     sort_by=sort_by,
-    #         # )
-    #     case PostingMatchStatus.SAVED:
-    #         schema = SavedPostingSearchServiceSchema(
-    #             applications=user_preferences.applications,
-    #             excluded_company_ids=user_preferences.excluded_companies,
-    #             favorite_company_ids=user_preferences.favorite_companies,
-    #             since=since,
-    #         )
-    #         # query = await es.build_saved_posting_query(
-    #         #     schema=schema, limit=limit, offset=offset
-    #         # )
-    #     case PostingMatchStatus.EXCLUDED:
-    #         schema = ExcludedPostingSearchServiceSchema(
-    #             applications=user_preferences.applications,
-    #             excluded_company_ids=user_preferences.excluded_companies,
-    #             favorite_company_ids=user_preferences.favorite_companies,
-    #             since=since,
-    #         )
-    #         # query = await es.build_excluded_posting_query(
-    #         #     schema=schema, limit=limit, offset=offset
-    #         # )
-    #     case PostingMatchStatus.APPLIED:
-    #         schema = AppliedPostingSearchServiceSchema(
-    #             applications=user_preferences.applications,
-    #             excluded_company_ids=user_preferences.excluded_companies,
-    #             favorite_company_ids=user_preferences.favorite_companies,
-    #             since=since,
-    #         )
-    #         # query = await es.build_applied_posting_query(
-    #         #     schema=schema, limit=limit, offset=offset
-    #         # )
-    #     case _:
-    #         raise Exception("Invalid schema")
-
-    # postings = await es.get_postings(query=query, schema=schema)
-
-    # return PostingResponse(
-    #     postings=postings.postings,
-    #     total=postings.total,
-    # )
-
-    query = """
-        SELECT *
-        FROM posting p
-        WHERE
-            p.is_open
-            AND p.company_id NOT IN (
-                SELECT company_id
-                FROM preferences__company
+    match status:
+        case PostingMatchStatus.ALL:
+            query = """
+                SELECT *
+                FROM posting p
                 WHERE
-                    user_id = :user_id
-                    AND status <> 'EXCLUDED'
-            )
-            AND (
-                p.country_id = (
-                    SELECT country_id
-                    FROM preferences__country
-                    WHERE user_id = :user_id
-                    LIMIT 1
-                )
-                OR NOT EXISTS (
-                    SELECT 1
-                    FROM preferences__country
-                    WHERE user_id = :user_id
-                )
-            )
-            AND (
-                p.job_title_synonym_id IN (
-                    SELECT s.id
-                    FROM job_title_synonym s
-                    JOIN job_title t ON s.job_title_id = t.id
-                    WHERE t.id IN (
-                        SELECT job_title_id
-                        FROM preferences__job_title
-                        WHERE user_id = :user_id
+                    p.is_open
+                    AND p.company_id NOT IN (
+                        SELECT company_id
+                        FROM preferences__company
+                        WHERE
+                            user_id = :user_id
+                            AND status <> 'EXCLUDED'
                     )
-                )
-                OR NOT EXISTS (
-                    SELECT 1
-                    FROM preferences__job_title
-                    WHERE user_id = :user_id
-                )
-            )
-            AND (
-                p.employment_type_id IN (
-                    SELECT employment_type_id
-                    FROM preferences__employment_type
-                    WHERE user_id = :user_id
-                ) OR NOT EXISTS (
-                    SELECT 1
-                    FROM preferences__employment_type
-                    WHERE user_id = :user_id
-                )
-            )
-            AND (
-                p.work_environment_id IN (
-                    SELECT work_environment_id
-                    FROM preferences__work_environment
-                    WHERE user_id = :user_id
-                ) OR NOT EXISTS (
-                    SELECT 1
-                    FROM preferences__work_environment
-                    WHERE user_id = :user_id
-                )
-            )
-            AND p.last_opened_at >= :since
-        ORDER BY
-            p.last_opened_at DESC
-        LIMIT :limit
-        OFFSET :offset
-    """
+                    AND (
+                        p.country_id = (
+                            SELECT country_id
+                            FROM preferences__country
+                            WHERE user_id = :user_id
+                            LIMIT 1
+                        )
+                        OR NOT EXISTS (
+                            SELECT 1
+                            FROM preferences__country
+                            WHERE user_id = :user_id
+                        )
+                    )
+                    AND (
+                        p.job_title_synonym_id IN (
+                            SELECT s.id
+                            FROM job_title_synonym s
+                            JOIN job_title t ON s.job_title_id = t.id
+                            WHERE t.id IN (
+                                SELECT job_title_id
+                                FROM preferences__job_title
+                                WHERE user_id = :user_id
+                            )
+                        )
+                        OR NOT EXISTS (
+                            SELECT 1
+                            FROM preferences__job_title
+                            WHERE user_id = :user_id
+                        )
+                    )
+                    AND (
+                        p.employment_type_id IN (
+                            SELECT employment_type_id
+                            FROM preferences__employment_type
+                            WHERE user_id = :user_id
+                        ) OR NOT EXISTS (
+                            SELECT 1
+                            FROM preferences__employment_type
+                            WHERE user_id = :user_id
+                        )
+                    )
+                    AND (
+                        p.work_environment_id IN (
+                            SELECT work_environment_id
+                            FROM preferences__work_environment
+                            WHERE user_id = :user_id
+                        ) OR NOT EXISTS (
+                            SELECT 1
+                            FROM preferences__work_environment
+                            WHERE user_id = :user_id
+                        )
+                    )
+                    AND p.last_opened_at >= :since
+                ORDER BY
+                    p.last_opened_at DESC
+                LIMIT :limit
+                OFFSET :offset
+            """
+        case PostingMatchStatus.SAVED:
+            query = """
+                SELECT *
+                FROM posting p
+                WHERE
+                    p.is_open
+                    AND p.id IN (
+                        SELECT posting_id
+                        FROM application
+                        WHERE
+                            user_id = :user_id
+                            AND status = 'SAVED'
+                    )
+                    AND p.last_opened_at >= :since
+                ORDER BY
+                    p.last_opened_at DESC
+                LIMIT :limit
+                OFFSET :offset
+            """
+        case PostingMatchStatus.EXCLUDED:
+            query = """
+                SELECT *
+                FROM posting p
+                WHERE
+                    p.is_open
+                    AND p.id IN (
+                        SELECT posting_id
+                        FROM application
+                        WHERE
+                            user_id = :user_id
+                            AND status = 'EXCLUDED'
+                    )
+                    AND p.last_opened_at >= :since
+                ORDER BY
+                    p.last_opened_at DESC
+                LIMIT :limit
+                OFFSET :offset
+            """
+        case PostingMatchStatus.APPLIED:
+            query = """
+                SELECT *
+                FROM posting p
+                WHERE
+                    p.is_open
+                    AND p.id IN (
+                        SELECT posting_id
+                        FROM application
+                        WHERE
+                            user_id = :user_id
+                            AND status NOT IN ('EXCLUDED', 'SAVED')
+                    )
+                    AND p.last_opened_at >= :since
+                ORDER BY
+                    p.last_opened_at DESC
+                LIMIT :limit
+                OFFSET :offset
+            """
+        case _:
+            raise Exception("Only ALL status is implemented in SQL version")
 
     postings = [
         cast(models.Posting, p)
