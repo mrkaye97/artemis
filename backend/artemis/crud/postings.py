@@ -253,6 +253,29 @@ async def get_posting_matches(
                             WHERE user_id = :user_id
                         )
                     )
+                    AND (
+                        p.salary__maximum IS NULL
+                        OR p.salary__maximum >= (
+                            SELECT preferences__minimum_salary
+                            FROM "user"
+                            WHERE id = :user_id
+                        )
+                    )
+                    AND (
+                        p.years_of_experience IS NULL
+                        OR (
+                            p.years_of_experience <= (
+                                SELECT preferences__maximum_years_of_experience
+                                FROM "user"
+                                WHERE id = :user_id
+                            )
+                            AND p.years_of_experience >= (
+                                SELECT preferences__minimum_years_of_experience
+                                FROM "user"
+                                WHERE id = :user_id
+                            )
+                        )
+                    )
                     AND p.last_opened_at >= :since
                 ORDER BY
                     p.last_opened_at DESC

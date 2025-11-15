@@ -29,10 +29,6 @@ const preferenceTabs = [
     key: "keywords",
     label: "Keywords",
   },
-  {
-    key: "notifications",
-    label: "Notifications",
-  },
 ];
 
 function TabContentContainer({ children }: { children: React.ReactNode }) {
