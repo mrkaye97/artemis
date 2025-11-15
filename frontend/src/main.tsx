@@ -87,26 +87,13 @@ function App() {
   return (
     <StrictMode>
       <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <ErrorBoundary
-            fallback={
-              <ErrorPage
-                statusCode={500}
-                buttonText="Back to your search"
-                errorText="An unexpected break is a great opportunity to remember how awesome you are"
-                onButtonClick={() => window.location.reload()}
-              />
-            }
-          >
-            <ReactQueryDevtools initialIsOpen={false} />
-            {showDevtools && (
-              <React.Suspense fallback={null}>
-                <ReactQueryDevtoolsProduction />
-              </React.Suspense>
-            )}
-            <RouterProvider router={router} />
-          </ErrorBoundary>
-        </AuthProvider>
+        <ReactQueryDevtools initialIsOpen={false} />
+        {showDevtools && (
+          <React.Suspense fallback={null}>
+            <ReactQueryDevtoolsProduction />
+          </React.Suspense>
+        )}
+        <RouterProvider router={router} />
       </QueryClientProvider>
     </StrictMode>
   )
