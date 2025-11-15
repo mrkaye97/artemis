@@ -1,10 +1,10 @@
-import { useTheme } from "next-themes";
 import { Toaster as Sonner } from "sonner";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
 
 const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme();
+  // No theme support without next-themes - defaulting to light
+  const theme = "light";
 
   return (
     <Sonner

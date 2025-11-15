@@ -9,7 +9,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { infinitePostingsQueryKey } from "hooks/api/postings";
 import { EmploymentTypePreferences } from "components/preferences/sections/employment-type";
 import { SalaryPreferences } from "components/preferences/sections/salary";
-import Link from "next/link";
+import { Link } from "@tanstack/react-router";
 import LocationPreferences from "components/preferences/sections/location";
 import CompanyPreferences from "components/preferences/sections/company";
 import { usePreferencePopoverStore } from "common/zustand/store";
@@ -82,7 +82,7 @@ export default function PreferencesDrawer() {
               <div className="flex flex-row items-end justify-between">
                 <DrawerTitle className="artemis-h4">Preferences</DrawerTitle>
                 <div className="hidden flex-col-reverse items-end gap-y-2 md:flex">
-                  <Link href="/">
+                  <Link to="/">
                     <Button
                       onClick={() => {
                         handleOpenChange(false);

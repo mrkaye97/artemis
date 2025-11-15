@@ -1,19 +1,18 @@
+import { createFileRoute } from '@tanstack/react-router'
 import {
   infinitePostingsQueryKey,
   useInfinitePostings,
-} from "hooks/api/postings";
-import React, { useEffect } from "react";
-import { JobsPage } from "components/jobs/jobPage";
-import { usePostingView } from "hooks/postings/view";
-import { useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/router";
-import Layout from "components/layouts/layout";
+} from 'hooks/api/postings'
+import { useEffect } from 'react'
+import { JobsPage } from 'components/jobs/jobPage'
+import { usePostingView } from 'hooks/postings/view'
+import { useQueryClient } from '@tanstack/react-query'
+import Layout from 'components/layouts/layout'
 
 function Jobs() {
-  const queryClient = useQueryClient();
-  const router = useRouter();
+  const queryClient = useQueryClient()
 
-  const { status, since } = usePostingView();
+  const { status, since } = usePostingView()
 
   const {
     fetchNextPage,
@@ -24,24 +23,24 @@ function Jobs() {
     data,
   } = useInfinitePostings({
     body: {
-      query_type: "matched",
+      query_type: 'matched',
       limit: 50,
       include: status,
       since,
     },
     enabled: true,
-  });
+  })
 
   useEffect(() => {
     queryClient.invalidateQueries({
       queryKey: [infinitePostingsQueryKey],
-    });
-  }, [queryClient, router]);
+    })
+  }, [queryClient])
 
-  const isLoading = isPostingsLoading;
+  const isLoading = isPostingsLoading
 
   if (isLoading) {
-    return <div />;
+    return <div />
   }
 
   return (
@@ -57,13 +56,17 @@ function Jobs() {
         hasNextPage
       }
     />
-  );
+  )
 }
 
-export default function Page() {
+function IndexPage() {
   return (
     <Layout showNav>
       <Jobs />
     </Layout>
-  );
+  )
 }
+
+export const Route = createFileRoute('/')({
+  component: IndexPage,
+})

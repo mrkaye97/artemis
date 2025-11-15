@@ -1,6 +1,6 @@
 import PostingCard from "components/jobs/postingCard";
 import InfiniteScroll from "react-infinite-scroll-component";
-import Link from "next/link";
+import { Link } from "@tanstack/react-router";
 import {
   Select,
   SelectContent,
@@ -19,7 +19,7 @@ import {
   sinceOptionToLabel,
   usePostingView,
 } from "hooks/postings/view";
-import { useRouter } from "next/router";
+import { useNavigate } from "@tanstack/react-router";
 
 type Posting = components["schemas"]["PostingWithCompany"];
 
@@ -58,12 +58,14 @@ function SortOrFilterDropdown<T extends string>({
   fallbackValue,
   triggerLabel,
 }: SortOrFilterDropdownProps<T>) {
-  const router = useRouter();
+  const navigate = useNavigate();
 
   return (
     <Select
       onValueChange={(value) => {
-        router.push(createNewViewURL(value as T), undefined, { shallow: true });
+        // Note: Tanstack Router handles navigation differently - we could use search params
+        // For now, keeping simple navigation without shallow routing
+        navigate({ to: createNewViewURL(value as T) });
       }}
     >
       <SelectTrigger
@@ -114,11 +116,7 @@ export function JobsPage({
               p && (
                 <Link
                   key={p.id}
-                  href={createPostingViewURL({
-                    view: "detail",
-                    id: p.id,
-                  })}
-                  rel="noopener noreferrer"
+                  to={`/postings/${p.id}`}
                   target="_blank"
                 >
                   <PostingCard

@@ -1,8 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "common/api/api";
 import { jwtDecode } from "jwt-decode";
-import { usePathname } from "next/navigation";
-import { useRouter } from "next/router";
+import { useNavigate, useLocation } from "@tanstack/react-router";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
 export type AccessToken = string;
@@ -60,8 +59,9 @@ export function useAuthInner() {
   const [isLoading, setIsLoading] = useState(true);
   const [token, setToken] = useState<string | null>(null);
   const [_localStorage, _setLocalStorage] = useState<Storage>();
-  const router = useRouter();
-  const pathname = usePathname();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const pathname = location.pathname;
 
   useEffect(() => {
     const ls = window.localStorage;
@@ -70,14 +70,14 @@ export function useAuthInner() {
     _setLocalStorage(ls);
 
     if (!lt && pathname !== "/signup" && pathname !== "/login") {
-      router.push("/login");
+      navigate({ to: "/login" });
       setIsLoading(false);
       return;
     }
 
     setToken(lt);
     setIsLoading(false);
-  }, [router]);
+  }, [navigate, pathname]);
 
   const { isAuthenticated, userId } = useMemo(() => {
     return parseJWT(token);
@@ -123,7 +123,7 @@ export function useAuthInner() {
           tk: result.access_token,
         });
 
-        router.push("/");
+        navigate({ to: "/" });
 
         return true;
       }
@@ -138,7 +138,7 @@ export function useAuthInner() {
   const logout = async () => {
     await clearAuthMetadata();
 
-    router.push("/login");
+    navigate({ to: "/login" });
   };
 
   const signup = async (email: string, password: string, firstName: string) => {
@@ -156,7 +156,7 @@ export function useAuthInner() {
           tk: result.access_token,
         });
 
-        router.push("/");
+        navigate({ to: "/" });
 
         return true;
       }

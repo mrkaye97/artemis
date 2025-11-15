@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { components } from "types/schema";
 import { ExternalLink, Heart, EyeOff } from "lucide-react";
 import { Button } from "components/ui/button";
@@ -8,7 +7,7 @@ import {
   UserPreferenceStatusEnum,
 } from "hooks/api/preferences";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/router";
+import { useNavigate } from "@tanstack/react-router";
 import DOMPurify from "dompurify";
 import { useAuth } from "hooks/auth/auth";
 
@@ -32,15 +31,16 @@ export function CompanyMetadataLine({
       <div className="container flex flex-row items-center gap-x-2 px-0 py-1">
         <Icon className="size-6" />
         {href ? (
-          <Link
+          <a
             href={href}
             target={"_blank"}
+            rel="noopener noreferrer"
             style={{
               textDecoration: "underline",
             }}
           >
             <p>{value}</p>
-          </Link>
+          </a>
         ) : (
           <p>{value}</p>
         )}
@@ -59,7 +59,7 @@ export function CompanyPreferenceButtons({
   name,
 }: CompanyPreferenceButtonsProps) {
   const [status, setStatus] = useState<UserPreferenceStatusEnum | null>(null);
-  const router = useRouter();
+  const navigate = useNavigate();
   const { createAuthHeader } = useAuth();
 
   const {
@@ -144,7 +144,7 @@ export function CompanyPreferenceButtons({
       <Button
         variant="outlined"
         onClick={() => {
-          router.push(`/companies/${id}/jobs`);
+          navigate({ to: `/companies/${id}/jobs` });
         }}
       >
         View all jobs at {name}

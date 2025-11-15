@@ -1,6 +1,4 @@
-"use client";
-
-import { useSearchParams } from "next/navigation";
+import { useSearch } from "@tanstack/react-router";
 import DetailView from "components/jobs/detail";
 import { Skeleton } from "components/ui/skeleton";
 import { components } from "types/schema";
@@ -20,8 +18,8 @@ export function JobDetailPageUI({
   isFetched: boolean;
   fetchNextPage: () => void;
 }) {
-  const search = useSearchParams();
-  const offset = parseInt(search.get("offset") || "0");
+  const search = useSearch({ strict: false }) as { offset?: string };
+  const offset = parseInt(search.offset || "0");
   const activePosting = postings[offset] as Posting | undefined;
 
   useEffect(() => {

@@ -1,4 +1,4 @@
-import { usePathname, useSearchParams } from "next/navigation";
+import { useLocation, useSearch } from "@tanstack/react-router";
 import { components } from "types/schema";
 
 export type InteractionStatus = "saved" | "excluded" | "all";
@@ -85,11 +85,12 @@ export function interactionStatusToLabel(status: InteractionStatus) {
 }
 
 export function usePostingView() {
-  const searchParams = useSearchParams();
-  const statusParam = searchParams.get("status");
-  const sinceParam = searchParams.get("since");
+  const location = useLocation();
+  const search = useSearch({ strict: false }) as { status?: string; since?: string };
+  const statusParam = search.status || null;
+  const sinceParam = search.since || null;
 
-  const path = usePathname();
+  const path = location.pathname;
 
   const currentInteractionStatus = parseInteractionStatus(statusParam);
   const currentSince = parseSinceOption(sinceParam);

@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { components } from "types/schema";
 import {
   MapPin,
@@ -17,7 +16,6 @@ import {
   reformatDate,
 } from "common/dates/dateMunging";
 import { Badge } from "components/ui/badge";
-import Link from "next/link";
 import { useApplications } from "hooks/api/applications";
 import React, { useEffect, useState } from "react";
 import {
@@ -87,7 +85,7 @@ export function CompanyFavicon({
 
   const url = `${backendUrl}/api/cdn/artemis/${faviconKey}`;
 
-  return <Image src={url} alt="" width={32} height={32} unoptimized />;
+  return <img src={url} alt="" width={32} height={32} />;
 }
 
 function formatSalary({ posting }: { posting: Posting }) {
@@ -198,7 +196,7 @@ function InteractionButtons({
           }}
         />
       )}
-      <Link
+      <a
         href={posting.link_href}
         target={"_blank"}
         rel={"noopener noreferrer"}
@@ -210,7 +208,7 @@ function InteractionButtons({
         >
           Apply
         </Button>
-      </Link>
+      </a>
     </div>
   );
 }

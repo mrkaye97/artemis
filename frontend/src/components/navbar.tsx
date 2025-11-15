@@ -1,9 +1,7 @@
-import React from "react";
-import Image from "next/image";
 import { Settings, LogOut } from "lucide-react";
 import PreferencesDrawer from "./preferences/drawer";
 import { Button } from "components/ui/button";
-import Link from "next/link";
+import { Link } from "@tanstack/react-router";
 import { usePreferencePopoverStore } from "common/zustand/store";
 import { useAuth } from "hooks/auth/auth";
 
@@ -17,16 +15,12 @@ export function Navbar() {
       <div className="flex w-full pt-4">
         <div className="w-full rounded-xl border-2 border-brand-600/50 bg-brand-800/95 px-6 py-2 shadow-lg backdrop-blur-sm">
           <div className="flex flex-row items-center justify-between">
-            <Link href={"/"} className="flex items-center gap-x-3">
+            <Link to="/" className="flex items-center gap-x-3">
               <div className="relative size-10 overflow-hidden rounded-lg bg-brand-700 p-1.5">
-                <Image
+                <img
                   src="/logo.png"
                   alt="logo"
-                  fill
-                  style={{
-                    objectFit: "contain",
-                  }}
-                  priority
+                  className="h-full w-full object-contain"
                 />
               </div>
               <span className="artemis-h4 font-semibold text-white">

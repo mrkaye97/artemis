@@ -12,7 +12,7 @@ import {
 } from "hooks/api/preferences";
 import { components } from "types/schema";
 import { CompanyFavicon } from "components/jobs/postingCard";
-import Link from "next/link";
+import { Link } from "@tanstack/react-router";
 import { Popover, PopoverContent, PopoverTrigger } from "components/ui/popover";
 import { useDebounce } from "@uidotdev/usehooks";
 import { usePreferencePopoverStore } from "common/zustand/store";
@@ -87,7 +87,7 @@ function CompanyLinkArea({ name, id, favicon_external_key }: Company) {
   const { handleOpenChange } = usePreferencePopoverStore();
 
   return (
-    <Link href={`/companies/${id}`} onClick={() => handleOpenChange(false)}>
+    <Link to={`/companies/${id}`} onClick={() => handleOpenChange(false)}>
       <div className="flex flex-row items-center justify-start gap-x-2 px-1">
         <CompanyFavicon faviconKey={favicon_external_key} />
         <p>{name}</p>
