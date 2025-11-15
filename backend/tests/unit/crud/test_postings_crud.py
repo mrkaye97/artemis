@@ -30,7 +30,6 @@ from artemis.crud.users import create_user, update_user
 from artemis.db.models import (
     City,
     Country,
-    EmploymentType,
     GeoSubdivision,
     JobField,
     JobTitle,
@@ -39,7 +38,6 @@ from artemis.db.models import (
     User,
     WorkEnvironment,
 )
-from artemis.hatchet.main import get_job_searches_and_postings_for_digest_email_send
 from artemis.services.posting_search import PostingSearchService
 from artemis.types.internal.crud.companies import (
     CompanyDoNotUseOnFrontEnd,
@@ -50,7 +48,6 @@ from artemis.types.internal.crud.postings import (
     PostingSortOrder,
     PostingUpdate,
 )
-from artemis.types.internal.crud.preferences import FieldAndTitle
 from artemis.types.internal.crud.users import UserUpdate
 
 

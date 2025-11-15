@@ -89,10 +89,10 @@ frontend-lint: frontend-fmt frontend-check
 # Docker targets
 run:
 	docker compose build base-app
-	docker compose up db artemis web db-migrate worker minio --build
+	docker compose up db artemis web db-migrate worker minio minio-init --build
 
 run-no-rebuild:
-	docker compose up db artemis web db-migrate worker minio
+	docker compose up db artemis web db-migrate worker minio minio-init
 
 # Migration targets
 migration:

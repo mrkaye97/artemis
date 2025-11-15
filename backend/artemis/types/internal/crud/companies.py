@@ -20,7 +20,7 @@ class Company(BaseModel):
     is_ignored: bool | None
 
 
-class CompanyBase(BaseModel):
+class RawCompanyToIngest(BaseModel):
     name: str
 
     ats: ATS
@@ -30,9 +30,14 @@ class CompanyBase(BaseModel):
 
     board_url: str
 
+
+class CompanyBase(RawCompanyToIngest):
     description: str | None
 
     last_ats_extraction_response_content_hash: str | None = None
+
+    favicon_external_key: str | None = None
+    favicon_cdn_url: str | None = None
 
     @field_validator("name")
     @classmethod
@@ -103,3 +108,5 @@ class CompanyUpdate(BaseModel):
     board_url: str | None = None
     description: str | None = None
     ats_is_incorrect: bool | None = None
+    favicon_external_key: str | None = None
+    favicon_cdn_url: str | None = None

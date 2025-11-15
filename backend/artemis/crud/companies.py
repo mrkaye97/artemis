@@ -160,6 +160,8 @@ async def create_company(
         + "-"
         + str(uuid4()),
         board_url=company.board_url,
+        favicon_external_key=company.favicon_external_key,
+        favicon_cdn_url=company.favicon_cdn_url,
     )
 
     db.add(db_company)

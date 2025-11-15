@@ -66,7 +66,12 @@ services:
       base-app:
         condition: service_completed_successfully
     restart: no
-    entrypoint: ["bash", "-c", "pgq --pg-dsn=postgresql://postgres:postgres@db:5432/artemis verify --expect present || pgq install"]
+    entrypoint:
+      [
+        "bash",
+        "-c",
+        "pgq --pg-dsn=postgresql://postgres:postgres@db:5432/artemis verify --expect present || pgq install",
+      ]
     volumes:
       - ./backend/artemis:/opt/backend/artemis
 
@@ -103,8 +108,8 @@ services:
   minio:
     image: minio/minio:latest
     environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
+      MINIO_ROOT_USER: user
+      MINIO_ROOT_PASSWORD: password
     ports:
       - "9000:9000" # API
       - "9001:9001" # Console
@@ -116,6 +121,23 @@ services:
       interval: 30s
       timeout: 10s
       retries: 5
+
+  minio-init:
+    image: minio/mc
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MINIO_ROOT_USER: user
+      MINIO_ROOT_PASSWORD: password
+      MINIO_BUCKET: favicons
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set s3 http://minio:9000 $$MINIO_ROOT_USER $$MINIO_ROOT_PASSWORD;
+      mc mb s3/$$MINIO_BUCKET --ignore-existing;
+      mc anonymous set download s3/$$MINIO_BUCKET;
+      exit 0;
+      "
 
 volumes:
   postgres_data:

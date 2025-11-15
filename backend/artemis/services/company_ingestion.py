@@ -1,8 +1,22 @@
+from uuid import UUID
+
+import aiohttp
 import instructor
 from bs4 import BeautifulSoup
 from openai import AsyncOpenAI
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from artemis.common.core import strip_scheme
 from artemis.config import settings
+from artemis.crud.companies import create_company, update_company
+from artemis.services.ats import infer_ats_from_name
+from artemis.services.s3 import S3Service
+from artemis.types.internal.crud.companies import (
+    CompanyCreate,
+    CompanyDoNotUseOnFrontEnd,
+    CompanyUpdate,
+    RawCompanyToIngest,
+)
 from artemis.types.internal.posting_parsing import JobPosting
 
 openai_client = instructor.patch(AsyncOpenAI(api_key=settings.openai_api_key))
@@ -83,3 +97,87 @@ async def create_company_description(
         return description.strip() if description else None
     except Exception:
         return ""
+
+
+async def get_favicon(site_url: str) -> bytes | None:
+    async with aiohttp.ClientSession() as http_session:
+        try:
+            response = await http_session.get(
+                f"https://logo.clearbit.com/{strip_scheme(site_url)}",
+                timeout=aiohttp.ClientTimeout(total=60),
+            )
+        except Exception:
+            return None
+
+        if not response.ok:
+            return None
+
+        return await response.read()
+
+
+ObjectKey = str
+CDNUrl = str
+
+
+async def upload_favicon_to_s3(
+    content: bytes, company_id: UUID
+) -> tuple[ObjectKey, CDNUrl]:
+    s3 = S3Service()
+    key = f"favicons/{company_id}.png"
+    cdn_url = f"{settings.cdn_root_url}/{key}"
+
+    await s3.stream_object(
+        content,
+        key,
+    )
+
+    return key, cdn_url
+
+
+async def ingest_company(
+    db: AsyncSession, raw_company: RawCompanyToIngest
+) -> CompanyDoNotUseOnFrontEnd:
+    ats_cls = infer_ats_from_name(ats_name=raw_company.ats.value)
+
+    if not ats_cls:
+        raise ValueError(
+            f"Could not infer ATS from {raw_company.ats} for {raw_company.name}"
+        )
+
+    ats = ats_cls(api_url=raw_company.ats_api_url)
+
+    postings = await ats.collect_postings()
+    description = await create_company_description(
+        name=raw_company.name, postings=postings
+    )
+
+    company = await create_company(
+        db=db,
+        company=CompanyCreate(
+            name=raw_company.name,
+            ats=raw_company.ats,
+            site_url=raw_company.site_url,
+            ats_api_url=raw_company.ats_api_url,
+            board_url=raw_company.board_url,
+            description=description,
+        ),
+    )
+
+    favicon = await get_favicon(raw_company.site_url)
+
+    if not favicon:
+        return company
+
+    favicon_external_key, favicon_cdn_url = await upload_favicon_to_s3(
+        content=favicon,
+        company_id=company.id,
+    )
+
+    return await update_company(
+        db=db,
+        company_id=company.id,
+        updates=CompanyUpdate(
+            favicon_external_key=favicon_external_key,
+            favicon_cdn_url=favicon_cdn_url,
+        ),
+    )
