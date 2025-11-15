@@ -87,10 +87,10 @@ export function Navbar() {
       <div className="absolute z-50 flex w-full grow rounded-md pt-4">
         <div className="size-full rounded-2xl border border-brand-700 bg-brand-800 px-6 py-2 shadow-md">
           <div className="flex flex-row items-center justify-between">
-            <div className="relative size-[64px] overflow-auto">
+            <div>
               <Link href={"/"}>
                 <div className="flex flex-row">
-                  <div>
+                  <div className="size-[64px] overflow-auto">
                     <Image
                       src="/logo.png"
                       alt="logo"

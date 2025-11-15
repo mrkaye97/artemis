@@ -234,37 +234,7 @@ module.exports = {
         wave2: "wave2 3s linear infinite",
         float: "float 3s ease-in-out infinite",
       },
-      backgroundImage: {
-        "mobile-landing-background": "url(/mobile-background.svg)",
-        "desktop-landing-background": "url(/desktop-background.svg)",
-        "desktop-landing-background-top":
-          "url('/landing/backgrounds/desktop/top.svg')",
-        "mobile-landing-background-top":
-          "url('/landing/backgrounds/mobile/top.svg')",
-        "desktop-landing-background-bottom":
-          "url('/landing/backgrounds/desktop/bottom.svg')",
-        "mobile-landing-background-bottom":
-          "url('/landing/backgrounds/mobile/bottom.svg')",
-        "mobile-landing-background-favorite":
-          "url('/landing/backgrounds/mobile/favorite.svg')",
-        "desktop-landing-background-favorite":
-          "url('/landing/backgrounds/desktop/favorite.svg')",
-        "mobile-landing-background-jobs":
-          "url('/landing/backgrounds/mobile/jobs.svg')",
-        "desktop-landing-background-jobs":
-          "url('/landing/backgrounds/desktop/jobs.svg')",
-      },
     },
   },
-  safelist: [
-    "bg-mobile-landing-background-top",
-    "bg-mobile-landing-background-bottom",
-    "md:bg-desktop-landing-background-top",
-    "md:bg-desktop-landing-background-bottom",
-    "bg-mobile-landing-background-favorite",
-    "md:bg-desktop-landing-background-favorite",
-    "bg-mobile-landing-background-jobs",
-    "md:bg-desktop-landing-background-jobs",
-  ],
   plugins: [require("tailwindcss-animate")],
 };
