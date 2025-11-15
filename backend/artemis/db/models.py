@@ -276,7 +276,9 @@ class Posting(Base, ZenColumnsMixin):
     content__text: Mapped[str | None] = mapped_column(Text())
 
     ## Posting Attributes
-    city_id: Mapped[PythonUUID | None] = mapped_column(ForeignKey("city.id"))
+    city_id: Mapped[PythonUUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("city.id")
+    )
     country_id: Mapped[PythonUUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("country.id"), nullable=False
     )

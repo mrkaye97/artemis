@@ -3,7 +3,7 @@ from uuid import UUID
 
 from asyncpg.exceptions import UniqueViolationError
 from bs4 import BeautifulSoup
-from sqlalchemy import select, update
+from sqlalchemy import select, update, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -186,8 +186,6 @@ async def get_posting_matches(
     sort_by: PostingSortOrder,
     since: datetime = datetime(1970, 1, 1, tzinfo=timezone.utc),
 ) -> PostingResponse:
-    # user_preferences = await get_cached_user_preferences(db, user_id=user_id)
-
     # schema: PostingSearchServiceBaseSchema
 
     # match status:
@@ -254,7 +252,49 @@ async def get_posting_matches(
     #     total=postings.total,
     # )
 
-    postings = [p for p in (await db.execute(select(models.Posting))).scalars()]
+    query = """
+        WITH company_preferences AS (
+            SELECT company_id
+            FROM preferences__company
+            WHERE
+                user_id = :user_id
+                AND status <> 'EXCLUDED'
+        )
+
+        SELECT *
+        FROM posting p
+        WHERE
+            p.is_open
+            AND p.company_id NOT IN (SELECT company_id FROM company_preferences)
+            AND p.country_id = (
+                SELECT country_id
+                FROM preferences__country
+                WHERE user_id = :user_id
+                LIMIT 1
+            )
+            AND p.last_opened_at >= :since
+        ORDER BY
+            p.last_opened_at DESC
+        LIMIT :limit
+        OFFSET :offset
+    """
+
+    postings = [
+        p
+        for p in (
+            await db.execute(
+                text(
+                    query,
+                ),
+                {
+                    "user_id": str(user_id),
+                    "limit": limit,
+                    "offset": offset,
+                    "since": since,
+                },
+            )
+        ).all()
+    ]
 
     ps = await populate_posting_metadata(db, user_id, postings)
 

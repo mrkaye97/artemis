@@ -25,7 +25,7 @@ export function useInfinitePostings({
   body: PostingBodies;
   enabled: boolean;
 }) {
-  const { createAuthHeader } = useAuth();
+  const { createAuthHeader, isAuthenticated } = useAuth();
 
   const queryResult = useInfiniteQuery({
     queryKey: [infinitePostingsQueryKey, { ...body }],
@@ -51,7 +51,7 @@ export function useInfinitePostings({
         ? allPages.length * body.limit
         : undefined;
     },
-    enabled,
+    enabled: enabled && isAuthenticated,
   });
 
   const { postings, postingCount } = useCleanPostingData(queryResult.data);
