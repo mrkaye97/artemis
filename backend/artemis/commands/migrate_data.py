@@ -8,6 +8,7 @@ from artemis.common.asyncio import gather_max_concurrency
 from artemis.db import database
 from artemis.services.company_ingestion import ingest_company
 from artemis.types.internal.crud.companies import RawCompanyToIngest
+from artemis.telemetry.logging.logger import logger
 
 
 async def backfill_countries(db: AsyncConnection) -> None:
@@ -332,15 +333,14 @@ async def backfill_companies(db: AsyncConnection) -> None:
         for row in companies
     ]
 
-    print("Found", len(to_ingest), "companies to ingest")
+    logger.info(f"Found {len(to_ingest)} companies to ingest")
 
     async def ingest(company: RawCompanyToIngest) -> None:
         async with database.SessionManager() as local_db:
+            logger.info("Ingesting company: {company.name}")
             await ingest_company(local_db, company)
 
-    await gather_max_concurrency(
-        *[ingest(c) for c in to_ingest[:10]], max_concurrency=5
-    )
+    await gather_max_concurrency(*[ingest(c) for c in to_ingest], max_concurrency=10)
 
 
 async def main() -> None:
