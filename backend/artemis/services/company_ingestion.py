@@ -9,6 +9,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from artemis.common.core import strip_scheme
 from artemis.config import settings
 from artemis.crud.companies import create_company, update_company
+from artemis.etl.posting_collection import (
+    extract_postings_from_ats,
+)
 from artemis.services.ats import infer_ats_from_name
 from artemis.services.s3 import S3Service
 from artemis.telemetry.logging.logger import logger
@@ -19,6 +22,7 @@ from artemis.types.internal.crud.companies import (
     RawCompanyToIngest,
 )
 from artemis.types.internal.posting_parsing import JobPosting
+from artemis.worker.main import ingest_postings
 
 openai_client = instructor.patch(AsyncOpenAI(api_key=settings.openai_api_key))
 
@@ -146,9 +150,13 @@ async def ingest_company(
     ats = ats_cls(api_url=raw_company.ats_api_url)
 
     postings = await ats.collect_postings()
-    description = await create_company_description(
-        name=raw_company.name, postings=postings
-    )
+
+    description = raw_company.description
+
+    if not description:
+        description = await create_company_description(
+            name=raw_company.name, postings=postings
+        )
 
     company = await create_company(
         db=db,
@@ -172,10 +180,23 @@ async def ingest_company(
         company_id=company.id,
     )
 
-    return await update_company(
+    company = await update_company(
         db=db,
         company_id=company.id,
         updates=CompanyUpdate(
             favicon_external_key=favicon_external_key,
         ),
     )
+
+    extraction_results = await extract_postings_from_ats(company=company)
+
+    if not extraction_results:
+        return company
+
+    await ingest_postings(
+        company_id=extraction_results.company_id,
+        parsed_postings=extraction_results.postings,
+        result_hash=extraction_results.result_hash,
+    )
+
+    return company

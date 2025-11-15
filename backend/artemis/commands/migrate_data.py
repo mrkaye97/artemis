@@ -5,6 +5,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 
 from artemis.db import database
+from artemis.types.internal.crud.companies import RawCompanyToIngest
 
 
 async def backfill_countries(db: AsyncConnection) -> None:
@@ -258,6 +259,53 @@ async def backfill_job_title_synonyms(db: AsyncConnection) -> None:
         await local_db.commit()
 
 
+async def backfill_companies(db: AsyncConnection) -> None:
+    companies = (
+        await db.execute(
+            text(
+                """
+                SELECT name, UPPER(ats_name) AS ats, site_url, ats_api_url, board_url, description
+                FROM companies
+                WHERE
+                    ats_name IN ('Greenhouse', 'Lever', 'Ashby')
+                    AND NOT ats_is_incorrect
+                    AND id IN (
+                        SELECT DISTINCT company_id
+                        FROM postings
+                        WHERE
+                            is_open
+                            AND (
+                                city_id IN (
+                                    SELECT city_id
+                                    FROM geo_subdivisions
+                                    WHERE name = 'Massachusetts'
+                                )
+                                OR work_environment_id = 3 -- Remote
+                            )
+                    )
+                """
+            )
+        )
+    ).fetchall()
+
+    to_ingest = [
+        RawCompanyToIngest(
+            name=row[0],
+            ats=row[1],
+            site_url=row[2],
+            ats_api_url=row[3],
+            board_url=row[4],
+            description=row[5],
+        )
+        for row in companies
+    ]
+
+    print(len(to_ingest), "companies to ingest")
+
+    for c in to_ingest[:10]:
+        print(c)
+
+
 async def main() -> None:
     prod_db = os.getenv("ZEN_PRODUCTION_DB_URL", "").replace(
         "postgresql://", "postgresql+asyncpg://"
@@ -272,6 +320,7 @@ async def main() -> None:
         await backfill_job_fields(conn)
         await backfill_job_titles(conn)
         await backfill_job_title_synonyms(conn)
+        await backfill_companies(conn)
 
 
 if __name__ == "__main__":

@@ -32,10 +32,10 @@ class RawCompanyToIngest(BaseModel):
 
     board_url: str
 
+    description: str | None = None
+
 
 class CompanyBase(RawCompanyToIngest):
-    description: str | None
-
     last_ats_extraction_response_content_hash: str | None = None
 
     favicon_external_key: str | None = None
