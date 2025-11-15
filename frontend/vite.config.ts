@@ -6,7 +6,9 @@ import path from "path";
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
 
-  return {
+console.log("env:", env)
+
+return {
     plugins: [TanStackRouterVite(), react()],
     resolve: {
       alias: {
@@ -17,19 +19,6 @@ export default defineConfig(({ mode }) => {
         types: path.resolve(__dirname, "./src/types"),
         utils: path.resolve(__dirname, "./src/utils.ts"),
       },
-    },
-    server: {
-      port: 3000,
-      proxy: {
-        "/api": {
-          target: process.env.VITE_API_URL || "http://localhost:8000",
-          changeOrigin: true,
-        },
-      },
-    },
-    build: {
-      outDir: "dist",
-      sourcemap: true,
     },
     preview: {
       allowedHosts: ["localhost", env.VITE_HOST].filter(

@@ -7,6 +7,8 @@ export type AccessTokenHeader = {
   accessToken: AccessToken;
 };
 
+console.log("API URL:", import.meta.env?.VITE_API_URL)
+
 export const backendUrl =
   import.meta.env?.VITE_API_URL ?? "http://localhost:8000";
 
