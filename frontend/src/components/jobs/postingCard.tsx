@@ -32,6 +32,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "components/ui/tooltip";
+import { backendUrl } from "common/api/api";
 
 type Posting = components["schemas"]["PostingWithCompany"];
 type PostingResponse = components["schemas"]["PostingResponse"];
@@ -82,7 +83,7 @@ export function CompanyFavicon({
     return <Store className="h-[32px] w-[32px]" fill="currentColor" />;
   }
 
-  const url = `${import.meta.env.VITE_API_URL}/api/cdn/artemis/${faviconKey}`;
+  const url = `${backendUrl}/api/cdn/artemis/${faviconKey}`;
 
   return <img src={url} alt="" width={32} height={32} />;
 }
