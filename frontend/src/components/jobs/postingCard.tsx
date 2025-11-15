@@ -26,6 +26,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "components/ui/tooltip";
+import { backendUrl } from "common/api/api";
 
 type Posting = components["schemas"]["PostingWithCompany"];
 type PostingResponse = components["schemas"]["PostingResponse"];
@@ -73,15 +74,19 @@ export function IconButton({
   return buttonElement;
 }
 
-export function CompanyFavicon({ url }: { url: string | null | undefined }) {
-  return url ? (
-    <Image src={url} alt="" width={32} height={32} unoptimized />
-  ) : (
-    <HeroIcon
-      option={HeroIconOption.BuildingStorefrontSolid}
-      classes={["h-[32px] w-[32px]"]}
-    />
-  );
+export function CompanyFavicon({ key }: { key: string | null | undefined }) {
+  if (!key) {
+    return (
+      <HeroIcon
+        option={HeroIconOption.BuildingStorefrontSolid}
+        classes={["h-[32px] w-[32px]"]}
+      />
+    );
+  }
+
+  const url = `${backendUrl}/cdn/${key}`;
+
+  return <Image src={url} alt="" width={32} height={32} unoptimized />;
 }
 
 function formatSalary({ posting }: { posting: Posting }) {

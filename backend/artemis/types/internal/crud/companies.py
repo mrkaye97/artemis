@@ -19,6 +19,8 @@ class Company(BaseModel):
     is_favorite: bool | None
     is_ignored: bool | None
 
+    favicon_external_key: str | None = None
+
 
 class RawCompanyToIngest(BaseModel):
     name: str

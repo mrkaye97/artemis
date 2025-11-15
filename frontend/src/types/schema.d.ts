@@ -311,6 +311,8 @@ export interface components {
       is_favorite: boolean | null;
       /** Is Ignored */
       is_ignored: boolean | null;
+      /** Favicon External Key */
+      favicon_external_key?: string | null;
     };
     /** CompanyPreference */
     CompanyPreference: {

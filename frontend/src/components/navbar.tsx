@@ -14,6 +14,7 @@ import {
 } from "components/ui/dropdown-menu";
 import Link from "next/link";
 import { usePreferencePopoverStore } from "common/zustand/store";
+import { useAuth } from "hooks/auth/auth";
 
 type RenderMenuItemProps = {
   href: string;
@@ -37,6 +38,7 @@ function MenuItem({ href, icon, text, className }: RenderMenuItemProps) {
 
 function MenuContent() {
   const { handleOpenChange: handleOpenChange } = usePreferencePopoverStore();
+  const { logout } = useAuth();
 
   return (
     <>
@@ -58,8 +60,7 @@ function MenuContent() {
         </p>
       </DropdownMenuItem>
       <DropdownMenuItem
-        // todo: logout here
-        onClick={() => {}}
+        onClick={logout}
         className="flex items-center p-2 hover:bg-none"
       >
         <p className="zen-body1 flex items-center">

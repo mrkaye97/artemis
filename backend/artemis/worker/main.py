@@ -280,12 +280,18 @@ async def get_companies_by_id_offset(
     ).all()
 
 
-async def main() -> PgQueuer:
-    print("Starting worker...")
+async def create_pgqueuer() -> tuple[PgQueuer, Queries]:
     conn = await asyncpg.connect(settings.database_url)
     driver = AsyncpgDriver(conn)
     pgq = PgQueuer(driver)
     q = Queries(driver)
+
+    return pgq, q
+
+
+async def main() -> PgQueuer:
+    print("Starting worker...")
+    pgq, q = await create_pgqueuer()
 
     @pgq.entrypoint("ingest_postings")
     async def perform_ingestion(job: Job) -> None:
@@ -314,7 +320,7 @@ async def main() -> PgQueuer:
                 result_hash=record.result_hash,
             )
 
-    @pgq.schedule("dispatch_posting_ingestion", "0 0 * * *")
+    @pgq.entrypoint("dispatch_posting_ingestion")
     async def dispatch_posting_ingestion(schedule: Schedule) -> None:
         print("Triggering pgqueuer job")
         async with SessionManager() as db:

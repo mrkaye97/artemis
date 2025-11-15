@@ -29,7 +29,10 @@ import { HeroIconOption, HeroIcon } from "components/base/icons";
 import { Separator } from "components/ui/separator";
 import { useAuth } from "hooks/auth/auth";
 
-type Company = Pick<components["schemas"]["Company"], "id" | "name">;
+type Company = Pick<
+  components["schemas"]["Company"],
+  "id" | "name" | "favicon_external_key"
+>;
 
 const CompanyPreferenceAutocompleteOption = React.memo(
   function CompanyPreferenceAutocompleteOption({
@@ -75,15 +78,13 @@ const CompanyPreferenceAutocompleteOption = React.memo(
   },
 );
 
-type CompanyLinkAreaProps = Pick<Company, "name" | "id">;
-
-function CompanyLinkArea({ name, id }: CompanyLinkAreaProps) {
+function CompanyLinkArea({ name, id, favicon_external_key }: Company) {
   const { handleOpenChange } = usePreferencePopoverStore();
 
   return (
     <Link href={`/companies/${id}`} onClick={() => handleOpenChange(false)}>
       <div className="flex flex-row items-center justify-start gap-x-2 px-1">
-        <CompanyFavicon url={null} />
+        <CompanyFavicon key={favicon_external_key} />
         <p>{name}</p>
       </div>
     </Link>

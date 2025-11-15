@@ -106,8 +106,16 @@ export function useAuthInner() {
 
   const login = async (email: string, password: string) => {
     try {
+      const formData = new URLSearchParams();
+      formData.append("username", email);
+      formData.append("password", password);
+
       const result = await loginMutation.mutateAsync({
-        body: { username: email, password },
+        body: formData as any,
+        bodySerializer: () => formData.toString(),
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
       });
 
       if (result.token_type && result.access_token) {
