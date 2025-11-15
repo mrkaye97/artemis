@@ -16,3 +16,7 @@ ENV NODE_ENV=production
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 EXPOSE 3000
+
+RUN pnpm build
+
+CMD ["pnpm", "preview", "--host", "$HOSTNAME", "--port", "3000"]
