@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   PreferenceContainer,
   PreferenceSelectorToggle,
@@ -31,7 +31,10 @@ export function EmploymentTypePreferences() {
   const employmentTypes = (_employmentTypes ?? []).sort((a, b) =>
     a.name.localeCompare(b.name),
   );
-  const employmentTypePreferences = _employmentTypePreferences ?? [];
+  const employmentTypePreferences = useMemo(
+    () => _employmentTypePreferences ?? [],
+    [_employmentTypePreferences],
+  );
   const isFetched = isEmploymentTypeFetched;
 
   const [selectedEmploymentTypes, setSelectedEmploymentTypes] = useState<

@@ -28,7 +28,10 @@ export function FieldAndTitlePreferences() {
 
   const isLoading =
     isTitlesLoading || isTitlePreferencesLoading || isFieldsLoading;
-  const titlePreferences = _titlePreferences ?? [];
+  const titlePreferences = useMemo(
+    () => _titlePreferences ?? [],
+    [_titlePreferences],
+  );
   const fields = (_fields ?? []).sort((a, b) => a.name.localeCompare(b.name));
 
   const selectedTitles = titlePreferences.map((t) => t.job_title_id);
@@ -44,7 +47,7 @@ export function FieldAndTitlePreferences() {
     });
 
     setSelectedFields(Array.from(fieldIds));
-  }, [titlePreferences]);
+  }, [titlePreferences, _titles]);
 
   const titles = useMemo(
     () =>

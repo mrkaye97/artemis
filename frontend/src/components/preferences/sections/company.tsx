@@ -113,7 +113,10 @@ export default function CompanyPreferences() {
     search: debouncedSearch,
   });
 
-  const companyPreferences = _companyPreferences ?? [];
+  const companyPreferences = useMemo(
+    () => _companyPreferences ?? [],
+    [_companyPreferences],
+  );
   const favoriteCompanies = useMemo(
     () =>
       companyPreferences

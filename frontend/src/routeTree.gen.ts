@@ -8,150 +8,150 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from "./routes/__root";
-import { Route as SignupRouteImport } from "./routes/signup";
-import { Route as LoginRouteImport } from "./routes/login";
-import { Route as IndexRouteImport } from "./routes/index";
-import { Route as PostingsPostingRouteImport } from "./routes/postings.$posting";
-import { Route as CompaniesCompanyRouteImport } from "./routes/companies.$company";
-import { Route as CompaniesCompanyJobsRouteImport } from "./routes/companies_.$company_.jobs";
+import { Route as rootRouteImport } from './routes/__root'
+import { Route as SignupRouteImport } from './routes/signup'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as IndexRouteImport } from './routes/index'
+import { Route as PostingsPostingRouteImport } from './routes/postings.$posting'
+import { Route as CompaniesCompanyRouteImport } from './routes/companies.$company'
+import { Route as CompaniesCompanyJobsRouteImport } from './routes/companies_.$company_.jobs'
 
 const SignupRoute = SignupRouteImport.update({
-  id: "/signup",
-  path: "/signup",
+  id: '/signup',
+  path: '/signup',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const LoginRoute = LoginRouteImport.update({
-  id: "/login",
-  path: "/login",
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const IndexRoute = IndexRouteImport.update({
-  id: "/",
-  path: "/",
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const PostingsPostingRoute = PostingsPostingRouteImport.update({
-  id: "/postings/$posting",
-  path: "/postings/$posting",
+  id: '/postings/$posting',
+  path: '/postings/$posting',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const CompaniesCompanyRoute = CompaniesCompanyRouteImport.update({
-  id: "/companies/$company",
-  path: "/companies/$company",
+  id: '/companies/$company',
+  path: '/companies/$company',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const CompaniesCompanyJobsRoute = CompaniesCompanyJobsRouteImport.update({
-  id: "/companies_/$company_/jobs",
-  path: "/companies/$company/jobs",
+  id: '/companies_/$company_/jobs',
+  path: '/companies/$company/jobs',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 
 export interface FileRoutesByFullPath {
-  "/": typeof IndexRoute;
-  "/login": typeof LoginRoute;
-  "/signup": typeof SignupRoute;
-  "/companies/$company": typeof CompaniesCompanyRoute;
-  "/postings/$posting": typeof PostingsPostingRoute;
-  "/companies/$company/jobs": typeof CompaniesCompanyJobsRoute;
+  '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/signup': typeof SignupRoute
+  '/companies/$company': typeof CompaniesCompanyRoute
+  '/postings/$posting': typeof PostingsPostingRoute
+  '/companies/$company/jobs': typeof CompaniesCompanyJobsRoute
 }
 export interface FileRoutesByTo {
-  "/": typeof IndexRoute;
-  "/login": typeof LoginRoute;
-  "/signup": typeof SignupRoute;
-  "/companies/$company": typeof CompaniesCompanyRoute;
-  "/postings/$posting": typeof PostingsPostingRoute;
-  "/companies/$company/jobs": typeof CompaniesCompanyJobsRoute;
+  '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/signup': typeof SignupRoute
+  '/companies/$company': typeof CompaniesCompanyRoute
+  '/postings/$posting': typeof PostingsPostingRoute
+  '/companies/$company/jobs': typeof CompaniesCompanyJobsRoute
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport;
-  "/": typeof IndexRoute;
-  "/login": typeof LoginRoute;
-  "/signup": typeof SignupRoute;
-  "/companies/$company": typeof CompaniesCompanyRoute;
-  "/postings/$posting": typeof PostingsPostingRoute;
-  "/companies_/$company_/jobs": typeof CompaniesCompanyJobsRoute;
+  __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/signup': typeof SignupRoute
+  '/companies/$company': typeof CompaniesCompanyRoute
+  '/postings/$posting': typeof PostingsPostingRoute
+  '/companies_/$company_/jobs': typeof CompaniesCompanyJobsRoute
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath;
+  fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | "/"
-    | "/login"
-    | "/signup"
-    | "/companies/$company"
-    | "/postings/$posting"
-    | "/companies/$company/jobs";
-  fileRoutesByTo: FileRoutesByTo;
+    | '/'
+    | '/login'
+    | '/signup'
+    | '/companies/$company'
+    | '/postings/$posting'
+    | '/companies/$company/jobs'
+  fileRoutesByTo: FileRoutesByTo
   to:
-    | "/"
-    | "/login"
-    | "/signup"
-    | "/companies/$company"
-    | "/postings/$posting"
-    | "/companies/$company/jobs";
+    | '/'
+    | '/login'
+    | '/signup'
+    | '/companies/$company'
+    | '/postings/$posting'
+    | '/companies/$company/jobs'
   id:
-    | "__root__"
-    | "/"
-    | "/login"
-    | "/signup"
-    | "/companies/$company"
-    | "/postings/$posting"
-    | "/companies_/$company_/jobs";
-  fileRoutesById: FileRoutesById;
+    | '__root__'
+    | '/'
+    | '/login'
+    | '/signup'
+    | '/companies/$company'
+    | '/postings/$posting'
+    | '/companies_/$company_/jobs'
+  fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute;
-  LoginRoute: typeof LoginRoute;
-  SignupRoute: typeof SignupRoute;
-  CompaniesCompanyRoute: typeof CompaniesCompanyRoute;
-  PostingsPostingRoute: typeof PostingsPostingRoute;
-  CompaniesCompanyJobsRoute: typeof CompaniesCompanyJobsRoute;
+  IndexRoute: typeof IndexRoute
+  LoginRoute: typeof LoginRoute
+  SignupRoute: typeof SignupRoute
+  CompaniesCompanyRoute: typeof CompaniesCompanyRoute
+  PostingsPostingRoute: typeof PostingsPostingRoute
+  CompaniesCompanyJobsRoute: typeof CompaniesCompanyJobsRoute
 }
 
-declare module "@tanstack/react-router" {
+declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    "/signup": {
-      id: "/signup";
-      path: "/signup";
-      fullPath: "/signup";
-      preLoaderRoute: typeof SignupRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/login": {
-      id: "/login";
-      path: "/login";
-      fullPath: "/login";
-      preLoaderRoute: typeof LoginRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/": {
-      id: "/";
-      path: "/";
-      fullPath: "/";
-      preLoaderRoute: typeof IndexRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/postings/$posting": {
-      id: "/postings/$posting";
-      path: "/postings/$posting";
-      fullPath: "/postings/$posting";
-      preLoaderRoute: typeof PostingsPostingRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/companies/$company": {
-      id: "/companies/$company";
-      path: "/companies/$company";
-      fullPath: "/companies/$company";
-      preLoaderRoute: typeof CompaniesCompanyRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/companies_/$company_/jobs": {
-      id: "/companies_/$company_/jobs";
-      path: "/companies/$company/jobs";
-      fullPath: "/companies/$company/jobs";
-      preLoaderRoute: typeof CompaniesCompanyJobsRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/postings/$posting': {
+      id: '/postings/$posting'
+      path: '/postings/$posting'
+      fullPath: '/postings/$posting'
+      preLoaderRoute: typeof PostingsPostingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/companies/$company': {
+      id: '/companies/$company'
+      path: '/companies/$company'
+      fullPath: '/companies/$company'
+      preLoaderRoute: typeof CompaniesCompanyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/companies_/$company_/jobs': {
+      id: '/companies_/$company_/jobs'
+      path: '/companies/$company/jobs'
+      fullPath: '/companies/$company/jobs'
+      preLoaderRoute: typeof CompaniesCompanyJobsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -162,7 +162,7 @@ const rootRouteChildren: RootRouteChildren = {
   CompaniesCompanyRoute: CompaniesCompanyRoute,
   PostingsPostingRoute: PostingsPostingRoute,
   CompaniesCompanyJobsRoute: CompaniesCompanyJobsRoute,
-};
+}
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>();
+  ._addFileTypes<FileRouteTypes>()

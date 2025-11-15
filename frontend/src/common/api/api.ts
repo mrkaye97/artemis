@@ -7,10 +7,9 @@ export type AccessTokenHeader = {
   accessToken: AccessToken;
 };
 
-// In Vite, we use environment variables instead of next/config
-export const backendUrl = import.meta.env.DEV
-  ? "http://localhost:8000"
-  : "https://api.zensearch.jobs";
+// In Vite, environment variables are accessed via import.meta.env
+export const backendUrl =
+  import.meta.env?.VITE_API_URL ?? "http://localhost:8000";
 
 export const fetchClient = createFetchClient<paths>({
   baseUrl: backendUrl,

@@ -2,7 +2,7 @@ import {
   useWorkEnvironmentPreferences,
   useWorkEnvironments,
 } from "hooks/api/preferences";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   PreferenceContainer,
   PreferenceSelectorToggle,
@@ -31,7 +31,10 @@ export function WorkEnvironmentPreferences() {
   const workEnvironments = (_workEnvironments ?? []).sort((a, b) =>
     a.name.localeCompare(b.name),
   );
-  const workEnvironmentPreferences = _workEnvironmentPreferences ?? [];
+  const workEnvironmentPreferences = useMemo(
+    () => _workEnvironmentPreferences ?? [],
+    [_workEnvironmentPreferences],
+  );
   const isFetched = isWorkEnvironmentFetched;
 
   const [selectedWorkEnvironments, setSelectedWorkEnvironments] = useState<
@@ -45,7 +48,7 @@ export function WorkEnvironmentPreferences() {
     setSelectedWorkEnvironments(
       workEnvironmentPreferences.map((we) => we.work_environment_id),
     );
-  }, [isFetched]);
+  }, [isFetched, workEnvironmentPreferences, selectedWorkEnvironments.length]);
 
   const sectionTitle = "Work environment";
 

@@ -1,5 +1,5 @@
 import { useUserPreferences } from "hooks/api/preferences";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   PreferenceContainer,
   PreferenceSkeleton,
@@ -18,17 +18,14 @@ export function SalaryPreferences() {
     isFetched,
   } = useUserPreferences();
 
-  const debouncedMutate = useCallback(
-    debounce((value) => {
-      updatePreferencesMutation.mutate({
-        body: {
-          preferences__minimum_salary: value || null,
-        },
-        headers: createAuthHeader(),
-      });
-    }, 300),
-    [updatePreferencesMutation.mutate],
-  );
+  const debouncedMutate = debounce((value) => {
+    updatePreferencesMutation.mutate({
+      body: {
+        preferences__minimum_salary: value || null,
+      },
+      headers: createAuthHeader(),
+    });
+  }, 300);
 
   const isLoading = isUserLoading;
 
@@ -40,7 +37,7 @@ export function SalaryPreferences() {
     if (!isFetched) return;
 
     setMinimumSalary(userPreferences?.preferences__minimum_salary ?? 0);
-  }, [isFetched]);
+  }, [isFetched, userPreferences?.preferences__minimum_salary]);
 
   if (isLoading) {
     return <PreferenceSkeleton n={1} sectionTitle="Minimum salary" />;

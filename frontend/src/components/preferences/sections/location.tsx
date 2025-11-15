@@ -28,8 +28,10 @@ export default function LocationPreferences() {
   } = useLocationPreferences();
 
   const selectedCountryId = (countryQuery.data || [undefined])[0]?.country_id;
-  const selectedGeoSubdivisionIds =
-    geoSubdivisionQuery.data?.map((p) => p.geo_subdivision_id) || [];
+  const selectedGeoSubdivisionIds = useMemo(
+    () => geoSubdivisionQuery.data?.map((p) => p.geo_subdivision_id) || [],
+    [geoSubdivisionQuery.data],
+  );
 
   const selectedCityIds = useMemo(
     () => cityQuery.data?.map((p) => p.city_id) || [],
@@ -55,8 +57,11 @@ export default function LocationPreferences() {
       }),
     [_countries],
   );
-  const geoSubdivisions = _geoSubdivisions || [];
-  const cities = _cities || [];
+  const geoSubdivisions = useMemo(
+    () => _geoSubdivisions || [],
+    [_geoSubdivisions],
+  );
+  const cities = useMemo(() => _cities || [], [_cities]);
 
   const selectedGeoSubdivisions = useMemo(
     () =>

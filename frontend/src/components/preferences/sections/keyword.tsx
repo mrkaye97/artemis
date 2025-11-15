@@ -22,7 +22,10 @@ export function KeywordPreferences() {
     deleteKeywordPreferenceMutation: deleteMutation,
   } = useKeywordPreferences();
 
-  const keywordPreferences = _keywordPreferences || [];
+  const keywordPreferences = useMemo(
+    () => _keywordPreferences ?? [],
+    [_keywordPreferences],
+  );
 
   const favoriteKeywords = useMemo(
     () =>
