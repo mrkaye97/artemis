@@ -94,7 +94,7 @@ body {
   }
 
   a {
-    @apply text-accent-sage underline;
+    @apply text-accent-sage;
   }
 
   ul,
