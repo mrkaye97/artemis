@@ -69,7 +69,6 @@ async def ingest_new_postings(
     )
 
     for posting in new_postings_to_ingest:
-        print(posting.link_href)
         values = posting.model_dump()
         values.pop("content__html")
 

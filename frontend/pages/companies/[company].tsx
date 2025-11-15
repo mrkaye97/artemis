@@ -3,7 +3,7 @@ import { ParsedUrlQuery } from "querystring";
 import React from "react";
 import { HeroIconOption } from "components/base/icons";
 import { paths } from "types/schema";
-import { lookUpCompanyBySlug } from "hooks/api/companies";
+import { lookUpCompanyBySlug, useCompany } from "hooks/api/companies";
 
 type Company =
   paths["/api/companies"]["get"]["responses"]["200"]["content"]["application/json"][0];
@@ -13,12 +13,18 @@ import {
   CompanyPreferenceButtons,
 } from "components/jobs/detail";
 import Layout from "components/layouts/layout";
+import { usePathname } from "next/navigation";
 
-export default function CompanyPage({
-  companyMetadata,
-}: {
-  companyMetadata: Company;
-}) {
+export default function CompanyPage() {
+  const pathname = usePathname();
+  const id = pathname.split("/")[2];
+
+  const { data: companyMetadata, isLoading, isError } = useCompany(id);
+
+  if (isLoading || !companyMetadata || isError) {
+    return <div />;
+  }
+
   return (
     <Layout showNav>
       <div className="mt-4 w-full flex-1 flex-col rounded-2xl border border-brand-primary bg-white px-4 py-6 md:px-8">
@@ -50,31 +56,3 @@ export default function CompanyPage({
     </Layout>
   );
 }
-
-interface IParams extends ParsedUrlQuery {
-  company: Company["id"];
-}
-
-export const getServerSideProps: GetServerSideProps = async (context) => {
-  const { company } = context.params as IParams;
-
-  const { data: companyMetadata, error: companyMetadataError } =
-    await lookUpCompanyBySlug({
-      slug: company,
-    });
-
-  if (companyMetadataError || !companyMetadata) {
-    return {
-      redirect: {
-        permanent: false,
-        destination: "/404",
-      },
-    };
-  }
-
-  return {
-    props: {
-      companyMetadata,
-    },
-  };
-};

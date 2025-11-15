@@ -70,9 +70,6 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
-  serverRuntimeConfig: {
-    uri: "http://zen-proxy:8000",
-  },
   publicRuntimeConfig: {
     uri: "http://localhost:8000",
   },

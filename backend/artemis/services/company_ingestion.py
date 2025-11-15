@@ -18,6 +18,7 @@ from artemis.types.internal.crud.companies import (
     RawCompanyToIngest,
 )
 from artemis.types.internal.posting_parsing import JobPosting
+from artemis.telemetry.logging.logger import logger
 
 openai_client = instructor.patch(AsyncOpenAI(api_key=settings.openai_api_key))
 
@@ -96,6 +97,7 @@ async def create_company_description(
 
         return description.strip() if description else None
     except Exception:
+        logger.exception(f"Error generating company description for {name}")
         return ""
 
 
