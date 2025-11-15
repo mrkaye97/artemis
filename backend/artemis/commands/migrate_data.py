@@ -284,6 +284,13 @@ async def backfill_companies(db: AsyncConnection) -> None:
                                 )
                                 OR work_environment_id = 3 -- Remote
                             )
+                            AND job_title_synonym_id IN (
+                                SELECT s.id
+                                FROM job_title_synonyms s
+                                JOIN job_titles t ON s.job_title_id = t.id
+                                JOIN job_fields f ON t.job_field_id = f.id
+                                WHERE f.name = 'Engineering'
+                            )
                     )
                 """
             )

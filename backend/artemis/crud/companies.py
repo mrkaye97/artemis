@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Optional, Protocol
+from typing import Optional, Protocol, cast
 from uuid import UUID
 
 from sqlalchemy import Select, delete, func, select, update
@@ -115,7 +115,7 @@ async def get_company(db: AsyncSession, id: UUID) -> Optional[Company]:
 
 async def get_company_by_ats_api_url(
     db: AsyncSession, ats_api_url: str
-) -> Company | None:
+) -> CompanyDoNotUseOnFrontEnd | None:
     base = build_company_query()
 
     query = base.filter(models.Company.ats_api_url == ats_api_url)
@@ -125,7 +125,7 @@ async def get_company_by_ats_api_url(
     if not db_company:
         return None
 
-    return validate_company(db_company)
+    return validate_backend_only_company(cast(models.Company, db_company))
 
 
 async def get_companies(

@@ -8,7 +8,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from artemis.common.core import strip_scheme
 from artemis.config import settings
-from artemis.crud.companies import create_company, update_company
+from artemis.crud.companies import (
+    create_company,
+    get_company_by_ats_api_url,
+    update_company,
+)
 from artemis.etl.posting_collection import extract_postings_from_ats
 from artemis.services.ats import infer_ats_from_name
 from artemis.services.s3 import S3Service
@@ -146,6 +150,11 @@ async def ingest_company(
         )
 
     ats = ats_cls(api_url=raw_company.ats_api_url)
+
+    existing_company = await get_company_by_ats_api_url(db=db, ats_api_url=ats.api_url)
+
+    if existing_company:
+        return existing_company
 
     postings = await ats.collect_postings()
 
