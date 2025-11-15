@@ -1,6 +1,15 @@
 import Image from "next/image";
 import { components } from "types/schema";
-import { HeroIconOption, HeroIcon } from "components/base/icons";
+import {
+  MapPin,
+  BadgeDollarSign,
+  Briefcase,
+  Calendar,
+  Store,
+  Bookmark,
+  Ban,
+  ArchiveX,
+} from "lucide-react";
 import { Button } from "components/ui/button";
 import createLocationText from "common/location/postingLocation";
 import {
@@ -37,22 +46,16 @@ type PostingCardProps = {
 };
 
 type IconButtonProps = {
-  iconOption: HeroIconOption;
+  icon: React.ReactNode;
   onClick: React.MouseEventHandler<HTMLButtonElement>;
-  classes?: string[];
   title?: string;
 };
 
-export function IconButton({
-  iconOption,
-  onClick,
-  classes = [],
-  title,
-}: IconButtonProps) {
+export function IconButton({ icon, onClick, title }: IconButtonProps) {
   // Create the button element that will be used with or without tooltip
   const buttonElement = (
     <Button variant="outlined" onClick={onClick} className="px-3">
-      <HeroIcon option={iconOption} classes={classes} />
+      {icon}
     </Button>
   );
 
@@ -80,12 +83,7 @@ export function CompanyFavicon({
   faviconKey: string | null | undefined;
 }) {
   if (!faviconKey) {
-    return (
-      <HeroIcon
-        option={HeroIconOption.BuildingStorefrontSolid}
-        classes={["h-[32px] w-[32px]"]}
-      />
-    );
+    return <Store className="h-[32px] w-[32px]" fill="currentColor" />;
   }
 
   const url = `${backendUrl}/api/cdn/artemis/${faviconKey}`;
@@ -129,7 +127,7 @@ function InteractionButtons({
     <div className="flex flex-row items-center gap-x-2">
       {status === "excluded" ? (
         <IconButton
-          iconOption={HeroIconOption.NoSymbol}
+          icon={<Ban className="size-6 fill-red" fill="currentColor" />}
           onClick={async (event) => {
             event.stopPropagation();
             event.preventDefault();
@@ -148,7 +146,7 @@ function InteractionButtons({
         />
       ) : (
         <IconButton
-          iconOption={HeroIconOption.NoSymbol}
+          icon={<Ban className="size-6" />}
           onClick={async (event) => {
             event.stopPropagation();
             event.preventDefault();
@@ -167,7 +165,7 @@ function InteractionButtons({
       )}
       {status === "saved" ? (
         <IconButton
-          iconOption={HeroIconOption.BookmarkSolid}
+          icon={<Bookmark className="size-6 fill-red" fill="currentColor" />}
           onClick={async (event) => {
             event.stopPropagation();
             event.preventDefault();
@@ -182,11 +180,10 @@ function InteractionButtons({
               headers: createAuthHeader(),
             });
           }}
-          classes={["fill-red"]}
         />
       ) : (
         <IconButton
-          iconOption={HeroIconOption.BookmarkOutlined}
+          icon={<Bookmark className="size-6" />}
           onClick={async (event) => {
             event.stopPropagation();
             event.preventDefault();
@@ -238,7 +235,7 @@ function PostingClosedBadge({
 }) {
   return (
     <Badge className="gap-x-2 rounded-md border border-neutralGray-700 bg-neutralGray-800 p-2 text-neutralGray-400">
-      <HeroIcon option={HeroIconOption.ArchiveBoxXMarkSolid} />
+      <ArchiveX className="size-6" fill="currentColor" />
       <p className="artemis-body1 w-full text-nowrap">
         {`Job Closed ${last_closed_at || ""}`}
       </p>
@@ -284,16 +281,13 @@ function PostingMetadata({ posting }: PostingCardProps) {
         <div className="flex max-w-[400px] flex-1 flex-col gap-x-4 gap-y-1 p-0">
           {locationText && (
             <div className="flex flex-row items-center gap-x-2">
-              <HeroIcon option={HeroIconOption.MapPin} isSelectable={false} />
+              <MapPin className="size-6" />
               {locationText}
             </div>
           )}
           {posting.employment_type && (
             <div className="flex flex-row items-center gap-x-2">
-              <HeroIcon
-                option={HeroIconOption.Identification}
-                isSelectable={false}
-              />
+              <Briefcase className="size-6" />
               {posting.employment_type}
             </div>
           )}
@@ -301,19 +295,13 @@ function PostingMetadata({ posting }: PostingCardProps) {
         <div className="flex flex-1 flex-col gap-x-4 gap-y-1 p-0 md:w-1/2">
           {posting.salary__minimum && (
             <div className="flex flex-row items-center gap-x-2">
-              <HeroIcon
-                option={HeroIconOption.Banknotes}
-                isSelectable={false}
-              />
+              <BadgeDollarSign className="size-6" />
               {formatSalary({ posting })}
             </div>
           )}
           {posting.years_of_experience && (
             <div className="flex flex-row items-center gap-x-2">
-              <HeroIcon
-                option={HeroIconOption.Briefcase}
-                isSelectable={false}
-              />
+              <Briefcase className="size-6" />
               {posting.years_of_experience}+ years
             </div>
           )}{" "}
@@ -321,7 +309,7 @@ function PostingMetadata({ posting }: PostingCardProps) {
       </div>
       {posting.is_open ? (
         <div className="flex flex-row items-center gap-x-2 md:max-w-[200px] md:justify-end">
-          <HeroIcon option={HeroIconOption.CalendarDays} isSelectable={false} />
+          <Calendar className="size-6" />
           <div className="flex flex-row items-center gap-x-2">
             {reformatDate(posting.last_opened_at)}
             <NewOrRepostedBadge

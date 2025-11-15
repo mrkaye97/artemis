@@ -7,7 +7,7 @@ import {
 import { Autocomplete, AutocompleteOption } from "components/ui/autocomplete";
 import { useCallback, useMemo } from "react";
 
-import { HeroIconOption, HeroIcon } from "components/base/icons";
+import { Check } from "lucide-react";
 import { PreferenceContainer } from "components/preferences/shared";
 import { useAuth } from "hooks/auth/auth";
 
@@ -90,7 +90,7 @@ export default function LocationPreferences() {
       <div className="container flex flex-row items-center justify-between p-1 hover:bg-surface-brand-100">
         <p className="artemis-body2 p-1">{option.label}</p>
         {selectedIds.includes(option.value) && (
-          <HeroIcon option={HeroIconOption.CheckMark} classes={["h-4 w-4"]} />
+          <Check className="h-4 w-4" />
         )}
       </div>
     ),

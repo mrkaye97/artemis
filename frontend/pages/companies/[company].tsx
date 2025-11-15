@@ -1,5 +1,5 @@
 import React from "react";
-import { HeroIconOption } from "components/base/icons";
+import { ExternalLink } from "lucide-react";
 import { useCompany } from "hooks/api/companies";
 
 import {
@@ -33,7 +33,7 @@ export default function CompanyPage() {
           value={companyMetadata.site_url
             .replace("http://", "")
             .replace("https://", "")}
-          icon={HeroIconOption.Link}
+          icon={ExternalLink}
         />
         {companyMetadata.description && (
           <div className="overflow-y-auto pt-4">

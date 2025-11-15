@@ -3,7 +3,7 @@ import { Skeleton } from "components/ui/skeleton";
 import { ReactNode, useState } from "react";
 import { Checkbox } from "components/ui/checkbox";
 import { Button } from "components/ui/button";
-import { HeroIconOption, HeroIcon } from "components/base/icons";
+import { EyeOff, Heart, X } from "lucide-react";
 import { UserPreferenceStatusEnum } from "hooks/api/preferences";
 import { ToggleGroup, ToggleGroupItem } from "components/ui/toggle-group";
 import { cn } from "utils";
@@ -157,12 +157,9 @@ export function FavoriteExcludeAutocompleteOption({
               handleStatusChange("EXCLUDED", action);
             }}
           >
-            <HeroIcon
-              option={
-                status === "EXCLUDED"
-                  ? HeroIconOption.EyeSlashSolid
-                  : HeroIconOption.EyeSlashOutlined
-              }
+            <EyeOff
+              className="size-6"
+              fill={status === "EXCLUDED" ? "currentColor" : "none"}
             />
           </Button>
         </div>
@@ -179,12 +176,9 @@ export function FavoriteExcludeAutocompleteOption({
               handleStatusChange("FAVORITED", action);
             }}
           >
-            <HeroIcon
-              option={
-                status === "FAVORITED"
-                  ? HeroIconOption.HeartSolid
-                  : HeroIconOption.HeartOutlined
-              }
+            <Heart
+              className={cn("size-6", status === "FAVORITED" && "fill-red")}
+              fill={status === "FAVORITED" ? "currentColor" : "none"}
             />
           </Button>
         </div>
@@ -198,7 +192,7 @@ export function FavoriteExcludeAutocompleteOption({
               handleStatusChange(status, "delete");
             }}
           >
-            <HeroIcon option={HeroIconOption.XMark} />
+            <X className="size-6" />
           </Button>
         </div>
       )}

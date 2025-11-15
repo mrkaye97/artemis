@@ -25,7 +25,7 @@ import {
   CommandList,
 } from "components/ui/command";
 import { CommandLoading } from "cmdk";
-import { HeroIconOption, HeroIcon } from "components/base/icons";
+import { Search } from "lucide-react";
 import { Separator } from "components/ui/separator";
 import { useAuth } from "hooks/auth/auth";
 
@@ -152,7 +152,7 @@ export default function CompanyPreferences() {
             role="combobox"
             className="artemis-body1 justify-start gap-x-2 text-content-primary"
           >
-            <HeroIcon option={HeroIconOption.MagnifyingGlass} />
+            <Search className="size-6" />
             Search for a company
           </Button>
         </PopoverTrigger>

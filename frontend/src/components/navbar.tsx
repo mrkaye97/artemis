@@ -1,6 +1,6 @@
 import React from "react";
 import Image from "next/image";
-import { HeroIconOption, HeroIcon } from "components/base/icons";
+import { Settings, LogOut } from "lucide-react";
 import PreferencesDrawer from "./preferences/drawer";
 import { Button } from "components/ui/button";
 import Link from "next/link";
@@ -40,7 +40,7 @@ export function Navbar() {
                 onClick={() => handleOpenChange(true)}
                 className="hidden text-content-primary hover:text-accent-sage md:flex"
               >
-                <HeroIcon option={HeroIconOption.CogSixTooth} />
+                <Settings className="size-6" />
               </Button>
               <PreferencesDrawer />
               <Button
@@ -49,7 +49,7 @@ export function Navbar() {
                 onClick={logout}
                 className="hidden text-content-primary hover:text-accent-sage md:flex"
               >
-                <HeroIcon option={HeroIconOption.ArrowRightStartOnRectangle} />
+                <LogOut className="size-6" />
               </Button>
             </div>
           </div>

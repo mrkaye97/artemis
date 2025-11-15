@@ -6,7 +6,7 @@ import {
   ToggleSelectorContainer,
 } from "components/preferences/shared";
 import { useMemo, useState } from "react";
-import { HeroIconOption, HeroIcon } from "components/base/icons";
+import { Search, Heart, EyeOff } from "lucide-react";
 import { Button } from "components/ui/button";
 import { Input } from "components/ui/input";
 import { useAuth } from "hooks/auth/auth";
@@ -79,7 +79,7 @@ export function KeywordPreferences() {
             }}
             startAdornment={
               <div className="pl-3">
-                <HeroIcon option={HeroIconOption.MagnifyingGlass} />
+                <Search className="size-6" />
               </div>
             }
             className="h-full border-brand-600 bg-transparent px-3 py-2.5"
@@ -92,7 +92,7 @@ export function KeywordPreferences() {
           onClick={() => handleAddKeyword("FAVORITED")}
           disabled={!keyword.trim()}
         >
-          <HeroIcon option={HeroIconOption.HeartOutlined} />
+          <Heart className="size-6" />
         </Button>
         <Button
           variant="ghost"
@@ -100,7 +100,7 @@ export function KeywordPreferences() {
           onClick={() => handleAddKeyword("EXCLUDED")}
           disabled={!keyword.trim()}
         >
-          <HeroIcon option={HeroIconOption.EyeSlashOutlined} />
+          <EyeOff className="size-6" />
         </Button>
       </div>
 

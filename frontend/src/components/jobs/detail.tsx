@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { components } from "types/schema";
-import { HeroIconOption, HeroIcon } from "components/base/icons";
+import { ExternalLink, Heart, EyeOff } from "lucide-react";
 import { Button } from "components/ui/button";
 import PostingCard, { CompanyFavicon } from "./postingCard";
 import {
@@ -20,17 +20,17 @@ type DetailViewProps = PostingProp;
 
 export function CompanyMetadataLine({
   value,
-  icon,
+  icon: Icon,
   href,
 }: {
   value: string | number | null | undefined;
   href?: string;
-  icon: HeroIconOption;
+  icon: React.ComponentType<{ className?: string }>;
 }) {
   return (
     value && (
       <div className="container flex flex-row items-center gap-x-2 px-0 py-1">
-        <HeroIcon option={icon} classes={[]} />
+        <Icon className="size-6" />
         {href ? (
           <Link
             href={href}
@@ -119,16 +119,11 @@ export function CompanyPreferenceButtons({
           })
         }
       >
-        <HeroIcon
-          option={
-            status === "FAVORITED"
-              ? HeroIconOption.HeartSolid
-              : HeroIconOption.HeartOutlined
-          }
-          classes={[
-            status === "FAVORITED" ? ["fill-red", "text-red"].join(" ") : "",
-          ]}
-        />
+        {status === "FAVORITED" ? (
+          <Heart className="size-6 fill-red" fill="currentColor" />
+        ) : (
+          <Heart className="size-6" />
+        )}
         {status === "FAVORITED" ? "Un-favorite " + name : "Favorite " + name}
       </Button>
       <Button
@@ -140,14 +135,7 @@ export function CompanyPreferenceButtons({
           })
         }
       >
-        <HeroIcon
-          option={HeroIconOption.EyeSlashOutlined}
-          classes={[
-            status === "EXCLUDED"
-              ? ["fill-slate-500", "text-slate-500"].join(" ")
-              : "",
-          ]}
-        />
+        <EyeOff className={status === "EXCLUDED" ? "size-6 fill-slate-500 text-slate-500" : "size-6"} />
         {status === "EXCLUDED" ? "Un-exclude " + name : "Exclude " + name}
       </Button>
       <Button
@@ -174,7 +162,7 @@ function CompanyDetailPane({ posting }: PostingProp) {
         value={posting.company.site_url
           .replace("http://", "")
           .replace("https://", "")}
-        icon={HeroIconOption.Link}
+        icon={ExternalLink}
       />
       {posting.company.description && (
         <div className="overflow-y-auto pt-4">

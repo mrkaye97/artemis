@@ -275,6 +275,43 @@ async def get_posting_matches(
                             )
                         )
                     )
+                    AND (
+                        EXISTS (
+                            SELECT 1
+                            FROM preferences__keyword pk
+                            WHERE
+                                pk.user_id = :user_id
+                                AND pk.status = 'FAVORITED'
+                                AND p.link_text ILIKE '%' || pk.keyword || '%'
+                        )
+                        OR NOT EXISTS (
+                            SELECT 1
+                            FROM preferences__keyword
+                            WHERE user_id = :user_id
+                        )
+                    )
+                    AND (
+                        NOT EXISTS (
+                            SELECT 1
+                            FROM preferences__keyword pk
+                            WHERE
+                                pk.user_id = :user_id
+                                AND pk.status = 'EXCLUDED'
+                                AND p.link_text ILIKE '%' || pk.keyword || '%'
+                        )
+                        OR NOT EXISTS (
+                            SELECT 1
+                            FROM preferences__keyword
+                            WHERE user_id = :user_id
+                        )
+                    )
+                    AND p.id NOT IN (
+                        SELECT posting_id
+                        FROM application
+                        WHERE
+                            user_id = :user_id
+                            AND status = 'EXCLUDED'
+                    )
                     AND p.last_opened_at >= :since
                 ORDER BY
                     p.last_opened_at DESC
@@ -367,6 +404,43 @@ async def get_posting_matches(
                                 WHERE id = :user_id
                             )
                         )
+                    )
+                    AND (
+                        EXISTS (
+                            SELECT 1
+                            FROM preferences__keyword pk
+                            WHERE
+                                pk.user_id = :user_id
+                                AND pk.status = 'FAVORITED'
+                                AND p.link_text ILIKE '%' || pk.keyword || '%'
+                        )
+                        OR NOT EXISTS (
+                            SELECT 1
+                            FROM preferences__keyword
+                            WHERE user_id = :user_id
+                        )
+                    )
+                    AND (
+                        NOT EXISTS (
+                            SELECT 1
+                            FROM preferences__keyword pk
+                            WHERE
+                                pk.user_id = :user_id
+                                AND pk.status = 'EXCLUDED'
+                                AND p.link_text ILIKE '%' || pk.keyword || '%'
+                        )
+                        OR NOT EXISTS (
+                            SELECT 1
+                            FROM preferences__keyword
+                            WHERE user_id = :user_id
+                        )
+                    )
+                    AND p.id NOT IN (
+                        SELECT posting_id
+                        FROM application
+                        WHERE
+                            user_id = :user_id
+                            AND status = 'EXCLUDED'
                     )
                     AND p.last_opened_at >= :since
             """
