@@ -2,13 +2,12 @@ import { Settings, LogOut } from "lucide-react";
 import PreferencesDrawer from "./preferences/drawer";
 import { Button } from "components/ui/button";
 import { Link } from "@tanstack/react-router";
-import { usePreferencePopoverStore } from "common/zustand/store";
 import { useAuth } from "hooks/auth/auth";
+import { useState } from "react";
 
 export function Navbar() {
   const { logout } = useAuth();
-
-  const { handleOpenChange: handleOpenChange } = usePreferencePopoverStore();
+  const [isPreferencesOpen, setIsPreferencesOpen] = useState(false);
 
   return (
     <div className="sticky top-0 z-50 bg-brand-900">
@@ -31,12 +30,15 @@ export function Navbar() {
               <Button
                 size="icon"
                 variant="ghost"
-                onClick={() => handleOpenChange(true)}
+                onClick={() => setIsPreferencesOpen(true)}
                 className="hidden text-content-primary hover:text-accent-sage md:flex"
               >
                 <Settings className="size-6" />
               </Button>
-              <PreferencesDrawer />
+              <PreferencesDrawer
+                isOpen={isPreferencesOpen}
+                setIsOpen={setIsPreferencesOpen}
+              />
               <Button
                 size="icon"
                 variant="ghost"

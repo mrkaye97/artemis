@@ -6,7 +6,6 @@ This subdirectory contains all the frontend code for the app, which is [NextJS](
 
 - [shadcn](https://ui.shadcn.com/) for components
 - [tanstack-query](https://tanstack.com/query/latest) for data fetching and synchronization
-- [Zustand](https://github.com/pmndrs/zustand) for state management when it's absolutely necessary
 - [Tailwind](https://tailwindcss.com/) for CSS
 
 ## Setup

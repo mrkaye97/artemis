@@ -9,10 +9,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { infinitePostingsQueryKey } from "hooks/api/postings";
 import { EmploymentTypePreferences } from "components/preferences/sections/employment-type";
 import { SalaryPreferences } from "components/preferences/sections/salary";
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import LocationPreferences from "components/preferences/sections/location";
 import CompanyPreferences from "components/preferences/sections/company";
-import { usePreferencePopoverStore } from "common/zustand/store";
 import { KeywordPreferences } from "components/preferences/sections/keyword";
 import { Drawer, DrawerContent, DrawerTitle } from "components/ui/drawer";
 
@@ -44,13 +43,18 @@ function TabContentContainer({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function PreferencesDrawer() {
-  const { isOpen, handleOpenChange: _handleOpenChange } =
-    usePreferencePopoverStore();
+export default function PreferencesDrawer({
+  isOpen,
+  setIsOpen,
+}: {
+  isOpen: boolean;
+  setIsOpen: (open: boolean) => void;
+}) {
   const queryClient = useQueryClient();
+  const { pathname } = useLocation();
 
   function handleOpenChange(_isOpen: boolean) {
-    _handleOpenChange(_isOpen);
+    setIsOpen(_isOpen);
 
     if (!_isOpen) {
       queryClient.invalidateQueries({
@@ -72,6 +76,10 @@ export default function PreferencesDrawer() {
       );
     }
   }, [handleOpenChange]);
+
+  useEffect(() => {
+    handleOpenChange(false);
+  }, [pathname]);
 
   return (
     <Drawer open={isOpen} onOpenChange={handleOpenChange} direction="right">

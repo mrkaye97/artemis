@@ -15,7 +15,6 @@ import { CompanyFavicon } from "components/jobs/postingCard";
 import { Link } from "@tanstack/react-router";
 import { Popover, PopoverContent, PopoverTrigger } from "components/ui/popover";
 import { useDebounce } from "@uidotdev/usehooks";
-import { usePreferencePopoverStore } from "common/zustand/store";
 import { Button } from "components/ui/button";
 import {
   Command,
@@ -84,14 +83,8 @@ const CompanyPreferenceAutocompleteOption = React.memo(
 );
 
 function CompanyLinkArea({ name, id, favicon_external_key }: Company) {
-  const { handleOpenChange } = usePreferencePopoverStore();
-
   return (
-    <Link
-      to="/companies/$company"
-      params={{ company: id }}
-      onClick={() => handleOpenChange(false)}
-    >
+    <Link to="/companies/$company" params={{ company: id }}>
       <div className="flex flex-row items-center justify-start gap-x-2 px-1">
         <CompanyFavicon faviconKey={favicon_external_key} />
         <p>{name}</p>
