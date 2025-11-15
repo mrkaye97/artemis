@@ -252,7 +252,7 @@ async def create_geo_subdivision_preference(
 ) -> None:
     await db.execute(
         insert(GeoSubdivisionPreference).from_select(
-            ["user_id", "geo_subdivision_id", "country_preference_id"],
+            ["user_id", "geo_subdivision_id"],
             (
                 select(
                     literal_column(str(user_id)).label("user_id"),

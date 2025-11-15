@@ -70,7 +70,7 @@ export function PreferenceSelectorToggle({
       onPressedChange={(event) => {
         handleChange(event.valueOf());
       }}
-      className="rounded-2xl border bg-white font-normal text-black hover:bg-none data-[state=on]:border-2 data-[state=on]:border-brand-primary data-[state=on]:bg-surface-brand-100 md:hover:bg-surface-brand-100"
+      className="rounded-2xl border border-surface-tertiary bg-transparent font-normal text-text-primary hover:bg-surface-brand-100 data-[state=on]:border-2 data-[state=on]:border-brand-primary data-[state=on]:bg-surface-brand-100 data-[state=on]:text-text-primary md:hover:bg-surface-brand-100"
     >
       {label}
     </Toggle>
