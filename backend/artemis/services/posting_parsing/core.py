@@ -3,7 +3,7 @@ import re
 from typing import Any, Callable, cast
 from uuid import UUID
 
-import instructor
+import instructor  # type: ignore[import-untyped]
 from bs4 import BeautifulSoup, NavigableString, Tag
 from nltk import ngrams, sent_tokenize, word_tokenize  # type: ignore
 from openai import AsyncOpenAI

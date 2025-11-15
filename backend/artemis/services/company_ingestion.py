@@ -1,7 +1,7 @@
 from uuid import UUID
 
 import aiohttp
-import instructor
+import instructor  # type: ignore[import-untyped]
 from bs4 import BeautifulSoup
 from openai import AsyncOpenAI
 from sqlalchemy.ext.asyncio import AsyncSession

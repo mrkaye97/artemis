@@ -2,7 +2,7 @@ import json
 import re
 from typing import Literal, cast
 
-import instructor
+import instructor  # type: ignore[import-untyped]
 from bs4 import BeautifulSoup
 from nltk import word_tokenize  # type: ignore
 from openai import AsyncOpenAI
@@ -158,7 +158,7 @@ async def parse_posting(posting: JobPosting) -> PostingMetadata | None:
         return cast(
             PostingMetadata,
             await client.chat.completions.create(
-                model="gpt-4o-mini",  # type: ignore
+                model="gpt-4o-mini",
                 response_model=PostingMetadata,
                 messages=[
                     {"role": "system", "content": SYSTEM_PROMPT},
