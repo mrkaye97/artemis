@@ -254,24 +254,68 @@ async def get_posting_matches(
     # )
 
     query = """
-        WITH company_preferences AS (
-            SELECT company_id
-            FROM preferences__company
-            WHERE
-                user_id = :user_id
-                AND status <> 'EXCLUDED'
-        )
-
         SELECT *
         FROM posting p
         WHERE
             p.is_open
-            AND p.company_id NOT IN (SELECT company_id FROM company_preferences)
-            AND p.country_id = (
-                SELECT country_id
-                FROM preferences__country
-                WHERE user_id = :user_id
-                LIMIT 1
+            AND p.company_id NOT IN (
+                SELECT company_id
+                FROM preferences__company
+                WHERE
+                    user_id = :user_id
+                    AND status <> 'EXCLUDED'
+            )
+            AND (
+                p.country_id = (
+                    SELECT country_id
+                    FROM preferences__country
+                    WHERE user_id = :user_id
+                    LIMIT 1
+                )
+                OR NOT EXISTS (
+                    SELECT 1
+                    FROM preferences__country
+                    WHERE user_id = :user_id
+                )
+            )
+            AND (
+                p.job_title_synonym_id IN (
+                    SELECT s.id
+                    FROM job_title_synonym s
+                    JOIN job_title t ON s.job_title_id = t.id
+                    WHERE t.id IN (
+                        SELECT job_title_id
+                        FROM preferences__job_title
+                        WHERE user_id = :user_id
+                    )
+                )
+                OR NOT EXISTS (
+                    SELECT 1
+                    FROM preferences__job_title
+                    WHERE user_id = :user_id
+                )
+            )
+            AND (
+                p.employment_type_id IN (
+                    SELECT employment_type_id
+                    FROM preferences__employment_type
+                    WHERE user_id = :user_id
+                ) OR NOT EXISTS (
+                    SELECT 1
+                    FROM preferences__employment_type
+                    WHERE user_id = :user_id
+                )
+            )
+            AND (
+                p.work_environment_id IN (
+                    SELECT work_environment_id
+                    FROM preferences__work_environment
+                    WHERE user_id = :user_id
+                ) OR NOT EXISTS (
+                    SELECT 1
+                    FROM preferences__work_environment
+                    WHERE user_id = :user_id
+                )
             )
             AND p.last_opened_at >= :since
         ORDER BY
