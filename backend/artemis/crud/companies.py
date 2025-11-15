@@ -88,7 +88,7 @@ async def get_company_for_backend_use_only(
 
 
 async def list_companies_for_backend_use_only(
-    db: AsyncSession, company_ids: list[int] | None = None
+    db: AsyncSession, company_ids: list[UUID] | None = None
 ) -> list[CompanyDoNotUseOnFrontEnd]:
     query = select(models.Company)
 

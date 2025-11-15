@@ -13,6 +13,7 @@ from pgqueuer.queries import Queries
 from sqlalchemy import String, and_, exists, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from artemis.telemetry.logging.logger import logger
 from artemis.common.asyncio import gather_max_concurrency
 from artemis.common.core import chunk, remove_non_alphas
 from artemis.config import settings
@@ -66,6 +67,10 @@ async def ingest_new_postings(
             posting for posting in postings if posting.href in missing_hrefs
         ],
         company_id=company_id,
+    )
+
+    logger.info(
+        f"Ingesting {len(new_postings_to_ingest)} new postings for company {company_id}"
     )
 
     for posting in new_postings_to_ingest:
@@ -287,15 +292,16 @@ async def create_pgqueuer() -> tuple[PgQueuer, Queries]:
 
 
 async def main() -> PgQueuer:
-    print("Starting worker...")
+    logger.info("Starting worker...")
     pgq, q = await create_pgqueuer()
 
     @pgq.entrypoint("ingest_postings")
     async def perform_ingestion(job: Job) -> None:
+        logger.info("Ingesting postings...")
         if not job.payload:
             return None
 
-        company_ids = cast(list[int], json.loads(job.payload.decode("utf-8")))
+        company_ids = cast(list[UUID], json.loads(job.payload.decode("utf-8")))
 
         async with SessionManager() as db:
             companies = await list_companies_for_backend_use_only(
@@ -333,6 +339,9 @@ async def main() -> PgQueuer:
     async def dispatch_posting_ingestion(job: Job) -> None:
         async with SessionManager() as db:
             company_ids = await fetch_company_ids_with_working_atses(db)
+            logger.info(
+                f"fetched company ids {"m ".join([str(cid) for cid in company_ids])}"
+            )
 
             for c in chunk(company_ids, 35):
                 encoded_ids = json.dumps(c, default=str).encode("utf-8")
