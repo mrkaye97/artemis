@@ -31,9 +31,6 @@ FROM python:3.12-slim-bookworm AS runtime
 
 ENV VIRTUAL_ENV=/opt/backend/.venv \
     PATH="/opt/backend/.venv/bin:$PATH" \
-    ENV=PROD \
-    AWS_REGION=us-east-1 \
-    SPEEDRUN=false \
     PYTHONPATH=.
 
 COPY --from=builder ${VIRTUAL_ENV} ${VIRTUAL_ENV}
@@ -56,5 +53,3 @@ COPY . ./opt/backend
 RUN python -c "import nltk; nltk.download('punkt'); nltk.download('punkt_tab')"
 
 WORKDIR /opt/backend
-
-CMD ["./scripts/start.sh"]

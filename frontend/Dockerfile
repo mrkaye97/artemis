@@ -12,9 +12,7 @@ COPY . .
 
 RUN pnpm install --prod --frozen-lockfile
 
-ENV NODE_ENV=development
+ENV NODE_ENV=production
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 EXPOSE 3000
-
-CMD ["pnpm", "run", "next-dev"]
