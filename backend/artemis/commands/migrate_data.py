@@ -285,8 +285,8 @@ async def backfill_companies(db: AsyncConnection) -> None:
                             AND (
                                 city_id IN (
                                     SELECT c.id
-                                    FROM city c
-                                    JOIN geo_subdivision s ON c.geo_subdivision_id = s.id
+                                    FROM cities c
+                                    JOIN geo_subdivisions s ON c.geo_subdivision_id = s.id
                                     WHERE s.name = 'Massachusetts'
                                 )
                                 OR work_environment_id = 3 -- Remote
