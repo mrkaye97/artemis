@@ -20,7 +20,6 @@ class ErrorBoundaryComponent extends React.Component<
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    // eslint-disable-next-line no-console
     console.error("Error caught by error boundary:", error, errorInfo);
   }
 
