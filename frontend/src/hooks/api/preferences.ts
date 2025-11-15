@@ -156,7 +156,7 @@ type GetCompaniesParams = NonNullable<
   paths["/api/companies"]["get"]["parameters"]["query"]
 >;
 export function useCompanies({ skip, limit, search }: GetCompaniesParams) {
-  const {createAuthHeader, isLoading, isAuthenticated} = useAuth();
+  const { createAuthHeader, isLoading, isAuthenticated } = useAuth();
   return apiClient.useQuery(
     "get",
     "/api/companies",
@@ -303,7 +303,7 @@ type GetGeoSubdivisionsParams =
 const useGeoSubdivisionsQueryKeyBase = "get_geo_subdivisions";
 
 export function useGeoSubdivisions(params: GetGeoSubdivisionsParams) {
-  const {isLoading} = useAuth();
+  const { isLoading } = useAuth();
   const countryId = params?.country_id;
 
   return apiClient.useQuery(
@@ -356,7 +356,7 @@ export function useLocationPreferences() {
     {
       headers: createAuthHeader(),
     },
-    { retry: 3, enabled: isAuthenticated, queryKey: [countryQueryKey], },
+    { retry: 3, enabled: isAuthenticated, queryKey: [countryQueryKey] },
   );
 
   const geoSubdivisionQuery = apiClient.useQuery(

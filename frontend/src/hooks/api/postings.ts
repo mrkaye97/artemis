@@ -66,16 +66,20 @@ export function useInfinitePostings({
 }
 
 export function usePosting(postingId: string) {
-   const { createAuthHeader } = useAuth();
+  const { createAuthHeader } = useAuth();
 
-   const {data, isLoading, isError} = apiClient.useQuery("get", "/api/postings/{id}", {
-    params: {
-      path: {
-        id: postingId,
-      }
+  const { data, isLoading, isError } = apiClient.useQuery(
+    "get",
+    "/api/postings/{id}",
+    {
+      params: {
+        path: {
+          id: postingId,
+        },
+      },
+      headers: createAuthHeader(),
     },
-    headers: createAuthHeader(),
-   })
+  );
 
-   return {data, isLoading, isError}
+  return { data, isLoading, isError };
 }

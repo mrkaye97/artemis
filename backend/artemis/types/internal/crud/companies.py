@@ -37,7 +37,6 @@ class CompanyBase(RawCompanyToIngest):
     last_ats_extraction_response_content_hash: str | None = None
 
     favicon_external_key: str | None = None
-    favicon_cdn_url: str | None = None
 
     @field_validator("name")
     @classmethod
@@ -109,4 +108,3 @@ class CompanyUpdate(BaseModel):
     description: str | None = None
     ats_is_incorrect: bool | None = None
     favicon_external_key: str | None = None
-    favicon_cdn_url: str | None = None

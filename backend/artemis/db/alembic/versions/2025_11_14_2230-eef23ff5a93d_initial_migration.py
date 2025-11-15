@@ -49,7 +49,6 @@ def upgrade() -> None:
             nullable=True,
         ),
         sa.Column("favicon_external_key", sa.Text(), nullable=True),
-        sa.Column("favicon_cdn_url", sa.Text(), nullable=True),
         sa.Column(
             "id", sa.UUID(), server_default=sa.text("gen_random_uuid()"), nullable=False
         ),

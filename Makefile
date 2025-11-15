@@ -60,6 +60,7 @@ openapi-generate:
 	cd backend && poetry run python -c "from artemis.main import app; import json; print(json.dumps(app.openapi()))" > ../openapi.json
 	@echo "Generating TypeScript schema from OpenAPI spec..."
 	npx --yes openapi-typescript@6.7.5 openapi.json -o frontend/src/types/schema.d.ts
+	rm openapi.json
 	@echo "Successfully generated TypeScript schema at frontend/src/types/schema.d.ts"
 
 openapi-check:

@@ -119,19 +119,16 @@ ObjectKey = str
 CDNUrl = str
 
 
-async def upload_favicon_to_s3(
-    content: bytes, company_id: UUID
-) -> tuple[ObjectKey, CDNUrl]:
+async def upload_favicon_to_s3(content: bytes, company_id: UUID) -> ObjectKey:
     s3 = S3Service()
     key = f"favicons/{company_id}.png"
-    cdn_url = f"{settings.cdn_root_url}/{settings.s3_bucket}/{key}"
 
     await s3.stream_object(
         content,
         key,
     )
 
-    return key, cdn_url
+    return key
 
 
 async def ingest_company(
@@ -168,7 +165,7 @@ async def ingest_company(
     if not favicon:
         return company
 
-    favicon_external_key, favicon_cdn_url = await upload_favicon_to_s3(
+    favicon_external_key = await upload_favicon_to_s3(
         content=favicon,
         company_id=company.id,
     )
@@ -178,6 +175,5 @@ async def ingest_company(
         company_id=company.id,
         updates=CompanyUpdate(
             favicon_external_key=favicon_external_key,
-            favicon_cdn_url=favicon_cdn_url,
         ),
     )

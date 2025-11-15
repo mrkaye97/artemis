@@ -16,6 +16,8 @@ export interface paths {
   "/api/companies": {
     /** List Companies */
     get: operations["list_companies_api_companies_get"];
+    /** Create Company */
+    post: operations["create_company_api_companies_post"];
   };
   "/api/companies/{id}": {
     /** Get Company */
@@ -157,12 +159,21 @@ export interface paths {
     /** Delete  Application */
     delete: operations["delete__application_api_applications__posting_id__delete"];
   };
+  "/api/cdn/{bucket}/{path}": {
+    /** Proxy Cdn */
+    get: operations["proxy_cdn_api_cdn__bucket___path__get"];
+  };
 }
 
 export type webhooks = Record<string, never>;
 
 export interface components {
   schemas: {
+    /**
+     * ATS
+     * @enum {string}
+     */
+    ATS: "ASHBY" | "GREENHOUSE" | "LEVER";
     /** Application */
     Application: {
       /**
@@ -628,6 +639,18 @@ export interface components {
      * @enum {string}
      */
     PreferenceFavoriteIgnore: "FAVORITED" | "EXCLUDED";
+    /** RawCompanyToIngest */
+    RawCompanyToIngest: {
+      /** Name */
+      name: string;
+      ats: components["schemas"]["ATS"];
+      /** Site Url */
+      site_url: string;
+      /** Ats Api Url */
+      ats_api_url: string;
+      /** Board Url */
+      board_url: string;
+    };
     /** SingleCompanyPostingsPost */
     SingleCompanyPostingsPost: {
       since: components["schemas"]["PostingPostedAtFilterOption"];
@@ -788,6 +811,28 @@ export interface operations {
       200: {
         content: {
           "application/json": components["schemas"]["Company"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  /** Create Company */
+  create_company_api_companies_post: {
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RawCompanyToIngest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        content: {
+          "application/json": string;
         };
       };
       /** @description Validation Error */
@@ -1537,6 +1582,29 @@ export interface operations {
       200: {
         content: {
           "application/json": boolean;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  /** Proxy Cdn */
+  proxy_cdn_api_cdn__bucket___path__get: {
+    parameters: {
+      path: {
+        bucket: string;
+        path: string;
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        content: {
+          "application/json": unknown;
         };
       };
       /** @description Validation Error */
