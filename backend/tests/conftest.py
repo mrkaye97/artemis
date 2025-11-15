@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 from testcontainers.core.container import DockerContainer  # type: ignore
 from testcontainers.postgres import PostgresContainer as _PostgresContainer
 
+from artemis.common.dependencies import Session, User
 from artemis.crud.cities import create_city, create_country, create_geo_subdivision
 from artemis.crud.companies import create_company
 from artemis.crud.preferences.employment_type import create_employment_type
@@ -38,7 +39,6 @@ from artemis.db.models import (
 )
 from artemis.main import app
 from artemis.types.internal.crud.companies import CompanyCreate
-from artemis.common.dependencies import User, Session
 
 
 @attrs.define

@@ -3,19 +3,23 @@ from __future__ import annotations
 import uuid
 from datetime import datetime, timezone
 from enum import Enum
+from typing import Any
 from uuid import UUID as PythonUUID
 
-from sqlalchemy import BigInteger, CheckConstraint
+from sqlalchemy import DDL, BigInteger, CheckConstraint
 from sqlalchemy import Enum as EnumColumn
 from sqlalchemy import (
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
     PrimaryKeyConstraint,
     String,
     Text,
     UniqueConstraint,
+    event,
 )
 from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.engine import Connection
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
 
@@ -263,6 +267,33 @@ class Posting(Base, ArtemisColumnsMixin):
             "work_environment_id",
             "last_opened_at",
         ),
+        PrimaryKeyConstraint("id", "is_open", "last_opened_at", name="posting_pk"),
+        UniqueConstraint("link_href", "company_id", "is_open", "last_opened_at"),
+        {"postgresql_partition_by": "LIST (is_open)"},
+    )
+
+    id: Mapped[PythonUUID] = mapped_column(
+        UUID(as_uuid=True),
+        primary_key=False,
+        index=True,
+        nullable=False,
+        unique=False,
+        default=uuid.uuid4,
+        server_default=func.gen_random_uuid(),
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        default=func.now(),
+        nullable=False,
+        server_default=func.now(),
+    )
+
+    updated_at: Mapped[datetime] = mapped_column(
+        default=func.now(),
+        nullable=False,
+        server_default=func.now(),
+        server_onupdate=func.now(),
+        onupdate=lambda: datetime.now(tz=timezone.utc),
     )
 
     company_id: Mapped[PythonUUID] = mapped_column(
@@ -332,7 +363,40 @@ class Posting(Base, ArtemisColumnsMixin):
         "Application", back_populates="posting", cascade="all, delete"
     )
 
-    UniqueConstraint(link_href, company_id)
+
+@event.listens_for(Posting.__table__, "after_create")
+def create_partitions(_target: Any, connection: Connection, **_kw: Any) -> None:
+    connection.execute(
+        DDL(  # type: ignore
+            """
+            CREATE TABLE IF NOT EXISTS posting_true
+                PARTITION OF posting
+                FOR VALUES IN (TRUE)
+                PARTITION BY RANGE (last_opened_at)
+            """
+        )
+    )
+
+    connection.execute(
+        DDL(  # type: ignore
+            """
+        CREATE TABLE IF NOT EXISTS posting_false
+            PARTITION OF posting
+            FOR VALUES IN (FALSE)
+            PARTITION BY RANGE (last_opened_at)
+    """
+        )
+    )
+
+    connection.execute(
+        DDL(  # type: ignore
+            """
+        CREATE TABLE IF NOT EXISTS posting_true_2024_01
+            PARTITION OF posting_true
+            FOR VALUES FROM ('2024-01-01') TO ('2024-02-01')
+    """
+        )
+    )
 
 
 class CompanyPreference(Base, BaseArtemisColumnsMixin):
@@ -537,9 +601,10 @@ class Application(Base, BaseArtemisColumnsMixin):
     user_id: Mapped[PythonUUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("user.id", ondelete="CASCADE"), nullable=False
     )
-    posting_id: Mapped[PythonUUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("posting.id", ondelete="CASCADE"), nullable=False
-    )
+    posting_id: Mapped[PythonUUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+
+    posting_is_open: Mapped[bool] = mapped_column(nullable=False)
+    posting_last_opened_at: Mapped[datetime] = mapped_column(nullable=False)
 
     status: Mapped[ApplicationStatus] = mapped_column(
         EnumColumn(
@@ -548,7 +613,20 @@ class Application(Base, BaseArtemisColumnsMixin):
         nullable=False,
     )
 
-    PrimaryKeyConstraint(user_id, posting_id)
+    __table_args__ = (
+        PrimaryKeyConstraint(
+            "user_id", "posting_id", "posting_is_open", "posting_last_opened_at"
+        ),
+        ForeignKeyConstraint(
+            ["posting_id", "posting_is_open", "posting_last_opened_at"],
+            ["posting.id", "posting.is_open", "posting.last_opened_at"],
+            ondelete="CASCADE",
+        ),
+    )
 
     user = relationship("User", back_populates="application")
-    posting = relationship("Posting", back_populates="application")
+    posting = relationship(
+        "Posting",
+        back_populates="application",
+        foreign_keys=[posting_id, posting_is_open, posting_last_opened_at],
+    )

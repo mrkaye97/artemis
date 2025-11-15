@@ -295,16 +295,9 @@ async def backfill_companies(
                             SELECT c.id
                             FROM cities c
                             JOIN geo_subdivisions s ON c.geo_subdivision_id = s.id
-                            WHERE s.name = 'Massachusetts'
+                            WHERE s.name IN ('Massachusetts', 'California', 'New York', 'Washington', 'Vermont', 'Maine', 'Montana')
                         )
                         OR work_environment_id = 3 -- Remote
-                    )
-                    AND job_title_synonym_id IN (
-                        SELECT s.id
-                        FROM job_title_synonyms s
-                        JOIN job_titles t ON s.job_title_id = t.id
-                        JOIN job_fields f ON t.job_field_id = f.id
-                        WHERE f.name = 'Engineering'
                     )
             )
             AND company_industry_id NOT IN (

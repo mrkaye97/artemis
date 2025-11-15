@@ -3,12 +3,7 @@ from unittest import mock
 
 import pytest
 
-from artemis.services.ats import (
-    Ashby,
-    AvailableATSSystems,
-    Greenhouse,
-    Lever,
-)
+from artemis.services.ats import Ashby, AvailableATSSystems, Greenhouse, Lever
 from artemis.types.internal.posting_parsing import JobPosting, Salary
 
 

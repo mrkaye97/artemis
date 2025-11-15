@@ -14,9 +14,7 @@ from artemis.crud.postings import (
     update_posting,
 )
 from artemis.crud.preferences.companies import create_company_preference
-from artemis.crud.preferences.job_title import (
-    create_job_title_preference,
-)
+from artemis.crud.preferences.job_title import create_job_title_preference
 from artemis.crud.preferences.keywords import create_keyword_preference
 from artemis.crud.preferences.location import (
     create_city_preference,
@@ -37,10 +35,7 @@ from artemis.db.models import (
     WorkEnvironment,
 )
 from artemis.types.internal.crud.companies import CompanyDoNotUseOnFrontEnd
-from artemis.types.internal.crud.postings import (
-    PostingCreate,
-    PostingUpdate,
-)
+from artemis.types.internal.crud.postings import PostingCreate, PostingUpdate
 from artemis.types.internal.crud.users import UserUpdate
 
 
