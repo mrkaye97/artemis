@@ -299,6 +299,22 @@ async def backfill_companies(db: AsyncConnection) -> None:
                                 WHERE f.name = 'Engineering'
                             )
                     )
+                    AND company_industry_id NOT IN (
+                        7,  -- Cannabis
+                        11, -- Crypto / Blockchain
+                        18, -- Emerging Tech
+                        22, -- Gaming
+                        23, -- Government / Defense
+                        26, -- Insurance
+                        33, -- Sports / Gambling
+                        40, -- Consulting
+                        50, -- Religion
+                        51, -- Recruiters / Staffing
+                        52, -- VC
+                        59, -- Social Networking
+                        60, -- Jobs Marketplaces
+                        65  -- Quantum
+                    )
                 """
             )
         )
