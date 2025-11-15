@@ -11,11 +11,11 @@ type ExplanationProps = {
 function Explanation({ headline, body, hint }: ExplanationProps) {
   return (
     <div className="flex flex-col gap-y-2">
-      <p className="zen-emphasis1">{headline}</p>
+      <p className="artemis-emphasis1">{headline}</p>
       <div className="flex flex-col">
-        <p className="zen-body1">{body}</p>
+        <p className="artemis-body1">{body}</p>
         <ul>
-          <li className="zen-body1">{hint}</li>
+          <li className="artemis-body1">{hint}</li>
         </ul>
       </div>
     </div>
@@ -27,7 +27,7 @@ export function PostingEmptyState({ isEmpty = false }: { isEmpty?: boolean }) {
   return (
     <Card className="flex min-h-28 w-full border border-brand-primary py-10 md:px-8">
       <CardContent className="flex size-full flex-col justify-start gap-y-4 md:px-32">
-        <p className="zen-h6 text-center">
+        <p className="artemis-h6 text-center">
           {isEmpty
             ? "Sorry, no jobs match your preferences."
             : "Hoping for more matches?"}
@@ -56,7 +56,7 @@ export function PostingEmptyState({ isEmpty = false }: { isEmpty?: boolean }) {
             Update your preferences
           </Button>
         </div>
-        <p className="zen-h6 pt-4 text-center">
+        <p className="artemis-h6 pt-4 text-center">
           We have new jobs every day, so check back tomorrow.
         </p>
       </CardContent>

@@ -71,13 +71,13 @@ export function Autocomplete({
             className="min-h-12 w-full px-4 text-content-primary hover:border-2 hover:border-border-input-selected data-[selected=true]:border-2 data-[selected=true]:border-border-input-selected data-[selected=true]:bg-surface-brand-100"
           >
             <div className="flex flex-row items-center gap-x-1 gap-y-2">
-              <p className="zen-body2 pr-1">{dropdownLabel}:</p>
+              <p className="artemis-body2 pr-1">{dropdownLabel}:</p>
               {selectedOptions.length > 0 && (
                 <div className="my-1 flex flex-wrap items-center gap-x-1 gap-y-2">
                   {selectedOptions
                     .slice(0, MAX_ITEMS_TO_DISPLAY)
                     .map((option, index) => (
-                      <p className="zen-subtitle2">
+                      <p className="artemis-subtitle2">
                         {`${option.label}${index < selectedOptions.length - 1 ? "," : ""}`}
                       </p>
                     ))}

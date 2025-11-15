@@ -29,7 +29,7 @@ function MenuItem({ href, icon, text, className }: RenderMenuItemProps) {
       <Link href={href} className="no-underline">
         <DropdownMenuItem className="flex flex-row items-center justify-start gap-x-2 p-2 text-black no-underline">
           {icon}
-          <p className="zen-body1 text-black no-underline">{text}</p>
+          <p className="artemis-body1 text-black no-underline">{text}</p>
         </DropdownMenuItem>
       </Link>
     </div>
@@ -52,7 +52,7 @@ function MenuContent() {
         onClick={() => handleOpenChange(true)}
         className="flex items-center p-2 hover:bg-none md:hidden"
       >
-        <p className="zen-body1 flex items-center">
+        <p className="artemis-body1 flex items-center">
           <div className="mr-2">
             <HeroIcon option={HeroIconOption.CogSixTooth} />
           </div>
@@ -63,7 +63,7 @@ function MenuContent() {
         onClick={logout}
         className="flex items-center p-2 hover:bg-none"
       >
-        <p className="zen-body1 flex items-center">
+        <p className="artemis-body1 flex items-center">
           <div className="mr-2">
             <HeroIcon option={HeroIconOption.ArrowRightStartOnRectangle} />
           </div>
@@ -117,14 +117,14 @@ export function Navbar() {
                       value="/"
                       className="rounded-xl px-1 py-2 data-[state=active]:border data-[state=active]:border-brand-primary data-[state=active]:bg-surface-brand-50"
                     >
-                      <p className="zen-h6 px-4">{"Jobs"}</p>
+                      <p className="artemis-h6 px-4">{"Jobs"}</p>
                     </TabsTrigger>
                     <TabsTrigger
                       key={"Preferences"}
                       value={"preferences"}
                       className="data-[state=active]:border data-[state=active]:border-brand-primary"
                     >
-                      <p className="zen-h6 px-4">{"Preferences"}</p>
+                      <p className="artemis-h6 px-4">{"Preferences"}</p>
                     </TabsTrigger>
                   </TabsList>
                 </Tabs>

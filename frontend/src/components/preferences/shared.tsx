@@ -21,7 +21,7 @@ export function PreferenceContainer({
 }: PreferenceContainerProps) {
   return (
     <div className={"container flex flex-col gap-y-4 p-0 " + (className || "")}>
-      <p className="zen-body1">{sectionTitle}</p>
+      <p className="artemis-body1">{sectionTitle}</p>
       {children}
     </div>
   );
@@ -215,7 +215,7 @@ export function NoStatuses({
 }) {
   return (
     <div className="rounded-xl border border-[#0000001f] bg-[#FAFAFA] p-4 md:w-[440px]">
-      <p className="zen-body2 text-center">{`You don't have any ${status.toLowerCase()} ${label.toLowerCase()}`}</p>
+      <p className="artemis-body2 text-center">{`You don't have any ${status.toLowerCase()} ${label.toLowerCase()}`}</p>
     </div>
   );
 }

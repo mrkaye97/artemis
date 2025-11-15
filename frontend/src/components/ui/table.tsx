@@ -9,7 +9,7 @@ const Table = React.forwardRef<
   <div className="relative w-full overflow-auto">
     <table
       ref={ref}
-      className={cn("zen-body2 w-full caption-bottom", className)}
+      className={cn("artemis-body2 w-full caption-bottom", className)}
       {...props}
     />
   </div>
@@ -99,7 +99,7 @@ const TableCaption = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <caption
     ref={ref}
-    className={cn("text-muted-foreground zen-body2 mt-4", className)}
+    className={cn("text-muted-foreground artemis-body2 mt-4", className)}
     {...props}
   />
 ));

@@ -25,7 +25,7 @@ const DropdownMenuSubTrigger = React.forwardRef<
   <DropdownMenuPrimitive.SubTrigger
     ref={ref}
     className={cn(
-      "zen-body2 flex cursor-default select-none items-center rounded-sm px-2 py-1.5 outline-none focus:bg-surface-brand-50 data-[state=open]:bg-surface-brand-50",
+      "artemis-body2 flex cursor-default select-none items-center rounded-sm px-2 py-1.5 outline-none focus:bg-surface-brand-50 data-[state=open]:bg-surface-brand-50",
       inset && "pl-8",
       className,
     )}
@@ -81,7 +81,7 @@ const DropdownMenuItem = React.forwardRef<
   <DropdownMenuPrimitive.Item
     ref={ref}
     className={cn(
-      "focus:text-accent-foreground zen-body2 relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 outline-none transition-colors focus:cursor-pointer focus:bg-gray-200 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "focus:text-accent-foreground artemis-body2 relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 outline-none transition-colors focus:cursor-pointer focus:bg-gray-200 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       inset && "pl-8",
       className,
     )}
@@ -97,7 +97,7 @@ const DropdownMenuCheckboxItem = React.forwardRef<
   <DropdownMenuPrimitive.CheckboxItem
     ref={ref}
     className={cn(
-      "focus:text-accent-foreground zen-body2 relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 outline-none transition-colors focus:bg-surface-brand-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "focus:text-accent-foreground artemis-body2 relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 outline-none transition-colors focus:bg-surface-brand-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className,
     )}
     checked={checked}
@@ -121,7 +121,7 @@ const DropdownMenuRadioItem = React.forwardRef<
   <DropdownMenuPrimitive.RadioItem
     ref={ref}
     className={cn(
-      "focus:text-accent-foreground zen-body2 relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 outline-none transition-colors focus:bg-surface-brand-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "focus:text-accent-foreground artemis-body2 relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 outline-none transition-colors focus:bg-surface-brand-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className,
     )}
     {...props}
@@ -145,7 +145,7 @@ const DropdownMenuLabel = React.forwardRef<
   <DropdownMenuPrimitive.Label
     ref={ref}
     className={cn(
-      "zen-body2 px-2 py-1.5 font-semibold",
+      "artemis-body2 px-2 py-1.5 font-semibold",
       inset && "pl-8",
       className,
     )}

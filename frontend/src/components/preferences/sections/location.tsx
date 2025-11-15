@@ -88,7 +88,7 @@ export default function LocationPreferences() {
   const handleRenderOption = useCallback(
     (option: AutocompleteOption, selectedIds: string[]) => (
       <div className="container flex flex-row items-center justify-between p-1 hover:bg-surface-brand-100">
-        <p className="zen-body2 p-1">{option.label}</p>
+        <p className="artemis-body2 p-1">{option.label}</p>
         {selectedIds.includes(option.value) && (
           <HeroIcon option={HeroIconOption.CheckMark} classes={["h-4 w-4"]} />
         )}

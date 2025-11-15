@@ -84,7 +84,7 @@ const Slider = React.forwardRef(
                 top: `10px`,
               }}
             >
-              <span className="zen-body2">
+              <span className="artemis-body2">
                 {formatLabel ? formatLabel(v) : value}
               </span>
             </div>

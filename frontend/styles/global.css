@@ -33,37 +33,37 @@ body {
     background-size: 16px 16px;
   }
 
-  .zen-h1 {
+  .artemis-h1 {
     @apply text-h1 font-h1 leading-h1;
   }
-  .zen-h2 {
+  .artemis-h2 {
     @apply text-h2 font-h2 leading-h2;
   }
-  .zen-h3 {
+  .artemis-h3 {
     @apply text-h3 font-h3 leading-h3;
   }
-  .zen-h4 {
+  .artemis-h4 {
     @apply text-h4 font-h4 leading-h4;
   }
-  .zen-h5 {
+  .artemis-h5 {
     @apply text-h5 font-h5 leading-h5;
   }
-  .zen-h6 {
+  .artemis-h6 {
     @apply text-h6 font-h6 leading-h6;
   }
-  .zen-body1 {
+  .artemis-body1 {
     @apply text-body1 font-body1 leading-body1;
   }
-  .zen-body2 {
+  .artemis-body2 {
     @apply text-body2 font-body2 leading-body2;
   }
-  .zen-subtitle1 {
+  .artemis-subtitle1 {
     @apply text-subtitle1 font-subtitle1 leading-subtitle1;
   }
-  .zen-subtitle2 {
+  .artemis-subtitle2 {
     @apply text-subtitle2 font-subtitle2 leading-subtitle2;
   }
-  .zen-emphasis1 {
+  .artemis-emphasis1 {
     @apply text-emphasis1 font-emphasis1 leading-emphasis1;
   }
 }

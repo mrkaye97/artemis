@@ -26,25 +26,6 @@ const nextConfig = {
       },
     ];
   },
-  async redirects() {
-    return [
-      {
-        source: "/dashboard",
-        destination: "/",
-        permanent: false,
-      },
-      {
-        source: "/onboarding",
-        destination: "/preferences",
-        permanent: false,
-      },
-      {
-        source: "/onboarding/:page",
-        destination: "/preferences",
-        permanent: false,
-      },
-    ];
-  },
   images: {
     remotePatterns: [
       {

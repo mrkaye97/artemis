@@ -25,7 +25,7 @@ const ContextMenuSubTrigger = React.forwardRef<
   <ContextMenuPrimitive.SubTrigger
     ref={ref}
     className={cn(
-      "focus:text-accent-foreground data-[state=open]:text-accent-foreground zen-body2 flex cursor-default select-none items-center rounded-sm px-2 py-1.5 outline-none focus:bg-surface-brand-50 data-[state=open]:bg-surface-brand-50",
+      "focus:text-accent-foreground data-[state=open]:text-accent-foreground artemis-body2 flex cursor-default select-none items-center rounded-sm px-2 py-1.5 outline-none focus:bg-surface-brand-50 data-[state=open]:bg-surface-brand-50",
       inset && "pl-8",
       className,
     )}
@@ -78,7 +78,7 @@ const ContextMenuItem = React.forwardRef<
   <ContextMenuPrimitive.Item
     ref={ref}
     className={cn(
-      "focus:text-accent-foreground zen-body2 relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 outline-none focus:bg-surface-brand-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "focus:text-accent-foreground artemis-body2 relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 outline-none focus:bg-surface-brand-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       inset && "pl-8",
       className,
     )}
@@ -94,7 +94,7 @@ const ContextMenuCheckboxItem = React.forwardRef<
   <ContextMenuPrimitive.CheckboxItem
     ref={ref}
     className={cn(
-      "focus:text-accent-foreground zen-body2 relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 outline-none focus:bg-surface-brand-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "focus:text-accent-foreground artemis-body2 relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 outline-none focus:bg-surface-brand-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className,
     )}
     checked={checked}
@@ -118,7 +118,7 @@ const ContextMenuRadioItem = React.forwardRef<
   <ContextMenuPrimitive.RadioItem
     ref={ref}
     className={cn(
-      "focus:text-accent-foreground zen-body2 relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 outline-none focus:bg-surface-brand-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "focus:text-accent-foreground artemis-body2 relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 outline-none focus:bg-surface-brand-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className,
     )}
     {...props}
@@ -142,7 +142,7 @@ const ContextMenuLabel = React.forwardRef<
   <ContextMenuPrimitive.Label
     ref={ref}
     className={cn(
-      "zen-body2 text-foreground px-2 py-1.5 font-semibold",
+      "artemis-body2 text-foreground px-2 py-1.5 font-semibold",
       inset && "pl-8",
       className,
     )}

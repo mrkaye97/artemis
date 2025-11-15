@@ -84,7 +84,7 @@ export default function PreferencesDrawer() {
           <Tabs defaultValue="job" className="w-full overflow-auto">
             <div className="sticky top-0 h-[144px] p-6">
               <div className="flex flex-row items-end justify-between">
-                <DrawerTitle className="zen-h4">Preferences</DrawerTitle>
+                <DrawerTitle className="artemis-h4">Preferences</DrawerTitle>
                 <div className="hidden flex-col-reverse items-end gap-y-2 md:flex">
                   <Link href="/">
                     <Button

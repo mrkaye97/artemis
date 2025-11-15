@@ -166,7 +166,7 @@ function CompanyDetailPane({ posting }: PostingProp) {
   return (
     <div className="container w-full flex-1 flex-col rounded-md border border-brand-primary bg-white p-4 md:flex md:max-w-[33%] md:px-8">
       <div className="mb-4 flex flex-row items-center gap-x-2 pt-2">
-        <div className="zen-h4">{posting.company.name}</div>
+        <div className="artemis-h4">{posting.company.name}</div>
       </div>
       <CompanyMetadataLine
         href={posting.company.site_url}
@@ -177,12 +177,12 @@ function CompanyDetailPane({ posting }: PostingProp) {
       />
       {posting.company.description && (
         <div className="overflow-y-auto pt-4">
-          <p className="zen-emphasis1">Overview</p>
-          <p className="zen-body1">{posting.company.description}</p>
+          <p className="artemis-emphasis1">Overview</p>
+          <p className="artemis-body1">{posting.company.description}</p>
         </div>
       )}
       <div className="mt-4 gap-y-4 overflow-y-auto">
-        <p className="zen-emphasis1 mb-2">Actions</p>
+        <p className="artemis-emphasis1 mb-2">Actions</p>
         <CompanyPreferenceButtons
           id={posting.company.id}
           name={posting.company.name}

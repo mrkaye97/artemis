@@ -222,10 +222,10 @@ function InteractionButtons({
 function TitleAndCompanyTopLevel({ posting }: PostingCardProps) {
   return (
     <div>
-      <div className="zen-h3">{posting.link_text}</div>
+      <div className="artemis-h3">{posting.link_text}</div>
       <div className="mb-4 flex flex-row items-center gap-x-2 pt-2">
         <CompanyFavicon faviconKey={posting.company.favicon_external_key} />
-        <div className="zen-h4">{posting.company.name}</div>
+        <div className="artemis-h4">{posting.company.name}</div>
       </div>
     </div>
   );
@@ -239,7 +239,7 @@ function PostingClosedBadge({
   return (
     <Badge className="gap-x-2 rounded-md bg-surface-200 p-2">
       <HeroIcon option={HeroIconOption.ArchiveBoxXMarkSolid} />
-      <p className="zen-body1 w-full text-nowrap">
+      <p className="artemis-body1 w-full text-nowrap">
         {`Job Closed ${last_closed_at || ""}`}
       </p>
     </Badge>

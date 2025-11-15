@@ -36,7 +36,7 @@ const MenubarTrigger = React.forwardRef<
   <MenubarPrimitive.Trigger
     ref={ref}
     className={cn(
-      "focus:text-accent-foreground data-[state=open]:text-accent-foreground zen-body2 flex cursor-default select-none items-center rounded-sm px-3 py-1.5 font-medium outline-none focus:bg-surface-brand-50 data-[state=open]:bg-surface-brand-50",
+      "focus:text-accent-foreground data-[state=open]:text-accent-foreground artemis-body2 flex cursor-default select-none items-center rounded-sm px-3 py-1.5 font-medium outline-none focus:bg-surface-brand-50 data-[state=open]:bg-surface-brand-50",
       className,
     )}
     {...props}
@@ -53,7 +53,7 @@ const MenubarSubTrigger = React.forwardRef<
   <MenubarPrimitive.SubTrigger
     ref={ref}
     className={cn(
-      "focus:text-accent-foreground data-[state=open]:text-accent-foreground zen-body2 flex cursor-default select-none items-center rounded-sm px-2 py-1.5 outline-none focus:bg-surface-brand-50 data-[state=open]:bg-surface-brand-50",
+      "focus:text-accent-foreground data-[state=open]:text-accent-foreground artemis-body2 flex cursor-default select-none items-center rounded-sm px-2 py-1.5 outline-none focus:bg-surface-brand-50 data-[state=open]:bg-surface-brand-50",
       inset && "pl-8",
       className,
     )}
@@ -114,7 +114,7 @@ const MenubarItem = React.forwardRef<
   <MenubarPrimitive.Item
     ref={ref}
     className={cn(
-      "focus:text-accent-foreground zen-body2 relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 outline-none focus:bg-surface-brand-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "focus:text-accent-foreground artemis-body2 relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 outline-none focus:bg-surface-brand-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       inset && "pl-8",
       className,
     )}
@@ -130,7 +130,7 @@ const MenubarCheckboxItem = React.forwardRef<
   <MenubarPrimitive.CheckboxItem
     ref={ref}
     className={cn(
-      "focus:text-accent-foreground zen-body2 relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 outline-none focus:bg-surface-brand-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "focus:text-accent-foreground artemis-body2 relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 outline-none focus:bg-surface-brand-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className,
     )}
     checked={checked}
@@ -153,7 +153,7 @@ const MenubarRadioItem = React.forwardRef<
   <MenubarPrimitive.RadioItem
     ref={ref}
     className={cn(
-      "focus:text-accent-foreground zen-body2 relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 outline-none focus:bg-surface-brand-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "focus:text-accent-foreground artemis-body2 relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 outline-none focus:bg-surface-brand-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className,
     )}
     {...props}
@@ -177,7 +177,7 @@ const MenubarLabel = React.forwardRef<
   <MenubarPrimitive.Label
     ref={ref}
     className={cn(
-      "zen-body2 px-2 py-1.5 font-semibold",
+      "artemis-body2 px-2 py-1.5 font-semibold",
       inset && "pl-8",
       className,
     )}

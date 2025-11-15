@@ -73,7 +73,11 @@ const CompanyPreferenceAutocompleteOption = React.memo(
         }}
         status={status}
       >
-        <CompanyLinkArea id={id} name={name} favicon_external_key={favicon_external_key} />
+        <CompanyLinkArea
+          id={id}
+          name={name}
+          favicon_external_key={favicon_external_key}
+        />
       </FavoriteExcludeAutocompleteOption>
     );
   },
@@ -146,7 +150,7 @@ export default function CompanyPreferences() {
           <Button
             variant="outlined"
             role="combobox"
-            className="zen-body1 justify-start gap-x-2 text-black"
+            className="artemis-body1 justify-start gap-x-2 text-black"
           >
             <HeroIcon option={HeroIconOption.MagnifyingGlass} />
             Search for a company
@@ -230,7 +234,9 @@ export default function CompanyPreferences() {
                   <CompanyLinkArea
                     name={companyPreference.company_name}
                     id={companyPreference.company_id}
-                    favicon_external_key={companyPreference.favicon_external_key}
+                    favicon_external_key={
+                      companyPreference.favicon_external_key
+                    }
                   />
                 </FavoriteExcludeAutocompleteOption>
               </div>
@@ -275,7 +281,9 @@ export default function CompanyPreferences() {
                   <CompanyLinkArea
                     name={companyPreference.company_name}
                     id={companyPreference.company_id}
-                    favicon_external_key={companyPreference.favicon_external_key}
+                    favicon_external_key={
+                      companyPreference.favicon_external_key
+                    }
                   />
                 </FavoriteExcludeAutocompleteOption>
               </div>

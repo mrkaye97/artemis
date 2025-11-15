@@ -410,7 +410,7 @@ export function KeywordPreferences() {
           <Button
             variant="outlined"
             role="combobox"
-            className="zen-body1 justify-start gap-x-2 text-black"
+            className="artemis-body1 justify-start gap-x-2 text-black"
           >
             <HeroIcon option={HeroIconOption.MagnifyingGlass} />
             Search for a keyword
@@ -492,7 +492,9 @@ export function KeywordPreferences() {
                     status={"FAVORITED"}
                   >
                     <div className="flex flex-row items-center justify-start gap-x-2">
-                      <p className="zen-body1">{keywordPreference.keyword}</p>
+                      <p className="artemis-body1">
+                        {keywordPreference.keyword}
+                      </p>
                     </div>
                   </FavoriteExcludeAutocompleteOption>
                 </div>
@@ -538,7 +540,9 @@ export function KeywordPreferences() {
                     status={"EXCLUDED"}
                   >
                     <div className="flex flex-row items-center justify-start gap-x-2">
-                      <p className="zen-body1">{keywordPreference.keyword}</p>
+                      <p className="artemis-body1">
+                        {keywordPreference.keyword}
+                      </p>
                     </div>
                   </FavoriteExcludeAutocompleteOption>
                 </div>
