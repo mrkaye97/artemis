@@ -320,8 +320,22 @@ async def main() -> PgQueuer:
                 result_hash=record.result_hash,
             )
 
+    @pgq.schedule("dispatch_posting_ingestion_cron", "0 0 * * *")
+    async def dispatch_posting_ingestion_cron(schedule: Schedule) -> None:
+        print("Triggering pgqueuer job")
+        async with SessionManager() as db:
+            company_ids = await fetch_company_ids_with_working_atses(db)
+
+            for c in chunk(company_ids, 35):
+                encoded_ids = json.dumps(c, default=str).encode("utf-8")
+                print(encoded_ids)
+                await q.enqueue(
+                    "ingest_postings",
+                    encoded_ids,
+                )
+
     @pgq.entrypoint("dispatch_posting_ingestion")
-    async def dispatch_posting_ingestion(schedule: Schedule) -> None:
+    async def dispatch_posting_ingestion(job: Job) -> None:
         print("Triggering pgqueuer job")
         async with SessionManager() as db:
             company_ids = await fetch_company_ids_with_working_atses(db)

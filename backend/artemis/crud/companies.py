@@ -29,6 +29,7 @@ class CompanyQueryResult(Protocol):
     ats_is_incorrect: bool
     created_at: datetime
     updated_at: datetime
+    favicon_external_key: str | None
 
 
 def build_company_query() -> Select[tuple[CompanyQueryResult]]:
@@ -43,6 +44,7 @@ def build_company_query() -> Select[tuple[CompanyQueryResult]]:
         models.Company.ats_is_incorrect.label("ats_is_incorrect"),
         models.Company.created_at,
         models.Company.updated_at,
+        models.Company.favicon_external_key,
     )
 
 
@@ -56,6 +58,7 @@ def validate_company(
         description=db_company.description,
         is_favorite=None,
         is_ignored=None,
+        favicon_external_key=db_company.favicon_external_key,
     )
 
 

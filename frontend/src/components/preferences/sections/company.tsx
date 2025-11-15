@@ -39,6 +39,7 @@ const CompanyPreferenceAutocompleteOption = React.memo(
     id,
     name,
     status,
+    favicon_external_key,
   }: Company & { status: UserPreferenceStatusEnum | null }) {
     const { createAuthHeader } = useAuth();
     const { createMutation, deleteMutation } = useCompanyPreferences();
@@ -72,7 +73,7 @@ const CompanyPreferenceAutocompleteOption = React.memo(
         }}
         status={status}
       >
-        <CompanyLinkArea id={id} name={name} />
+        <CompanyLinkArea id={id} name={name} favicon_external_key={favicon_external_key} />
       </FavoriteExcludeAutocompleteOption>
     );
   },
@@ -84,7 +85,7 @@ function CompanyLinkArea({ name, id, favicon_external_key }: Company) {
   return (
     <Link href={`/companies/${id}`} onClick={() => handleOpenChange(false)}>
       <div className="flex flex-row items-center justify-start gap-x-2 px-1">
-        <CompanyFavicon key={favicon_external_key} />
+        <CompanyFavicon faviconKey={favicon_external_key} />
         <p>{name}</p>
       </div>
     </Link>
@@ -175,6 +176,7 @@ export default function CompanyPreferences() {
                     <CompanyPreferenceAutocompleteOption
                       id={company.id}
                       name={company.name}
+                      favicon_external_key={company.favicon_external_key}
                       status={
                         companyPreferences.find(
                           (cp) => cp.company_id === company.id,
@@ -228,6 +230,7 @@ export default function CompanyPreferences() {
                   <CompanyLinkArea
                     name={companyPreference.company_name}
                     id={companyPreference.company_id}
+                    favicon_external_key={companyPreference.favicon_external_key}
                   />
                 </FavoriteExcludeAutocompleteOption>
               </div>
@@ -272,6 +275,7 @@ export default function CompanyPreferences() {
                   <CompanyLinkArea
                     name={companyPreference.company_name}
                     id={companyPreference.company_id}
+                    favicon_external_key={companyPreference.favicon_external_key}
                   />
                 </FavoriteExcludeAutocompleteOption>
               </div>

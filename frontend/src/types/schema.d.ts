@@ -31,6 +31,10 @@ export interface paths {
     /** Get Posting */
     get: operations["get_posting_api_postings__id__get"];
   };
+  "/api/postings/ingest": {
+    /** Run Posting Ingestion Job */
+    post: operations["run_posting_ingestion_job_api_postings_ingest_post"];
+  };
   "/api/preferences/keywords": {
     /** Read User Keyword Preferences */
     get: operations["read_user_keyword_preferences_api_preferences_keywords_get"];
@@ -329,6 +333,8 @@ export interface components {
        */
       company_id: string;
       status: components["schemas"]["PreferenceFavoriteIgnore"];
+      /** Favicon External Key */
+      favicon_external_key?: string | null;
     };
     /** CompanyPreferencePost */
     CompanyPreferencePost: {
@@ -913,6 +919,17 @@ export interface operations {
       422: {
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  /** Run Posting Ingestion Job */
+  run_posting_ingestion_job_api_postings_ingest_post: {
+    responses: {
+      /** @description Successful Response */
+      200: {
+        content: {
+          "application/json": number[];
         };
       };
     };

@@ -156,6 +156,7 @@ class CompanyPreference(BasePreference):
     company_name: str
     company_id: UUID
     status: PreferenceFavoriteIgnore
+    favicon_external_key: str | None = None
 
 
 class EmploymentTypePreference(BasePreference):

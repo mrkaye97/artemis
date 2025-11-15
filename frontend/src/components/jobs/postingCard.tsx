@@ -74,8 +74,12 @@ export function IconButton({
   return buttonElement;
 }
 
-export function CompanyFavicon({ key }: { key: string | null | undefined }) {
-  if (!key) {
+export function CompanyFavicon({
+  faviconKey,
+}: {
+  faviconKey: string | null | undefined;
+}) {
+  if (!faviconKey) {
     return (
       <HeroIcon
         option={HeroIconOption.BuildingStorefrontSolid}
@@ -84,7 +88,7 @@ export function CompanyFavicon({ key }: { key: string | null | undefined }) {
     );
   }
 
-  const url = `${backendUrl}/cdn/${key}`;
+  const url = `${backendUrl}/api/cdn/artemis/${faviconKey}`;
 
   return <Image src={url} alt="" width={32} height={32} unoptimized />;
 }
@@ -220,6 +224,7 @@ function TitleAndCompanyTopLevel({ posting }: PostingCardProps) {
     <div>
       <div className="zen-h3">{posting.link_text}</div>
       <div className="mb-4 flex flex-row items-center gap-x-2 pt-2">
+        <CompanyFavicon faviconKey={posting.company.favicon_external_key} />
         <div className="zen-h4">{posting.company.name}</div>
       </div>
     </div>

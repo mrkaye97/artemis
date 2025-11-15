@@ -19,6 +19,7 @@ async def get_all_company_preferences_for_user(
             UserCompanyPreference.status.label("status"),
             UserCompanyPreference.user_id.label("user_id"),
             UserCompanyPreference.company_id.label("company_id"),
+            Company.favicon_external_key.label("favicon_external_key"),
         )
         .join(UserCompanyPreference)
         .filter(UserCompanyPreference.user_id == user_id)
@@ -30,6 +31,7 @@ async def get_all_company_preferences_for_user(
             company_id=row.company_id,
             status=row.status,
             company_name=row.name,
+            favicon_external_key=row.favicon_external_key,
         )
         for row in result.all()
     ]
@@ -45,6 +47,7 @@ async def get_company_preference(
                 UserCompanyPreference.status.label("status"),
                 UserCompanyPreference.user_id.label("user_id"),
                 Company.name.label("company_name"),
+                Company.favicon_external_key.label("favicon_external_key"),
             )
             .join(Company)
             .filter(
@@ -62,6 +65,7 @@ async def get_company_preference(
         status=query_result.status,
         user_id=query_result.user_id,
         company_name=query_result.company_name,
+        favicon_external_key=query_result.favicon_external_key,
     )
 
 
