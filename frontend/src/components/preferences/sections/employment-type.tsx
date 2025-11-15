@@ -45,7 +45,7 @@ export function EmploymentTypePreferences() {
     setSelectedEmploymentTypes(
       employmentTypePreferences.map((we) => we.employment_type_id),
     );
-  }, [isFetched]);
+  }, [isFetched, employmentTypePreferences, selectedEmploymentTypes.length]);
 
   const sectionTitle = "Employment type";
 

@@ -26,7 +26,7 @@ export function JobDetailPageUI({
     if (offset > postings.length * 0.8) {
       fetchNextPage();
     }
-  }, [offset, postings]);
+  }, [offset, postings, fetchNextPage]);
 
   if (isLoading || !isFetched) {
     return (

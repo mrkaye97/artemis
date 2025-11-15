@@ -6,7 +6,7 @@ import {
   useCompanyPreferences,
   UserPreferenceStatusEnum,
 } from "hooks/api/preferences";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import DOMPurify from "dompurify";
 import { useAuth } from "hooks/auth/auth";
@@ -69,7 +69,10 @@ export function CompanyPreferenceButtons({
     createMutation,
   } = useCompanyPreferences();
 
-  const companyPreferences = _companyPreferences || [];
+  const companyPreferences = useMemo(
+    () => _companyPreferences || [],
+    [_companyPreferences],
+  );
 
   useEffect(() => {
     if (isLoading) return;
@@ -77,7 +80,7 @@ export function CompanyPreferenceButtons({
     setStatus(
       companyPreferences.find((p) => p.company_id === id)?.status || null,
     );
-  }, [isLoading, id]);
+  }, [isLoading, id, companyPreferences]);
 
   async function handleChange({
     currentStatus,

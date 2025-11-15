@@ -13,7 +13,7 @@ import {
 } from "components/preferences/shared";
 import { useAuth } from "hooks/auth/auth";
 
-export function FieldAndTitlePreferences({}) {
+export function FieldAndTitlePreferences() {
   const { createAuthHeader } = useAuth();
 
   const { data: _titles, isLoading: isTitlesLoading } = useJobTitles();

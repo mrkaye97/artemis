@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { Button } from "components/ui/button";
 import { Separator } from "components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "components/ui/tabs";
@@ -53,15 +53,18 @@ export default function PreferencesDrawer({
   const queryClient = useQueryClient();
   const { pathname } = useLocation();
 
-  function handleOpenChange(_isOpen: boolean) {
-    setIsOpen(_isOpen);
+  const handleOpenChange = useCallback(
+    (_isOpen: boolean) => {
+      setIsOpen(_isOpen);
 
-    if (!_isOpen) {
-      queryClient.invalidateQueries({
-        queryKey: [infinitePostingsQueryKey],
-      });
-    }
-  }
+      if (!_isOpen) {
+        queryClient.invalidateQueries({
+          queryKey: [infinitePostingsQueryKey],
+        });
+      }
+    },
+    [setIsOpen, queryClient],
+  );
 
   useEffect(() => {
     const searchParams = new URLSearchParams(window.location.search);
@@ -79,7 +82,7 @@ export default function PreferencesDrawer({
 
   useEffect(() => {
     handleOpenChange(false);
-  }, [pathname]);
+  }, [pathname, handleOpenChange]);
 
   return (
     <Drawer open={isOpen} onOpenChange={handleOpenChange} direction="right">
