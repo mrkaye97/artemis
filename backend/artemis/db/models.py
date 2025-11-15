@@ -41,9 +41,9 @@ class PreferenceFavoriteIgnore(Enum):
 
 
 class ATS(Enum):
-    ASHBY = "ashby"
-    GREENHOUSE = "greenhouse"
-    LEVER = "lever"
+    ASHBY = "ASHBY"
+    GREENHOUSE = "GREENHOUSE"
+    LEVER = "LEVER"
 
 
 class BaseZenColumnsMixin(object):

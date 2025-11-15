@@ -124,7 +124,7 @@ async def upload_favicon_to_s3(
 ) -> tuple[ObjectKey, CDNUrl]:
     s3 = S3Service()
     key = f"favicons/{company_id}.png"
-    cdn_url = f"{settings.cdn_root_url}/{key}"
+    cdn_url = f"{settings.cdn_root_url}/{settings.s3_bucket}/{key}"
 
     await s3.stream_object(
         content,

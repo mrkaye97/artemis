@@ -1,7 +1,6 @@
-import re
 from datetime import datetime
 from typing import Optional, Protocol
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from sqlalchemy import Select, delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -156,9 +155,6 @@ async def create_company(
         ats_name=company.ats.name,
         site_url=company.site_url,
         description=company.description,
-        slug=re.sub("[^a-zA-Z0-9 ]", "", company.name.lower()).replace(" ", "-")
-        + "-"
-        + str(uuid4()),
         board_url=company.board_url,
         favicon_external_key=company.favicon_external_key,
         favicon_cdn_url=company.favicon_cdn_url,

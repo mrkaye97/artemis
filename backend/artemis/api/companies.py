@@ -4,7 +4,9 @@ from fastapi import APIRouter, HTTPException
 
 from artemis.common.dependencies import Session, User
 from artemis.crud import companies as c
+from artemis.services.company_ingestion import ingest_company
 from artemis.types.client.response import Company
+from artemis.types.internal.crud.companies import RawCompanyToIngest
 
 router = APIRouter(prefix="/api")
 
@@ -32,3 +34,14 @@ async def get_company(
         raise HTTPException(status_code=404, detail="Company not found")
 
     return db_company
+
+
+@router.post("/companies")
+async def create_company(
+    raw_company: RawCompanyToIngest,
+    _: User,
+    db: Session,
+) -> UUID:
+    company = await ingest_company(db=db, raw_company=raw_company)
+
+    return company.id

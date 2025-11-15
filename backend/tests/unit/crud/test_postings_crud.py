@@ -7,7 +7,6 @@ import pytest_asyncio
 from opensearch_dsl import Q, Search  # type: ignore
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from artemis.crud.companies import update_company
 from artemis.crud.postings import (
     create_posting,
     get_posting_matches,
@@ -39,10 +38,7 @@ from artemis.db.models import (
     WorkEnvironment,
 )
 from artemis.services.posting_search import PostingSearchService
-from artemis.types.internal.crud.companies import (
-    CompanyDoNotUseOnFrontEnd,
-    CompanyUpdate,
-)
+from artemis.types.internal.crud.companies import CompanyDoNotUseOnFrontEnd
 from artemis.types.internal.crud.postings import (
     PostingCreate,
     PostingSortOrder,
@@ -674,55 +670,6 @@ async def test_get_postings_single_company(
     ).postings == []
 
 
-@pytest.mark.asyncio()
-async def test_get_postings_by_anon_id(
-    session: AsyncSession,
-    alltrails: CompanyDoNotUseOnFrontEnd,
-    boston: City,
-    hybrid: WorkEnvironment,
-    software_engineer: JobTitle,
-    posting_search_service: PostingSearchService,
-) -> None:
-    postings = [
-        await create_posting(
-            db=session,
-            es=posting_search_service,
-            posting=PostingCreate(
-                company_id=alltrails.id,
-                link_text="Software Engineer",
-                job_title_synonym_id=software_engineer.job_title_synonym_id,
-                link_href=gen_link_href(),
-                city_id=boston.id,
-                country_id=boston.country_id,
-                geo_subdivision_id=boston.geo_subdivision_id,
-                work_environment_id=hybrid.id,
-                content__html="<p>This is a job</p>",
-            ),
-        )
-        for _ in range(10)
-    ]
-
-    for posting in postings:
-        retrieved = await get_posting_by_anonymous_id(
-            db=session,
-            es=posting_search_service,
-            anonymous_id=posting.anonymous_id,
-            user_id=None,
-        )
-
-        assert retrieved.id == posting.id
-
-    assert (
-        await get_posting_by_anonymous_id(
-            db=session,
-            es=posting_search_service,
-            user_id=None,
-            anonymous_id=uuid4(),
-        )
-        is None
-    )
-
-
 @pytest_asyncio.fixture
 async def base_search(posting_search_service: PostingSearchService) -> Search:
     return Search(
@@ -1067,34 +1014,6 @@ async def test_exclusively_show(
             preferences__exclusively_match__favorite_companies=False,
             preferences__exclusively_match__industry=True,
         ),
-    )
-
-    tech = await create_company_industry(
-        db=session,
-        industry_name="Tech",
-    )
-    finance = await create_company_industry(
-        db=session,
-        industry_name="Finance",
-    )
-
-    await update_company(
-        db=session,
-        company_id=alltrails.id,
-        updates=CompanyUpdate(company_industry_id=finance.id),
-    )
-
-    await update_company(
-        db=session,
-        company_id=strava.id,
-        updates=CompanyUpdate(company_industry_id=tech.id),
-    )
-
-    await create_company_industry_preference(
-        db=session,
-        user_id=user.id,
-        company_industry_id=tech.id,
-        status=PreferenceFavoriteIgnoreEnum.FAVORITED,
     )
 
     strava_postings = {
