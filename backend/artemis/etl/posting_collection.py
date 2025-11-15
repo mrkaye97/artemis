@@ -92,6 +92,9 @@ async def add_metadata_to_posting(
             country__freetext=posting.country,
         )
 
+    if not location.country_id or location.country_id != usa.id:
+        return None
+
     work_environment_id = await parse_work_environment(
         title=posting.text,
         posting_html_content=posting.content__html or "",
