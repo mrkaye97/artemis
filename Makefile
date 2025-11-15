@@ -89,11 +89,10 @@ frontend-lint: frontend-fmt frontend-check
 
 # Docker targets
 run:
-	docker compose build base-app
-	docker compose up db artemis web db-migrate worker minio minio-init --build
+	docker compose up -d && cd backend && poetry run fastapi dev --host=0.0.0.0 --port=8000 artemis/main.py
 
-run-no-rebuild:
-	docker compose up db artemis web db-migrate worker minio minio-init
+run-fe:
+	echo "foo"
 
 # Migration targets
 migration:

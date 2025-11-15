@@ -1,14 +1,4 @@
 services:
-  base-app:
-    build:
-      context: ./backend
-    image: artemis:latest
-    volumes:
-      - ./backend/artemis:/opt/backend/artemis
-    env_file:
-      - backend/.env
-    command: bash -c "exit 0"
-
   db:
     image: postgres:18
     environment:
@@ -25,37 +15,6 @@ services:
       timeout: 10s
       retries: 5
 
-  worker:
-    env_file:
-      - backend/.env
-    image: artemis:latest
-    command: bash -c "watchmedo auto-restart --directory=./artemis --pattern='*.py' --recursive -- pgq run artemis.worker.main:main"
-    depends_on:
-      base-app:
-        condition: service_completed_successfully
-      db:
-        condition: service_healthy
-    volumes:
-      - ./backend/artemis:/opt/backend/artemis
-
-  artemis:
-    image: artemis:latest
-    env_file:
-      - backend/.env
-    command: bash -c "uvicorn artemis.main:app --host "0.0.0.0" --reload --reload-exclude 'artemis/db/alembic/versions/*'"
-    restart: always
-    depends_on:
-      db:
-        condition: service_healthy
-      db-migrate:
-        condition: service_completed_successfully
-      base-app:
-        condition: service_completed_successfully
-    volumes:
-      - ./backend/artemis:/opt/backend/artemis
-    ports:
-      - 8000:8000
-
   db-init:
     image: artemis:latest
     env_file:
@@ -63,8 +22,6 @@ services:
     depends_on:
       db:
         condition: service_healthy
-      base-app:
-        condition: service_completed_successfully
     restart: no
     entrypoint:
       [
@@ -74,36 +31,6 @@ services:
       ]
     volumes:
       - ./backend/artemis:/opt/backend/artemis
-
-  db-migrate:
-    image: artemis:latest
-    env_file:
-      - backend/.env
-    depends_on:
-      db:
-        condition: service_healthy
-      db-init:
-        condition: service_completed_successfully
-      base-app:
-        condition: service_completed_successfully
-    restart: no
-    entrypoint: ["bash", "-c", "alembic upgrade head"]
-    volumes:
-      - ./backend/artemis:/opt/backend/artemis
-
-  web:
-    build:
-      context: ./frontend
-    env_file:
-      - frontend/.env.local
-    command: pnpm run next-dev
-    ports:
-      - 3000:3000
-    restart: always
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-      - /app/.next
 
   minio:
     image: minio/minio:latest
