@@ -9,9 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from artemis.common.core import strip_scheme
 from artemis.config import settings
 from artemis.crud.companies import create_company, update_company
-from artemis.etl.posting_collection import (
-    extract_postings_from_ats,
-)
+from artemis.etl.posting_collection import extract_postings_from_ats
 from artemis.services.ats import infer_ats_from_name
 from artemis.services.s3 import S3Service
 from artemis.telemetry.logging.logger import logger

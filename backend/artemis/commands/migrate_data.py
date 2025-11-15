@@ -4,7 +4,9 @@ import os
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 
+from artemis.common.asyncio import gather_max_concurrency
 from artemis.db import database
+from artemis.services.company_ingestion import ingest_company
 from artemis.types.internal.crud.companies import RawCompanyToIngest
 
 
@@ -300,10 +302,13 @@ async def backfill_companies(db: AsyncConnection) -> None:
         for row in companies
     ]
 
-    print(len(to_ingest), "companies to ingest")
+    async def ingest(company: RawCompanyToIngest) -> None:
+        async with database.SessionManager() as local_db:
+            await ingest_company(local_db, company)
 
-    for c in to_ingest[:10]:
-        print(c)
+    await gather_max_concurrency(
+        *[ingest(c) for c in to_ingest[:10]], max_concurrency=5
+    )
 
 
 async def main() -> None:
