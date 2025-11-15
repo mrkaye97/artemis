@@ -284,9 +284,10 @@ async def backfill_companies(db: AsyncConnection) -> None:
                             )
                             AND (
                                 city_id IN (
-                                    SELECT city_id
-                                    FROM geo_subdivisions
-                                    WHERE name = 'Massachusetts'
+                                    SELECT c.id
+                                    FROM city c
+                                    JOIN geo_subdivision s ON c.geo_subdivision_id = s.id
+                                    WHERE s.name = 'Massachusetts'
                                 )
                                 OR work_environment_id = 3 -- Remote
                             )
@@ -314,6 +315,8 @@ async def backfill_companies(db: AsyncConnection) -> None:
         )
         for row in companies
     ]
+
+    print("Found", len(to_ingest), "companies to ingest")
 
     async def ingest(company: RawCompanyToIngest) -> None:
         async with database.SessionManager() as local_db:
