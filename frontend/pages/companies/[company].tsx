@@ -14,6 +14,7 @@ import {
 } from "components/jobs/detail";
 import Layout from "components/layouts/layout";
 import { usePathname } from "next/navigation";
+import { CompanyFavicon } from "components/jobs/postingCard";
 
 export default function CompanyPage() {
   const pathname = usePathname();
@@ -29,6 +30,7 @@ export default function CompanyPage() {
     <Layout showNav>
       <div className="mt-4 w-full flex-1 flex-col rounded-2xl border border-brand-primary bg-white px-4 py-6 md:px-8">
         <div className="mb-4 flex flex-row items-center justify-center gap-x-4 pt-2">
+          <CompanyFavicon faviconKey={companyMetadata.favicon_external_key} />
           <div className="zen-h1">{companyMetadata.name}</div>
         </div>
         <p className="zen-emphasis1 my-1">At a Glance</p>

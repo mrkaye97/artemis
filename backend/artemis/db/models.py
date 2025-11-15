@@ -46,7 +46,7 @@ class ATS(Enum):
     LEVER = "LEVER"
 
 
-class BaseZenColumnsMixin(object):
+class BaseArtemisColumnsMixin(object):
     created_at: Mapped[datetime] = mapped_column(
         default=func.now(),
         nullable=False,
@@ -62,7 +62,7 @@ class BaseZenColumnsMixin(object):
     )
 
 
-class ZenColumnsMixin(BaseZenColumnsMixin):
+class ArtemisColumnsMixin(BaseArtemisColumnsMixin):
     id: Mapped[PythonUUID] = mapped_column(
         UUID(as_uuid=True),
         primary_key=True,
@@ -74,7 +74,7 @@ class ZenColumnsMixin(BaseZenColumnsMixin):
     )
 
 
-class User(Base, ZenColumnsMixin):
+class User(Base, ArtemisColumnsMixin):
     __tablename__ = "user"
 
     first_name: Mapped[str] = mapped_column(String(128), nullable=False)
@@ -124,7 +124,7 @@ class User(Base, ZenColumnsMixin):
     )
 
 
-class UserPassword(Base, BaseZenColumnsMixin):
+class UserPassword(Base, BaseArtemisColumnsMixin):
     __tablename__ = "user_password"
 
     user_id: Mapped[PythonUUID] = mapped_column(
@@ -138,7 +138,7 @@ class UserPassword(Base, BaseZenColumnsMixin):
     PrimaryKeyConstraint(user_id)
 
 
-class Company(Base, ZenColumnsMixin):
+class Company(Base, ArtemisColumnsMixin):
     __tablename__ = "company"
     __table_args__ = (
         CheckConstraint(
@@ -181,7 +181,7 @@ class Company(Base, ZenColumnsMixin):
     )
 
 
-class City(Base, ZenColumnsMixin):
+class City(Base, ArtemisColumnsMixin):
     __tablename__ = "city"
 
     name: Mapped[str] = mapped_column(String(2048), nullable=False)
@@ -209,7 +209,7 @@ class City(Base, ZenColumnsMixin):
     preferences__city = relationship("CityPreference", back_populates="city")
 
 
-class Country(Base, ZenColumnsMixin):
+class Country(Base, ArtemisColumnsMixin):
     __tablename__ = "country"
 
     name: Mapped[str] = mapped_column(
@@ -228,7 +228,7 @@ class Country(Base, ZenColumnsMixin):
     preferences__country = relationship("CountryPreference", back_populates="country")
 
 
-class GeoSubdivision(Base, ZenColumnsMixin):
+class GeoSubdivision(Base, ArtemisColumnsMixin):
     __tablename__ = "geo_subdivision"
 
     name: Mapped[str] = mapped_column(String(2048), nullable=False)
@@ -250,7 +250,7 @@ class GeoSubdivision(Base, ZenColumnsMixin):
     )
 
 
-class Posting(Base, ZenColumnsMixin):
+class Posting(Base, ArtemisColumnsMixin):
     __tablename__ = "posting"
     __table_args__ = (
         Index(
@@ -335,7 +335,7 @@ class Posting(Base, ZenColumnsMixin):
     UniqueConstraint(link_href, company_id)
 
 
-class CompanyPreference(Base, BaseZenColumnsMixin):
+class CompanyPreference(Base, BaseArtemisColumnsMixin):
     __tablename__ = "preferences__company"
 
     user_id: Mapped[PythonUUID] = mapped_column(
@@ -355,7 +355,7 @@ class CompanyPreference(Base, BaseZenColumnsMixin):
     company = relationship("Company", back_populates="preferences__company")
 
 
-class KeywordPreference(Base, BaseZenColumnsMixin):
+class KeywordPreference(Base, BaseArtemisColumnsMixin):
     __tablename__ = "preferences__keyword"
 
     user_id: Mapped[PythonUUID] = mapped_column(
@@ -372,7 +372,7 @@ class KeywordPreference(Base, BaseZenColumnsMixin):
     user = relationship("User", back_populates="preferences__keyword")
 
 
-class WorkEnvironment(Base, ZenColumnsMixin):
+class WorkEnvironment(Base, ArtemisColumnsMixin):
     __tablename__ = "work_environment"
 
     name: Mapped[str] = mapped_column(nullable=False, unique=True, index=True)
@@ -383,7 +383,7 @@ class WorkEnvironment(Base, ZenColumnsMixin):
     posting = relationship("Posting", back_populates="work_environment")
 
 
-class WorkEnvironmentPreference(Base, BaseZenColumnsMixin):
+class WorkEnvironmentPreference(Base, BaseArtemisColumnsMixin):
     __tablename__ = "preferences__work_environment"
 
     user_id: Mapped[PythonUUID] = mapped_column(
@@ -401,7 +401,7 @@ class WorkEnvironmentPreference(Base, BaseZenColumnsMixin):
     PrimaryKeyConstraint(user_id, work_environment_id)
 
 
-class EmploymentType(Base, ZenColumnsMixin):
+class EmploymentType(Base, ArtemisColumnsMixin):
     __tablename__ = "employment_type"
 
     name: Mapped[str] = mapped_column(nullable=False, unique=True, index=True)
@@ -412,7 +412,7 @@ class EmploymentType(Base, ZenColumnsMixin):
     posting = relationship("Posting", back_populates="employment_type")
 
 
-class EmploymentTypePreference(Base, BaseZenColumnsMixin):
+class EmploymentTypePreference(Base, BaseArtemisColumnsMixin):
     __tablename__ = "preferences__employment_type"
 
     user_id: Mapped[PythonUUID] = mapped_column(
@@ -430,13 +430,13 @@ class EmploymentTypePreference(Base, BaseZenColumnsMixin):
     PrimaryKeyConstraint(user_id, employment_type_id)
 
 
-class JobField(Base, ZenColumnsMixin):
+class JobField(Base, ArtemisColumnsMixin):
     __tablename__ = "job_field"
 
     name: Mapped[str] = mapped_column(nullable=False, unique=True, index=True)
 
 
-class JobTitle(Base, ZenColumnsMixin):
+class JobTitle(Base, ArtemisColumnsMixin):
     __tablename__ = "job_title"
 
     name: Mapped[str] = mapped_column(nullable=False, unique=True, index=True)
@@ -450,7 +450,7 @@ class JobTitle(Base, ZenColumnsMixin):
     job_title_synonym = relationship("JobTitleSynonym", back_populates="job_title")
 
 
-class JobTitleSynonym(Base, ZenColumnsMixin):
+class JobTitleSynonym(Base, ArtemisColumnsMixin):
     __tablename__ = "job_title_synonym"
 
     name: Mapped[str] = mapped_column(nullable=False, unique=True, index=True)
@@ -463,7 +463,7 @@ class JobTitleSynonym(Base, ZenColumnsMixin):
     posting = relationship("Posting", back_populates="job_title_synonym")
 
 
-class JobTitlePreference(Base, BaseZenColumnsMixin):
+class JobTitlePreference(Base, BaseArtemisColumnsMixin):
     __tablename__ = "preferences__job_title"
 
     user_id: Mapped[PythonUUID] = mapped_column(
@@ -479,7 +479,7 @@ class JobTitlePreference(Base, BaseZenColumnsMixin):
     PrimaryKeyConstraint(user_id, job_title_id)
 
 
-class CountryPreference(Base, BaseZenColumnsMixin):
+class CountryPreference(Base, BaseArtemisColumnsMixin):
     __tablename__ = "preferences__country"
 
     user_id: Mapped[PythonUUID] = mapped_column(
@@ -495,7 +495,7 @@ class CountryPreference(Base, BaseZenColumnsMixin):
     PrimaryKeyConstraint(user_id, country_id)
 
 
-class CityPreference(Base, BaseZenColumnsMixin):
+class CityPreference(Base, BaseArtemisColumnsMixin):
     __tablename__ = "preferences__city"
 
     user_id: Mapped[PythonUUID] = mapped_column(
@@ -511,7 +511,7 @@ class CityPreference(Base, BaseZenColumnsMixin):
     PrimaryKeyConstraint(user_id, city_id)
 
 
-class GeoSubdivisionPreference(Base, BaseZenColumnsMixin):
+class GeoSubdivisionPreference(Base, BaseArtemisColumnsMixin):
     __tablename__ = "preferences__geo_subdivision"
 
     user_id: Mapped[PythonUUID] = mapped_column(
@@ -531,7 +531,7 @@ class GeoSubdivisionPreference(Base, BaseZenColumnsMixin):
     PrimaryKeyConstraint(user_id, geo_subdivision_id)
 
 
-class Application(Base, BaseZenColumnsMixin):
+class Application(Base, BaseArtemisColumnsMixin):
     __tablename__ = "application"
 
     user_id: Mapped[PythonUUID] = mapped_column(

@@ -5,7 +5,7 @@ from typing import Any
 from artemis.telemetry.logging.formatter import JSONFormatter, StructuredLogger
 from artemis.types.shared import BaseModel
 
-LOGGER_NAME: str = "zen"
+LOGGER_NAME: str = "artemis"
 
 
 class LogConfig(BaseModel):
@@ -16,7 +16,7 @@ class LogConfig(BaseModel):
     formatters: dict[str, Any] = {
         "json": {
             "()": JSONFormatter,
-            "service": "zen",
+            "service": "artemis",
         },
     }
     handlers: dict[str, Any] = {
@@ -28,7 +28,7 @@ class LogConfig(BaseModel):
     }
     loggers: dict[str, Any] = {
         LOGGER_NAME: {
-            "handlers": ["default", "otlp"],
+            "handlers": ["default"],
             "level": LOG_LEVEL,
             "propagate": False,
         },

@@ -123,14 +123,3 @@ class PostingUpdate(BaseModel):
     is_open: bool | None = None
     last_opened_at: datetime | None = None
     last_closed_at: datetime | None = None
-
-
-class EmailablePosting(BaseModel):
-    company_name: str
-    favicon_url: str
-    posting_title: str
-    zen_posting_url: str
-    posting_salary: str | None = None
-    posting_location: str | None = None
-    posting_work_environment: str | None = None
-    posting_years_of_experience: int | None = None

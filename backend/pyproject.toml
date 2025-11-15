@@ -1,5 +1,5 @@
 [tool.poetry]
-name = "zen"
+name = "artemis"
 version = "0.1.0"
 description = ""
 authors = ["mrkaye97 <mrkaye97@gmail.com>"]
