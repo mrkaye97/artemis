@@ -70,27 +70,35 @@ body {
 
 @layer base {
   h1 {
-    @apply my-4 text-xl font-bold leading-tight;
+    @apply my-4 text-xl font-bold leading-tight text-white;
   }
   h2 {
-    @apply my-2 text-xl font-semibold leading-snug;
+    @apply my-2 text-xl font-semibold leading-snug text-white;
   }
   h3 {
-    @apply my-1 text-xl font-semibold leading-relaxed;
+    @apply my-1 text-xl font-semibold leading-relaxed text-white;
   }
   h4 {
-    @apply my-2 text-xl font-medium leading-relaxed;
+    @apply my-2 text-xl font-medium leading-relaxed text-white;
   }
   h5 {
-    @apply my-2 text-lg font-semibold leading-relaxed;
+    @apply my-2 text-lg font-semibold leading-relaxed text-white;
   }
   h6 {
-    @apply my-2 text-base font-medium leading-relaxed;
+    @apply my-2 text-base font-medium leading-relaxed text-white;
+  }
+
+  p {
+    @apply text-white;
+  }
+
+  a {
+    @apply text-accent-sage underline;
   }
 
   ul,
   ol {
-    @apply mb-4 list-disc pl-6;
+    @apply mb-4 list-disc pl-6 text-white;
   }
   ul {
     @apply list-disc pl-5;
@@ -100,7 +108,23 @@ body {
   }
 
   li {
-    @apply pl-2;
+    @apply pl-2 text-white;
+  }
+
+  strong, b {
+    @apply text-white;
+  }
+
+  em, i {
+    @apply text-white;
+  }
+
+  span {
+    @apply text-white;
+  }
+
+  div {
+    @apply text-white;
   }
 }
 

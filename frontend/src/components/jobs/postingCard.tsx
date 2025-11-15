@@ -237,7 +237,7 @@ function PostingClosedBadge({
   last_closed_at: string | null | undefined;
 }) {
   return (
-    <Badge className="gap-x-2 rounded-md bg-surface-200 p-2">
+    <Badge className="gap-x-2 rounded-md bg-neutralGray-800 border border-neutralGray-700 p-2 text-neutralGray-400">
       <HeroIcon option={HeroIconOption.ArchiveBoxXMarkSolid} />
       <p className="artemis-body1 w-full text-nowrap">
         {`Job Closed ${last_closed_at || ""}`}
@@ -259,13 +259,13 @@ function NewOrRepostedBadge({
 
   if (closedMoreThanTwoWeeksBeforeOpened) {
     return (
-      <Badge className="rounded-sm bg-[#F2BDFF] text-black">REPOSTED</Badge>
+      <Badge className="rounded-md bg-purple/20 text-purple border border-purple/30">REPOSTED</Badge>
     );
   }
 
   if (isDateWithinThreeDays(last_opened_at)) {
     return (
-      <Badge className="rounded-sm bg-surface-brand-pop text-black">NEW</Badge>
+      <Badge className="rounded-md bg-brand-500/20 text-brand-400 border border-brand-500/30">NEW</Badge>
     );
   }
 
@@ -509,7 +509,7 @@ export default function PostingCard({
   return (
     <>
       <div
-        className={`container flex flex-col gap-y-2 rounded-md border border-brand-primary bg-white p-4 ${
+        className={`container flex flex-col gap-y-2 rounded-lg border border-brand-700 bg-surface-50 p-5 shadow-card hover:shadow-card-hover hover:border-brand-600 transition-all duration-200 ${
           isPoofing && view === "list" ? "animate-poof" : ""
         }`}
         onAnimationEnd={() => {

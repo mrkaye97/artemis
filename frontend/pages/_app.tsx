@@ -2,7 +2,7 @@
 
 import Layout from "./layout";
 import "../styles/global.css";
-import { Poppins } from "next/font/google";
+import { Inter } from "next/font/google";
 import Script from "next/script";
 import React, { StrictMode, useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -31,9 +31,9 @@ const ReactQueryDevtoolsProduction = React.lazy(() =>
   ),
 );
 
-const poppins = Poppins({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
+  weight: ["300", "400", "500", "600", "700"],
 });
 
 import { ComponentType } from "react";
@@ -55,7 +55,7 @@ function App({ Component, pageProps }: AppProps) {
   }, []);
 
   return (
-    <div className={poppins.className + " min-h-dvh"}>
+    <div className={inter.className + " min-h-dvh"}>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <ErrorBoundary

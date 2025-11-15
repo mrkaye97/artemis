@@ -14,7 +14,7 @@ export default function Layout({ showNav, children }: LayoutProps) {
           <Navbar />
         </div>
       )}
-      <div className="bg-gradient-to-b from-[#94ECE6] to-[#ffffff] bg-no-repeat pt-20">
+      <div className="bg-brand-900 bg-no-repeat pt-20 min-h-screen">
         <div className="w-full px-4 md:mx-[40px] md:max-w-[calc(100%-80px)] md:px-0 xl:m-auto xl:max-w-[1152px]">
           {children}
         </div>

@@ -23,7 +23,6 @@ import {
   usePostingView,
 } from "hooks/postings/view";
 import { useRouter } from "next/router";
-import { PostingEmptyState } from "./empty";
 
 type Posting = components["schemas"]["PostingWithCompany"];
 
@@ -139,13 +138,6 @@ export function JobsPage({
     );
   }
 
-  const content =
-    postings.length === 0 ? (
-      <PostingEmptyState isEmpty />
-    ) : (
-      <ScrollingContent />
-    );
-
   return (
     <div className="mb-10 flex flex-col">
       <div className="flex flex-col gap-y-2">
@@ -205,9 +197,8 @@ export function JobsPage({
             </div>
           </div>
         )}
-        {content}
+        <ScrollingContent />{" "}
       </div>
-      {postings.length > 0 && postings.length <= 5 && <PostingEmptyState />}
     </div>
   );
 }

@@ -150,7 +150,7 @@ export default function CompanyPreferences() {
           <Button
             variant="outlined"
             role="combobox"
-            className="artemis-body1 justify-start gap-x-2 text-black"
+            className="artemis-body1 justify-start gap-x-2 text-content-primary"
           >
             <HeroIcon option={HeroIconOption.MagnifyingGlass} />
             Search for a company
@@ -206,7 +206,7 @@ export default function CompanyPreferences() {
             {favoriteCompanies.map((companyPreference) => (
               <div
                 key={companyPreference.company_name}
-                className="rounded-2xl border-2 border-brand-primary bg-surface-brand-50 px-2 py-1"
+                className="rounded-lg border border-brand-500/30 bg-brand-900/20 px-3 py-2 shadow-sm"
               >
                 <FavoriteExcludeAutocompleteOption
                   key={companyPreference.company_name}
@@ -253,7 +253,7 @@ export default function CompanyPreferences() {
             {excludedCompanies.map((companyPreference) => (
               <div
                 key={companyPreference.company_name}
-                className="rounded-2xl border border-black px-2 py-1"
+                className="rounded-lg border border-neutralGray-700 bg-neutralGray-800/50 px-3 py-2 shadow-sm"
               >
                 <FavoriteExcludeAutocompleteOption
                   key={companyPreference.company_name}

@@ -164,7 +164,7 @@ export function CompanyPreferenceButtons({
 
 function CompanyDetailPane({ posting }: PostingProp) {
   return (
-    <div className="container w-full flex-1 flex-col rounded-md border border-brand-primary bg-white p-4 md:flex md:max-w-[33%] md:px-8">
+    <div className="container w-full flex-1 flex-col rounded-lg border border-brand-700 bg-surface-50 p-4 shadow-card md:flex md:max-w-[33%] md:px-8">
       <div className="mb-4 flex flex-row items-center gap-x-2 pt-2">
         <div className="artemis-h4">{posting.company.name}</div>
       </div>
@@ -196,7 +196,7 @@ function DetailPanes({ posting }: PostingProp) {
   return (
     <div className="mt-1 flex w-full flex-col gap-2 py-2 md:flex-row md:px-0 xl:m-auto">
       {posting.content__html && (
-        <div className="flex flex-[2] flex-col gap-y-8 overflow-y-auto rounded-md border border-brand-primary bg-white px-4 py-6 md:max-w-[66%] md:px-8">
+        <div className="flex flex-[2] flex-col gap-y-8 overflow-y-auto rounded-lg border border-brand-700 bg-surface-50 px-4 py-6 shadow-card md:max-w-[66%] md:px-8">
           <div
             dangerouslySetInnerHTML={{
               __html: DOMPurify.sanitize(posting.content__html),
