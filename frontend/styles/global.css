@@ -5,6 +5,7 @@
 
 body {
   height: 100dvh;
+  @apply bg-brand-900;
 }
 
 @supports (-webkit-touch-callout: none) {
