@@ -1,9 +1,10 @@
-import os
-import asyncpg
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, AsyncConnection
-from sqlalchemy import text
 import asyncio
-from artemis.db import models, database
+import os
+
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
+
+from artemis.db import database
 
 
 async def backfill_countries(db: AsyncConnection) -> None:
@@ -256,7 +257,7 @@ async def backfill_job_title_synonyms(db: AsyncConnection) -> None:
 
 
 async def main() -> None:
-    prod_db = os.getenv("ZEN_PRODUCTION_DB_URL").replace(
+    prod_db = os.getenv("ZEN_PRODUCTION_DB_URL", "").replace(
         "postgresql://", "postgresql+asyncpg://"
     )
     engine = create_async_engine(prod_db, echo=False)

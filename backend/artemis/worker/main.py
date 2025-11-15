@@ -13,7 +13,6 @@ from pgqueuer.queries import Queries
 from sqlalchemy import String, and_, exists, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from artemis.telemetry.logging.logger import logger
 from artemis.common.asyncio import gather_max_concurrency
 from artemis.common.core import chunk, remove_non_alphas
 from artemis.config import settings
@@ -32,6 +31,7 @@ from artemis.etl.posting_collection import (
     extract_postings_from_ats,
     prepare_postings_for_ingestion,
 )
+from artemis.telemetry.logging.logger import logger
 from artemis.types.internal.crud.postings import PostingUpdate
 from artemis.types.internal.posting_parsing import JobPosting
 
@@ -339,9 +339,8 @@ async def main() -> PgQueuer:
     async def dispatch_posting_ingestion(job: Job) -> None:
         async with SessionManager() as db:
             company_ids = await fetch_company_ids_with_working_atses(db)
-            logger.info(
-                f"fetched company ids {"m ".join([str(cid) for cid in company_ids])}"
-            )
+            serialized_ids = ", ".join([str(cid) for cid in company_ids])
+            logger.info(f"fetched company ids {serialized_ids}")
 
             for c in chunk(company_ids, 35):
                 encoded_ids = json.dumps(c, default=str).encode("utf-8")

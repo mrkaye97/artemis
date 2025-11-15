@@ -1,9 +1,10 @@
 from datetime import datetime, timezone
+from typing import cast
 from uuid import UUID
 
 from asyncpg.exceptions import UniqueViolationError
 from bs4 import BeautifulSoup
-from sqlalchemy import select, update, text
+from sqlalchemy import select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -280,7 +281,7 @@ async def get_posting_matches(
     """
 
     postings = [
-        p
+        cast(models.Posting, p)
         for p in (
             await db.execute(
                 text(

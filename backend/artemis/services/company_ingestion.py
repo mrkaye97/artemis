@@ -11,6 +11,7 @@ from artemis.config import settings
 from artemis.crud.companies import create_company, update_company
 from artemis.services.ats import infer_ats_from_name
 from artemis.services.s3 import S3Service
+from artemis.telemetry.logging.logger import logger
 from artemis.types.internal.crud.companies import (
     CompanyCreate,
     CompanyDoNotUseOnFrontEnd,
@@ -18,7 +19,6 @@ from artemis.types.internal.crud.companies import (
     RawCompanyToIngest,
 )
 from artemis.types.internal.posting_parsing import JobPosting
-from artemis.telemetry.logging.logger import logger
 
 openai_client = instructor.patch(AsyncOpenAI(api_key=settings.openai_api_key))
 
