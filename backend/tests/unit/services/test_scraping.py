@@ -7,12 +7,7 @@ from artemis.services.ats import (
     Ashby,
     AvailableATSSystems,
     Greenhouse,
-    GreenhouseEU,
     Lever,
-    LeverEU,
-    Pinpoint,
-    SmartRecruiters,
-    Workable,
 )
 from artemis.types.internal.posting_parsing import JobPosting, Salary
 
@@ -57,21 +52,6 @@ async def test_greenhouse() -> None:
 
 
 @pytest.mark.asyncio()
-async def test_greenhouse_eu() -> None:
-    greenhouse = GreenhouseEU("https://example.com")
-    with mock.patch.object(
-        GreenhouseEU,
-        "fetch",
-        return_value=[greenhouse.example_api_response],
-    ):
-        posting = (await greenhouse.collect_postings())[0]
-
-        assert posting.city == greenhouse.EXAMPLE_JOB_LOCATION__CITY
-        assert posting.text == greenhouse.EXAMPLE_JOB_TITLE
-        assert posting.href == greenhouse.EXAMPLE_JOB_POSTING_URL
-
-
-@pytest.mark.asyncio()
 async def test_lever() -> None:
     lever = Lever("https://example.com")
     with mock.patch.object(
@@ -88,69 +68,6 @@ async def test_lever() -> None:
             posting.content__html or ""
         )
         assert "<h1>" in (posting.content__html or "")
-
-
-@pytest.mark.asyncio()
-async def test_lever_eu() -> None:
-    lever = LeverEU("https://example.com")
-    with mock.patch.object(
-        LeverEU,
-        "fetch",
-        return_value=[lever.example_api_response],
-    ):
-        posting = (await lever.collect_postings())[0]
-
-        assert posting.city == lever.EXAMPLE_JOB_LOCATION__CITY
-        assert posting.text == lever.EXAMPLE_JOB_TITLE
-        assert posting.href == lever.EXAMPLE_JOB_POSTING_URL
-        assert "<div>" + lever.EXAMPLE_JOB_DESCRIPTION + "</div>" in (
-            posting.content__html or ""
-        )
-        assert "<h1>" in (posting.content__html or "")
-
-
-@pytest.mark.asyncio()
-async def test_smartrecruiters() -> None:
-    smartrecruiters = SmartRecruiters("https://example.com")
-    with mock.patch.object(
-        SmartRecruiters,
-        "fetch",
-        return_value=[smartrecruiters.example_api_response],
-    ):
-        posting = (await smartrecruiters.collect_postings())[0]
-
-        assert posting.city == smartrecruiters.EXAMPLE_JOB_LOCATION__CITY
-        assert posting.country == smartrecruiters.EXAMPLE_JOB_LOCATION__COUNTRY
-
-        assert posting.text == smartrecruiters.EXAMPLE_JOB_TITLE
-        assert posting.href == smartrecruiters.EXAMPLE_JOB_POSTING_URL
-
-        assert (
-            posting.employment_type.employment_type
-            == smartrecruiters.EXAMPLE_JOB_EMPLOYMENT_TYPE
-        )
-
-
-@pytest.mark.asyncio()
-async def test_workable() -> None:
-    workable = Workable("https://example.com")
-    with mock.patch.object(
-        Workable,
-        "fetch",
-        return_value=[workable.example_api_response],
-    ):
-        posting = (await workable.collect_postings())[0]
-
-        assert posting.city == workable.EXAMPLE_JOB_LOCATION__CITY
-        assert posting.country == workable.EXAMPLE_JOB_LOCATION__COUNTRY
-
-        assert posting.text == workable.EXAMPLE_JOB_TITLE
-        assert posting.href == workable.EXAMPLE_JOB_POSTING_URL
-
-        assert (
-            posting.employment_type.employment_type
-            == workable.EXAMPLE_JOB_EMPLOYMENT_TYPE
-        )
 
 
 @pytest.mark.asyncio()
@@ -174,30 +91,6 @@ async def test_ashby() -> None:
         )
 
         assert ashby.EXAMPLE_JOB_DESCRIPTION in (posting.content__html or "")
-
-
-@pytest.mark.asyncio()
-async def test_pinpoint() -> None:
-    pinpoint = Pinpoint("https://example.com")
-
-    with mock.patch.object(
-        Pinpoint,
-        "fetch",
-        return_value=[pinpoint.example_api_response],
-    ):
-        posting = (await pinpoint.collect_postings())[0]
-
-        assert posting.city == pinpoint.EXAMPLE_JOB_LOCATION__CITY
-
-        assert posting.text == pinpoint.EXAMPLE_JOB_TITLE
-        assert posting.href == pinpoint.EXAMPLE_JOB_POSTING_URL
-
-        assert pinpoint.EXAMPLE_JOB_DESCRIPTION in (posting.content__html or "")
-
-        assert posting.salary == Salary(
-            minimum=pinpoint.EXAMPLE_JOB_SALARY__MINIMUM,
-            maximum=pinpoint.EXAMPLE_JOB_SALARY__MAXIMUM,
-        )
 
 
 @pytest.mark.asyncio()

@@ -36,14 +36,9 @@ from artemis.db.models import (
     JobTitleSynonym,
     WorkEnvironment,
 )
-from artemis.extensions.auth import zensearch_auth as auth
 from artemis.main import app
-from artemis.services.opensearch import MappingProperties
-from artemis.services.posting_search import (
-    PostingSearchService,
-    get_posting_search_service,
-)
 from artemis.types.internal.crud.companies import CompanyCreate
+from artemis.common.dependencies import User, Session
 
 
 @attrs.define
@@ -150,93 +145,18 @@ async def session(database: PostgresContainer) -> AsyncGenerator[AsyncSession, N
     await connection.close()
 
 
-@pytest_asyncio.fixture(scope="session")
-async def opensearch() -> AsyncGenerator[DockerContainer, None]:
-    with DockerContainer("opensearchproject/opensearch:2.13.0").with_exposed_ports(
-        9200, 9600
-    ).with_env("discovery.type", "single-node").with_env(
-        "DISABLE_SECURITY_PLUGIN", "true"
-    ).with_env(
-        "DISABLE_INSTALL_DEMO_CONFIG", None if os.getenv("CI") else "true"
-    ).with_env(
-        "_JAVA_OPTIONS", None if os.getenv("CI") else "-XX:UseSVE=0"
-    ) as container:
-        es = PostingSearchService(port=container.get_exposed_port(9200))
-        attempts = 0
-
-        while True:
-            print("Waiting for OpenSearch to start")
-
-            if attempts > 20:
-                raise Exception("OpenSearch failed to start")
-
-            async with es.client:
-                if await es.client.ping():
-                    break
-
-            attempts += 1
-            time.sleep(5)
-
-        yield container
-
-
-@pytest_asyncio.fixture(scope="function", autouse=True)
-async def posting_search_service(
-    opensearch: DockerContainer,
-) -> AsyncGenerator[PostingSearchService, None]:
-    es = PostingSearchService(port=opensearch.get_exposed_port(9200))
-
-    try:
-        await es.create_index()
-        await es.create_mapping(MappingProperties(type="geo_point", name="coordinates"))
-    except RequestError as e:
-        if e.error == "resource_already_exists_exception":
-            async with es.client:
-                await es.client.indices.delete(index=es.index_name)
-                await es.create_index()
-        else:
-            raise e
-
-    yield es
-
-    try:
-        async with es.client:
-            await es.client.indices.delete(index=es.index_name)
-    except Exception:
-        pass
-
-
-@dataclass
-class MockPropelUser:
-    email: str
-    user_id: str
-    properties: dict
-
-
 @pytest_asyncio.fixture()
-async def client(
-    session: AsyncSession, posting_search_service: PostingSearchService
-) -> AsyncGenerator[TestClient, None]:
+async def client(session: AsyncSession) -> AsyncGenerator[TestClient, None]:
     async def override_get_db() -> AsyncGenerator[Session, None]:
         yield session
 
-    async def override_get_pss() -> AsyncGenerator[PostingSearchService, None]:
-        yield posting_search_service
-
-    app.dependency_overrides[get_db] = override_get_db
-    app.dependency_overrides[get_posting_search_service] = override_get_pss
-    app.dependency_overrides[auth.require_user] = lambda: MockPropelUser(
-        "foo", "bar", {}
-    )
-    app.dependency_overrides[auth.optional_user] = lambda: MockPropelUser(
-        "foo", "bar", {}
-    )
+    app.dependency_overrides[Session] = override_get_db
+    app.dependency_overrides[User] = None
 
     yield AsyncClient(transport=ASGITransport(app=app), base_url="http://test")
 
-    del app.dependency_overrides[get_db]
-    del app.dependency_overrides[get_posting_search_service]
-    del app.dependency_overrides[auth.require_user]
+    del app.dependency_overrides[Session]
+    del app.dependency_overrides[User]
 
 
 @pytest_asyncio.fixture()

@@ -15,7 +15,6 @@ from artemis.crud.postings import (
 )
 from artemis.crud.preferences.companies import create_company_preference
 from artemis.crud.preferences.job_title import (
-    create_job_field_preference,
     create_job_title_preference,
 )
 from artemis.crud.preferences.keywords import create_keyword_preference
@@ -33,15 +32,13 @@ from artemis.db.models import (
     JobField,
     JobTitle,
     Posting,
-    PreferenceFavoriteIgnoreEnum,
+    PreferenceFavoriteIgnore,
     User,
     WorkEnvironment,
 )
-from artemis.services.posting_search import PostingSearchService
 from artemis.types.internal.crud.companies import CompanyDoNotUseOnFrontEnd
 from artemis.types.internal.crud.postings import (
     PostingCreate,
-    PostingSortOrder,
     PostingUpdate,
 )
 from artemis.types.internal.crud.users import UserUpdate
@@ -170,14 +167,6 @@ async def user_4(
         db=session, user_id=user.id, work_environment_id=onsite.id
     )
 
-    await create_job_field_preference(
-        db=session, user_id=user.id, job_field_id=software_engineer.job_field_id
-    )
-
-    await create_job_field_preference(
-        db=session, user_id=user.id, job_field_id=design_ux.id
-    )
-
     await create_job_title_preference(
         db=session, user_id=user.id, job_title_id=software_engineer.job_title_id
     )
@@ -231,14 +220,6 @@ async def user_6(
         db=session, user_id=user.id, work_environment_id=onsite.id
     )
 
-    await create_job_field_preference(
-        db=session, user_id=user.id, job_field_id=software_engineer.job_field_id
-    )
-
-    await create_job_field_preference(
-        db=session, user_id=user.id, job_field_id=design_ux.id
-    )
-
     await create_job_title_preference(
         db=session, user_id=user.id, job_title_id=software_engineer.job_title_id
     )
@@ -271,14 +252,6 @@ async def user_5(
 
     await create_city_preference(db=session, user_id=user.id, city_id=boston.id)
 
-    await create_job_field_preference(
-        db=session, user_id=user.id, job_field_id=software_engineer.job_field_id
-    )
-
-    await create_job_field_preference(
-        db=session, user_id=user.id, job_field_id=design_ux.id
-    )
-
     await create_job_title_preference(
         db=session, user_id=user.id, job_title_id=software_engineer.job_title_id
     )
@@ -308,12 +281,10 @@ async def test_location_filters(
     hybrid: WorkEnvironment,
     remote: WorkEnvironment,
     software_engineer: JobTitle,
-    posting_search_service: PostingSearchService,
 ) -> None:
     jobs = [
         await create_posting(
             db=session,
-            es=posting_search_service,
             posting=PostingCreate(
                 company_id=strava.id,
                 link_text="Software Engineer",
@@ -331,12 +302,10 @@ async def test_location_filters(
 
     postings_1 = await get_posting_matches(
         db=session,
-        es=posting_search_service,
         user_id=user_1.id,
         limit=10_000,
         offset=0,
         status="all",
-        sort_by=PostingSortOrder.BEST_MATCH,
     )
 
     """User 1 wants to be either in New York (state) or Boston
@@ -352,12 +321,10 @@ async def test_location_filters(
 
     postings_2 = await get_posting_matches(
         db=session,
-        es=posting_search_service,
         user_id=user_2.id,
         limit=10_000,
         offset=0,
         status="all",
-        sort_by=PostingSortOrder.BEST_MATCH,
     )
 
     """User 2 wants to be in Boston"""
@@ -368,12 +335,10 @@ async def test_location_filters(
 
     postings_3 = await get_posting_matches(
         db=session,
-        es=posting_search_service,
         user_id=user_3.id,
         limit=10_000,
         offset=0,
         status="all",
-        sort_by=PostingSortOrder.BEST_MATCH,
     )
 
     """User 3 wants to be in Massachusetts"""
@@ -386,12 +351,10 @@ async def test_location_filters(
 
     postings_4 = await get_posting_matches(
         db=session,
-        es=posting_search_service,
         user_id=user_4.id,
         limit=10_000,
         offset=0,
         status="all",
-        sort_by=PostingSortOrder.BEST_MATCH,
     )
 
     """User 4 wants to be in either Boston or New York State, and is happy with any work environment"""
@@ -404,12 +367,10 @@ async def test_location_filters(
 
     postings_6 = await get_posting_matches(
         db=session,
-        es=posting_search_service,
         user_id=user_6.id,
         limit=10_000,
         offset=0,
         status="all",
-        sort_by=PostingSortOrder.BEST_MATCH,
     )
 
     """User 6 wants to be in either Boston, Deerfield, or New York State, and is happy with any work environment"""
@@ -434,12 +395,10 @@ async def test_posting_field_title_filtering(
     frontend_engineer: JobTitle,
     graphic_designer: JobTitle,
     ux_designer: JobTitle,
-    posting_search_service: PostingSearchService,
 ) -> None:
     jobs = [
         await create_posting(
             db=session,
-            es=posting_search_service,
             posting=PostingCreate(
                 company_id=strava.id,
                 link_text="Software Engineer",
@@ -462,12 +421,10 @@ async def test_posting_field_title_filtering(
 
     postings = await get_posting_matches(
         db=session,
-        es=posting_search_service,
         user_id=user_5.id,
         offset=0,
         limit=10_000,
         status="all",
-        sort_by=PostingSortOrder.BEST_MATCH,
     )
 
     """User 5 to either have any design job or have a software engineer job"""
@@ -492,13 +449,11 @@ async def test_posting_ordering_date_opened(
     remote: WorkEnvironment,
     software_engineer: JobTitle,
     method: str,
-    posting_search_service: PostingSearchService,
 ) -> None:
     N = 10
     postings = [
         await create_posting(
             db=session,
-            es=posting_search_service,
             posting=PostingCreate(
                 company_id=strava.id,
                 link_text="Software Engineer",
@@ -521,19 +476,16 @@ async def test_posting_ordering_date_opened(
     for posting in postings:
         await update_posting(
             db=session,
-            es=posting_search_service,
             id=posting.id,
             updates=PostingUpdate(last_opened_at=open_dates[posting.id]),
         )
 
     search_result = await get_posting_matches(
         db=session,
-        es=posting_search_service,
         user_id=user_5.id,
         status=method,
         limit=10_000,
         offset=0,
-        sort_by=PostingSortOrder.BEST_MATCH,
     )
 
     search_result_open_dates = [p.last_opened_at for p in search_result.postings]
@@ -552,12 +504,11 @@ async def test_posting_ordering_favorite_companies_first(
     hybrid: WorkEnvironment,
     remote: WorkEnvironment,
     software_engineer: JobTitle,
-    posting_search_service: PostingSearchService,
 ) -> None:
     await create_company_preference(
         db=session,
         company_id=alltrails.id,
-        status=PreferenceFavoriteIgnoreEnum.FAVORITED,
+        status=PreferenceFavoriteIgnore.FAVORITED,
         user_id=user_5.id,
     )
 
@@ -565,7 +516,6 @@ async def test_posting_ordering_favorite_companies_first(
     postings = [
         await create_posting(
             db=session,
-            es=posting_search_service,
             posting=PostingCreate(
                 company_id=strava.id if i < N // 2 else alltrails.id,
                 link_text="Software Engineer",
@@ -591,19 +541,16 @@ async def test_posting_ordering_favorite_companies_first(
     for posting in postings:
         await update_posting(
             db=session,
-            es=posting_search_service,
             id=posting.id,
             updates=PostingUpdate(last_opened_at=open_dates[posting.id]),
         )
 
     search_result = await get_posting_matches(
         db=session,
-        es=posting_search_service,
         user_id=user_5.id,
         status="all",
         limit=10_000,
         offset=0,
-        sort_by=PostingSortOrder.BEST_MATCH,
     )
 
     assert len(postings) == N
@@ -622,7 +569,6 @@ async def test_get_postings_single_company(
     boston: City,
     hybrid: WorkEnvironment,
     software_engineer: JobTitle,
-    posting_search_service: PostingSearchService,
     limit: int,
     skip: int,
 ) -> None:
@@ -630,7 +576,6 @@ async def test_get_postings_single_company(
     [
         await create_posting(
             db=session,
-            es=posting_search_service,
             posting=PostingCreate(
                 company_id=alltrails.id,
                 link_text="Software Engineer",
@@ -648,10 +593,8 @@ async def test_get_postings_single_company(
 
     postings = await get_single_company_postings(
         db=session,
-        es=posting_search_service,
         user_id=None,
-        slug=alltrails.slug,
-        company_id=None,
+        company_id=alltrails.id,
         limit=limit,
         offset=skip,
     )
@@ -660,26 +603,16 @@ async def test_get_postings_single_company(
     assert (
         await get_single_company_postings(
             db=session,
-            es=posting_search_service,
             user_id=None,
-            company_id=None,
-            slug=strava.slug,
+            company_id=strava.id,
             limit=limit,
             offset=skip,
         )
     ).postings == []
 
 
-@pytest_asyncio.fixture
-async def base_search(posting_search_service: PostingSearchService) -> Search:
-    return Search(
-        using=posting_search_service.client, index=posting_search_service.index_name
-    )
-
-
 async def generate_posting(
     db: AsyncSession,
-    posting_search_service: PostingSearchService,
     company_id: UUID,
     link_text: str = "Software Engineer",
     job_title_synonym_id: UUID | None = None,
@@ -695,7 +628,6 @@ async def generate_posting(
 ) -> Posting:
     return await create_posting(
         db=db,
-        es=posting_search_service,
         posting=PostingCreate(
             company_id=company_id,
             link_text=link_text,
@@ -717,7 +649,6 @@ async def generate_posting(
 async def test_years_of_experience_filters(
     session: AsyncSession,
     alltrails: CompanyDoNotUseOnFrontEnd,
-    posting_search_service: PostingSearchService,
     base_search: Search,
 ) -> None:
     yoes = [0, 2, 3, 5, 6, 10]
@@ -725,7 +656,6 @@ async def test_years_of_experience_filters(
     postings = [
         await generate_posting(
             db=session,
-            posting_search_service=posting_search_service,
             company_id=alltrails.id,
             years_of_experience=yoe,
         )
@@ -734,17 +664,15 @@ async def test_years_of_experience_filters(
 
     postings_to_include = [p.id for p in postings if p.years_of_experience in [2, 3, 5]]
 
-    filter = posting_search_service.build_years_of_experience_filter(
-        minimum_years_of_experience=2,
-        maximum_years_of_experience=5,
-        show_jobs_without_years_of_experience=True,
+    result = await get_posting_matches(
+        db=session,
+        user_id=user_id,
+        limit=10_000,
+        offset=0,
+        status="all",
     )
 
-    query = base_search.query(Q("bool", must=filter)).to_dict()
-
-    search_result = await posting_search_service.search(query=query)
-
-    assert {p.posting_id for p in search_result.hits} == set(postings_to_include)
+    assert {p.id for p in result.postings} == set(postings_to_include)
 
 
 @pytest.mark.asyncio()

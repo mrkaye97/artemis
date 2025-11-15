@@ -270,13 +270,15 @@ async def get_posting_matches(
                 ), city_distances_to_preferred AS (
                     SELECT
                         c.id,
-                        ( 6371 * acos(
-                            cos( radians(p.latitude) )
-                            * cos( radians( c.latitude ) )
-                            * cos( radians( c.longitude ) - radians(p.longitude) )
-                            + sin( radians(p.latitude) )
-                            * sin( radians( c.latitude ) )
-                        ) ) as distance
+                        (
+                            6371 * acos(
+                                cos( radians(p.latitude) )
+                                * cos( radians( c.latitude ) )
+                                * cos( radians( c.longitude ) - radians(p.longitude) )
+                                + sin( radians(p.latitude) )
+                                * sin( radians( c.latitude ) )
+                            )
+                        ) as distance
                     FROM posting_cities c, preferred_cities p
                     WHERE c.id IS NOT NULL AND p.id IS NOT NULL AND c.latitude IS NOT NULL AND c.longitude IS NOT NULL AND p.latitude IS NOT NULL AND p.longitude IS NOT NULL
                 ), near_enough_cities AS (
@@ -344,7 +346,7 @@ async def get_posting_matches(
                             AND status = 'EXCLUDED'
                     )
                     AND (
-                        p.city_id IS NULL
+                        (p.city_id IS NULL AND p.geo_subdivision_id IS NULL)
                         OR p.city_id IN (
                             SELECT id
                             FROM near_enough_cities
@@ -355,10 +357,9 @@ async def get_posting_matches(
                             WHERE user_id = :user_id
                         )
                         OR (
-                            p.city_id IN (
-                                SELECT c.id
-                                FROM city c
-                                JOIN geo_subdivision gs ON c.geo_subdivision_id = gs.id
+                            p.geo_subdivision_id IN (
+                                SELECT gs.id
+                                FROM geo_subdivision gs
                                 JOIN preferences__geo_subdivision pg ON gs.id = pg.geo_subdivision_id
                                 WHERE pg.user_id = :user_id
                             )
@@ -538,7 +539,7 @@ async def get_posting_matches(
                             AND status = 'EXCLUDED'
                     )
                     AND (
-                        p.city_id IS NULL
+                        (p.city_id IS NULL AND p.geo_subdivision_id IS NULL)
                         OR p.city_id IN (
                             SELECT id
                             FROM near_enough_cities
@@ -549,10 +550,9 @@ async def get_posting_matches(
                             WHERE user_id = :user_id
                         )
                         OR (
-                            p.city_id IN (
-                                SELECT c.id
-                                FROM city c
-                                JOIN geo_subdivision gs ON c.geo_subdivision_id = gs.id
+                            p.geo_subdivision_id IN (
+                                SELECT gs.id
+                                FROM geo_subdivision gs
                                 JOIN preferences__geo_subdivision pg ON gs.id = pg.geo_subdivision_id
                                 WHERE pg.user_id = :user_id
                             )
