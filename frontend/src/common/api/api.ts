@@ -7,7 +7,6 @@ export type AccessTokenHeader = {
   accessToken: AccessToken;
 };
 
-// In Vite, environment variables are accessed via import.meta.env
 export const backendUrl =
   import.meta.env?.VITE_API_URL ?? "http://localhost:8000";
 
