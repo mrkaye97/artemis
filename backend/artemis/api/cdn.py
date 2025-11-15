@@ -1,5 +1,6 @@
 import aiohttp
 from fastapi import APIRouter, Response
+
 from artemis.config import settings
 
 router = APIRouter(prefix="/api")

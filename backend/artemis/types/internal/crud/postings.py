@@ -15,11 +15,6 @@ class PostingMatchStatus(str, Enum):
     ALL = "all"
 
 
-class PostingSortOrder(Enum):
-    BEST_MATCH = "best_match"
-    MOST_RECENT = "most_recent"
-
-
 class Posting(BaseModel):
     id: UUID
     company_id: UUID

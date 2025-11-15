@@ -25,7 +25,6 @@ from artemis.types.internal.crud.postings import (
     PostingCreate,
     PostingMatchStatus,
     PostingResponse,
-    PostingSortOrder,
     PostingUpdate,
     PostingWithCompany,
 )

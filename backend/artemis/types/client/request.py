@@ -6,7 +6,6 @@ from artemis.db.models import ApplicationStatus, PreferenceFavoriteIgnore
 from artemis.types.internal.crud.postings import (
     PostingMatchStatus as PostingMatchStatus,
 )
-from artemis.types.internal.crud.postings import PostingSortOrder
 from artemis.types.internal.crud.users import UserUpdate
 from artemis.types.shared import BaseModel
 
