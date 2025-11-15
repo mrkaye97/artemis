@@ -13,7 +13,7 @@ function Jobs() {
   const queryClient = useQueryClient();
   const router = useRouter();
 
-  const { status, since, sortBy } = usePostingView();
+  const { status, since } = usePostingView();
 
   const {
     fetchNextPage,
@@ -28,7 +28,6 @@ function Jobs() {
       limit: 50,
       include: status,
       since,
-      sort_by: sortBy,
     },
     enabled: true,
   });

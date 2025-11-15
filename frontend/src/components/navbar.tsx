@@ -38,7 +38,7 @@ export function Navbar() {
                 size="icon"
                 variant="ghost"
                 onClick={() => handleOpenChange(true)}
-                className="hover:text-accent-sage hidden text-content-primary md:flex"
+                className="hidden text-content-primary hover:text-accent-sage md:flex"
               >
                 <HeroIcon option={HeroIconOption.CogSixTooth} />
               </Button>
@@ -47,7 +47,7 @@ export function Navbar() {
                 size="icon"
                 variant="ghost"
                 onClick={logout}
-                className="hover:text-accent-sage hidden text-content-primary md:flex"
+                className="hidden text-content-primary hover:text-accent-sage md:flex"
               >
                 <HeroIcon option={HeroIconOption.ArrowRightStartOnRectangle} />
               </Button>

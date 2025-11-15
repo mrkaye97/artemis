@@ -48,7 +48,7 @@ const parseJWT = (token: string | null): DecodedToken => {
       isAuthenticated: true,
       userId,
     };
-  } catch (error) {
+  } catch {
     return {
       isAuthenticated: false,
       userId: null,
@@ -80,8 +80,7 @@ export function useAuthInner() {
   }, [router]);
 
   const { isAuthenticated, userId } = useMemo(() => {
-    const result = parseJWT(token);
-    return result;
+    return parseJWT(token);
   }, [token]);
 
   const queryClient = useQueryClient();
@@ -111,6 +110,7 @@ export function useAuthInner() {
       formData.append("password", password);
 
       const result = await loginMutation.mutateAsync({
+        // eslint-disable-next-line  @typescript-eslint/no-explicit-any
         body: formData as any,
         bodySerializer: () => formData.toString(),
         headers: {

@@ -83,9 +83,10 @@ module.exports = {
       },
       boxShadow: {
         "button-shadow": "0px 2px 8px rgba(61, 101, 144, 0.15)",
-        "card": "0px 2px 8px rgba(0, 0, 0, 0.3), 0px 1px 2px rgba(0, 0, 0, 0.2)",
-        "card-hover": "0px 8px 24px rgba(0, 0, 0, 0.4), 0px 2px 6px rgba(0, 0, 0, 0.3)",
-        "glow": "0px 0px 24px rgba(25, 145, 255, 0.15)",
+        card: "0px 2px 8px rgba(0, 0, 0, 0.3), 0px 1px 2px rgba(0, 0, 0, 0.2)",
+        "card-hover":
+          "0px 8px 24px rgba(0, 0, 0, 0.4), 0px 2px 6px rgba(0, 0, 0, 0.3)",
+        glow: "0px 0px 24px rgba(25, 145, 255, 0.15)",
         "glow-lg": "0px 0px 48px rgba(25, 145, 255, 0.2)",
       },
       fontSize: {
@@ -162,7 +163,7 @@ module.exports = {
           },
           secondary: sharedColors.neutralGray["700"],
           disabled: sharedColors.neutralGray["800"],
-          reposted: sharedColors.purple["900"] + "40",
+          reposted: sharedColors.accent.sage + "40",
           new: sharedColors.yellow.DEFAULT + "40",
           applied: {
             100: sharedColors.green.DEFAULT + "20",

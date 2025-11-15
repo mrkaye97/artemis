@@ -3,7 +3,6 @@ import { components } from "types/schema";
 
 export type InteractionStatus = "saved" | "excluded" | "all";
 export type SinceOption = components["schemas"]["PostingPostedAtFilterOption"];
-export type SortByOption = components["schemas"]["PostingSortOrder"];
 
 export type PostingView = "list" | "detail";
 type PostingViewURLProps =
@@ -11,15 +10,13 @@ type PostingViewURLProps =
       view: "list";
       status: InteractionStatus;
       since: SinceOption;
-      anonymousId?: never;
-      sortBy: SortByOption;
+      id?: never;
     }
   | {
       view: "detail";
       status?: never;
       since?: never;
-      anonymousId: string;
-      sortBy?: never;
+      id: string;
     };
 
 export const sinceOptions: SinceOption[] = [
@@ -29,7 +26,6 @@ export const sinceOptions: SinceOption[] = [
   "one_week",
   "one_month",
 ];
-export const sortByOptions: SortByOption[] = ["best_match", "most_recent"];
 export const interactionStatusOptions: InteractionStatus[] = [
   "all",
   "saved",
@@ -46,18 +42,6 @@ function parseSinceOption(value: string | null | undefined): SinceOption {
   }
 
   return isSinceOption(value) ? value : "all";
-}
-
-function isSortByOption(value: string): value is SortByOption {
-  return sortByOptions.includes(value as SortByOption);
-}
-
-function parseSortByOption(value: string | null | undefined): SortByOption {
-  if (value === null || value === undefined) {
-    return "best_match";
-  }
-
-  return isSortByOption(value) ? value : "best_match";
 }
 
 function isInteractionStatus(value: string): value is InteractionStatus {
@@ -89,15 +73,6 @@ export function sinceOptionToLabel(since: SinceOption) {
   }
 }
 
-export function sortByOptionToLabel(sortBy: SortByOption) {
-  switch (sortBy) {
-    case "best_match":
-      return "Best match";
-    case "most_recent":
-      return "Most recent";
-  }
-}
-
 export function interactionStatusToLabel(status: InteractionStatus) {
   switch (status) {
     case "all":
@@ -113,32 +88,28 @@ export function usePostingView() {
   const searchParams = useSearchParams();
   const statusParam = searchParams.get("status");
   const sinceParam = searchParams.get("since");
-  const sortByParam = searchParams.get("sortBy");
 
   const path = usePathname();
 
   const currentInteractionStatus = parseInteractionStatus(statusParam);
   const currentSince = parseSinceOption(sinceParam);
-  const currentSortBy = parseSortByOption(sortByParam);
 
   const createPostingViewURL = ({
     view,
     status,
     since,
-    sortBy,
-    anonymousId,
+    id = undefined,
   }: PostingViewURLProps) => {
     if (view === "list") {
-      return `${path}?status=${status}&since=${since}&sortBy=${sortBy}`;
+      return `${path}?status=${status}&since=${since}`;
     } else {
-      return `/postings/${anonymousId}`;
+      return `/postings/${id}`;
     }
   };
 
   return {
     status: currentInteractionStatus,
     since: currentSince,
-    sortBy: currentSortBy,
     createPostingViewURL,
   };
 }

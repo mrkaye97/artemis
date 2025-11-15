@@ -14,7 +14,7 @@ export default function Layout({ showNav, children }: LayoutProps) {
           <Navbar />
         </div>
       )}
-      <div className="bg-brand-900 bg-no-repeat pt-4 min-h-screen">
+      <div className="min-h-screen bg-brand-900 bg-no-repeat pt-4">
         <div className="w-full px-4 md:mx-[40px] md:max-w-[calc(100%-80px)] md:px-0 xl:m-auto xl:max-w-[1152px]">
           {children}
         </div>

@@ -112,11 +112,13 @@ body {
     @apply pl-2 text-white;
   }
 
-  strong, b {
+  strong,
+  b {
     @apply text-white;
   }
 
-  em, i {
+  em,
+  i {
     @apply text-white;
   }
 

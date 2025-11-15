@@ -12,17 +12,13 @@ export function lookUpCompanyBySlug({ id }: { id: string }) {
 }
 
 export function useCompany(id: string) {
-  const {createAuthHeader} = useAuth();
-  return apiClient.useQuery(
-    "get",
-    "/api/companies/{id}",
-    {
-      params: {
-        path: {
-          id,
-        }
+  const { createAuthHeader } = useAuth();
+  return apiClient.useQuery("get", "/api/companies/{id}", {
+    params: {
+      path: {
+        id,
       },
-      headers: createAuthHeader(),
-    }
-  )
+    },
+    headers: createAuthHeader(),
+  });
 }

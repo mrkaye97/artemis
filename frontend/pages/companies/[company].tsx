@@ -1,12 +1,6 @@
-import { GetServerSideProps } from "next";
-import { ParsedUrlQuery } from "querystring";
 import React from "react";
 import { HeroIconOption } from "components/base/icons";
-import { paths } from "types/schema";
-import { lookUpCompanyBySlug, useCompany } from "hooks/api/companies";
-
-type Company =
-  paths["/api/companies"]["get"]["responses"]["200"]["content"]["application/json"][0];
+import { useCompany } from "hooks/api/companies";
 
 import {
   CompanyMetadataLine,

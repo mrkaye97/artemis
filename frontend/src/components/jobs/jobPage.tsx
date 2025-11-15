@@ -17,9 +17,6 @@ import {
   SinceOption,
   sinceOptions,
   sinceOptionToLabel,
-  SortByOption,
-  sortByOptions,
-  sortByOptionToLabel,
   usePostingView,
 } from "hooks/postings/view";
 import { useRouter } from "next/router";
@@ -99,7 +96,7 @@ export function JobsPage({
   fetchNextPage,
   hasMore,
 }: JobsPageProps) {
-  const { createPostingViewURL, status, since, sortBy } = usePostingView();
+  const { createPostingViewURL, status, since } = usePostingView();
 
   function ScrollingContent() {
     return (
@@ -119,7 +116,7 @@ export function JobsPage({
                   key={p.id}
                   href={createPostingViewURL({
                     view: "detail",
-                    anonymousId: p.id,
+                    id: p.id,
                   })}
                   rel="noopener noreferrer"
                   target="_blank"
@@ -155,7 +152,6 @@ export function JobsPage({
                     view: "list",
                     status: value as InteractionStatus,
                     since,
-                    sortBy,
                   })
                 }
                 options={interactionStatusOptions}
@@ -170,7 +166,6 @@ export function JobsPage({
                     view: "list",
                     status,
                     since: value as SinceOption,
-                    sortBy,
                   })
                 }
                 options={sinceOptions}
@@ -178,21 +173,6 @@ export function JobsPage({
                 labelTransformer={sinceOptionToLabel}
                 fallbackValue="all"
                 triggerLabel="Post date"
-              />
-              <SortOrFilterDropdown
-                createNewViewURL={(value) =>
-                  createPostingViewURL({
-                    view: "list",
-                    status,
-                    since,
-                    sortBy: value as SortByOption,
-                  })
-                }
-                options={sortByOptions}
-                current={sortBy}
-                labelTransformer={sortByOptionToLabel}
-                fallbackValue="best_match"
-                triggerLabel="Sort by"
               />
             </div>
           </div>

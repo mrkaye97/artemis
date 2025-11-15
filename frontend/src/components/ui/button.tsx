@@ -15,8 +15,10 @@ const buttonVariants = cva(
           "border border-brand-600 text-accent-cream bg-transparent hover:bg-brand-800 hover:border-brand-500 active:bg-brand-700 disabled:bg-transparent disabled:border-brand-700 disabled:text-brand-600",
         reverse:
           "border border-neutralGray-700 text-neutralGray-950 bg-neutralGray-50 hover:bg-white disabled:bg-neutralGray-700 disabled:text-neutralGray-600",
-        ghost: "bg-transparent hover:bg-neutralGray-800 text-neutralGray-300 hover:text-neutralGray-100",
-        destructive: "text-white bg-red hover:bg-red-600 shadow-lg shadow-red/20 hover:shadow-red/30",
+        ghost:
+          "bg-transparent hover:bg-neutralGray-800 text-neutralGray-300 hover:text-neutralGray-100",
+        destructive:
+          "text-white bg-red hover:bg-red-600 shadow-lg shadow-red/20 hover:shadow-red/30",
       },
       size: {
         default: "h-10",
