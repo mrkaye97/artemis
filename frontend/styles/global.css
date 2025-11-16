@@ -132,13 +132,26 @@ body {
 }
 
 @media (hover: none) {
-  *:hover {
+  *:hover,
+  *:active,
+  *:focus {
     color: white !important;
   }
 
-  a:hover {
+  a:hover,
+  a:active,
+  a:focus {
     color: #A4C5B5 !important;
   }
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+*:active:not(button):not(a):not(input):not(select):not(textarea),
+*:focus:not(button):not(a):not(input):not(select):not(textarea) {
+  color: white !important;
 }
 
 .posting-content-html,
