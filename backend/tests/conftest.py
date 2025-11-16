@@ -20,7 +20,6 @@ from artemis.crud.companies import create_company
 from artemis.crud.preferences.employment_type import create_employment_type
 from artemis.crud.preferences.job_title import create_job_title
 from artemis.crud.preferences.work_environment import create_work_environment
-from artemis.db.database import Base
 from artemis.db.models import (
     City,
     Company,
@@ -100,15 +99,15 @@ class PostgresContainer:
 
 @pytest_asyncio.fixture(scope="session")
 def database() -> Generator[PostgresContainer, None, None]:
-    """Spin up database for tests."""
+    """Spin up database for tests.
+
+    Note: We rely on migrations to create the schema, including partitioned tables.
+    create_all() doesn't work properly with partitioned tables, so we don't use it.
+    """
     with PostgresContainer.create(database="artemis") as postgres:
         postgres.migrate()
-        Base.metadata.drop_all(bind=postgres.get_engine())
-        Base.metadata.create_all(bind=postgres.get_engine())
 
         yield postgres
-
-        Base.metadata.drop_all(bind=postgres.get_engine())
 
 
 @pytest_asyncio.fixture(scope="function")

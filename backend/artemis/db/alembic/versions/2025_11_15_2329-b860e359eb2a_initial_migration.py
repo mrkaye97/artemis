@@ -641,38 +641,38 @@ def upgrade() -> None:
     """
     )
 
-    last_monday = (
-        (datetime.now(UTC) - timedelta(days=datetime.now(UTC).weekday()))
-        .date()
-        .isoformat()
-    )
-    next_monday = (
-        (
-            datetime.now(UTC)
-            - timedelta(days=datetime.now(UTC).weekday())
-            + timedelta(days=7)
+    for week in range(4):
+        last_monday = (
+            (datetime.now(UTC) - timedelta(days=datetime.now(UTC).weekday() + 7 * week))
+            .date()
+            .isoformat()
         )
-        .date()
-        .isoformat()
-    )
+        next_monday = (
+            (
+                datetime.now(UTC)
+                - timedelta(days=datetime.now(UTC).weekday() + 7 * week)
+                + timedelta(days=7)
+            )
+            .date()
+            .isoformat()
+        )
+        print(f"Last Monday: {last_monday}, This Sunday: {next_monday}")
 
-    print(f"Last Monday: {last_monday}, This Sunday: {next_monday}")
+        op.execute(
+            f"""
+                CREATE TABLE posting_true_{last_monday.replace('-', '_')}
+                PARTITION OF posting_true
+                FOR VALUES FROM ('{last_monday}') TO ('{next_monday}')
+        """
+        )
 
-    op.execute(
-        f"""
-            CREATE TABLE posting_true_{last_monday.replace('-', '_')}
-            PARTITION OF posting_true
-            FOR VALUES FROM ('{last_monday}') TO ('{next_monday}')
-    """
-    )
-
-    op.execute(
-        f"""
-            CREATE TABLE posting_false_{last_monday.replace('-', '_')}
-            PARTITION OF posting_false
-            FOR VALUES FROM ('{last_monday}') TO ('{next_monday}')
-    """
-    )
+        op.execute(
+            f"""
+                CREATE TABLE posting_false_{last_monday.replace('-', '_')}
+                PARTITION OF posting_false
+                FOR VALUES FROM ('{last_monday}') TO ('{next_monday}')
+        """
+        )
 
     op.create_index(
         op.f("ix_posting_geo_subdivision_id"),

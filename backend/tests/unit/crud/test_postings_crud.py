@@ -313,6 +313,7 @@ async def test_location_filters(
     hybrid: WorkEnvironment,
     remote: WorkEnvironment,
     software_engineer: JobTitle,
+    fulltime: EmploymentType,
 ) -> None:
     jobs = [
         await create_posting(
@@ -326,6 +327,7 @@ async def test_location_filters(
                 country_id=c.country_id,
                 geo_subdivision_id=c.geo_subdivision_id,
                 work_environment_id=hybrid.id,
+                employment_type_id=fulltime.id,
                 content__html="<p>This is a job</p>",
             ),
         )
@@ -427,6 +429,7 @@ async def test_posting_field_title_filtering(
     frontend_engineer: JobTitle,
     graphic_designer: JobTitle,
     ux_designer: JobTitle,
+    fulltime: EmploymentType,
 ) -> None:
     jobs = [
         await create_posting(
@@ -500,8 +503,10 @@ async def test_posting_ordering_date_opened(
         for _ in range(N)
     ]
 
+    # Use recent dates to ensure they fall within existing partitions
+    now = datetime.now(tz=timezone.utc)
     open_dates = {
-        p.id: datetime(2023, random.randint(1, 12), random.randint(1, 28))
+        p.id: now - timedelta(days=random.randint(0, 6), hours=random.randint(0, 23))
         for p in postings
     }
 
@@ -564,9 +569,10 @@ async def test_posting_ordering_favorite_companies_first(
     ]
 
     ## the first posting (Strava) should be the one that was opened last (most recently)
-    yesterday = datetime.today() - timedelta(days=1)
+    # Use timezone-aware datetimes and stay within the current week
+    now = datetime.now(tz=timezone.utc)
     open_dates = {
-        p.id: datetime(yesterday.year, yesterday.month, yesterday.day, N - ix)
+        p.id: now - timedelta(hours=ix)
         for ix, p in enumerate(postings)
     }
 
@@ -646,14 +652,14 @@ async def test_get_postings_single_company(
 async def generate_posting(
     db: AsyncSession,
     company_id: UUID,
+    job_title_synonym_id: UUID,
+    country_id: UUID,
+    work_environment_id: UUID,
+    employment_type_id: UUID,
     link_text: str = "Software Engineer",
-    job_title_synonym_id: UUID | None = None,
     link_href: str | None = None,
     city_id: UUID | None = None,
-    country_id: UUID | None = None,
     geo_subdivision_id: UUID | None = None,
-    work_environment_id: UUID | None = None,
-    employment_type_id: UUID | None = None,
     content__html: str = "<p>This is a job</p>",
     years_of_experience: int | None = None,
     salary__minimum: int | None = None,
@@ -670,11 +676,11 @@ async def generate_posting(
             country_id=country_id,
             geo_subdivision_id=geo_subdivision_id,
             work_environment_id=work_environment_id,
+            employment_type_id=employment_type_id,
             content__html=content__html,
             years_of_experience=years_of_experience,
             salary__minimum=salary__minimum,
             salary__maximum=salary__maximum,
-            employment_type_id=employment_type_id,
         ),
     )
 
