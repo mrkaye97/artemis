@@ -15,7 +15,6 @@ from artemis.crud.companies import update_company
 from artemis.crud.postings import create_posting, get_postings_single_company
 from artemis.db.models import City, Company
 from artemis.etl.posting_collection import extract_postings_from_ats
-from artemis.services.posting_search import PostingSearchService
 from artemis.types.internal.crud.companies import CompanyUpdate
 from artemis.types.internal.crud.postings import PostingCreate
 from artemis.types.internal.posting_parsing import (
@@ -54,7 +53,6 @@ async def seed(
     strava: Company,
     boston: City,
     session: AsyncSession,
-    posting_search_service: PostingSearchService,
 ):
     for title in [
         "should-be-deleted",
@@ -64,7 +62,6 @@ async def seed(
     ]:
         await create_posting(
             db=session,
-            es=posting_search_service,
             posting=PostingCreate(
                 company_id=strava.id,
                 link_text=title,
@@ -93,7 +90,6 @@ async def test_collecting_postings(
     strava: Company,
     boston: City,
     session: AsyncSession,
-    posting_search_service: PostingSearchService,
 ):
     with mock.patch(
         "zen.hatchet.main.SessionManager",
@@ -125,9 +121,6 @@ async def test_collecting_postings(
     ) as mock_collect_postings, mock.patch(
         "zen.services.posting_parsing.core.extract_metadata_using_openai",
         return_value={},
-    ), mock.patch(
-        "zen.hatchet.main.PostingSearchService",
-        return_value=posting_search_service,
     ):
         await ingest_postings(company_id=strava.id, s3_key="", result_hash="new-hash")
 
@@ -201,7 +194,6 @@ async def test_posting_updated_correctly(
     strava: Company,
     nyc: City,
     session: AsyncSession,
-    posting_search_service: PostingSearchService,
 ):
     initial_postings = await get_postings_single_company(
         db=session, company_id=strava.id, only_open=False
@@ -209,9 +201,6 @@ async def test_posting_updated_correctly(
     with mock.patch(
         "zen.hatchet.main.SessionManager",
         side_effect=lambda: SessionManagerMock(session),
-    ), mock.patch(
-        "zen.hatchet.main.PostingSearchService",
-        return_value=posting_search_service,
     ), mock.patch(
         "zen.services.s3.S3Service.get_object",
         new_callable=mock.AsyncMock,
