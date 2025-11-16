@@ -351,10 +351,9 @@ async def get_posting_matches(
                         -- the posting is in a preferred geo and the user has no city preferences in that geo
                         OR (
                             p.geo_subdivision_id IN (
-                                SELECT gs.id
-                                FROM geo_subdivision gs
-                                JOIN preferences__geo_subdivision pg ON gs.id = pg.geo_subdivision_id
-                                WHERE pg.user_id = :user_id
+                                SELECT geo_subdivision_id
+                                FROM preferences__geo_subdivision
+                                WHERE user_id = :user_id
                             )
                             AND NOT EXISTS (
                                 SELECT 1
@@ -365,6 +364,7 @@ async def get_posting_matches(
                                         SELECT c.id
                                         FROM city c
                                         JOIN geo_subdivision gs ON c.geo_subdivision_id = gs.id
+                                        WHERE gs.id = p.geo_subdivision_id
                                     )
                             )
                         )
