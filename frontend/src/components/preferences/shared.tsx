@@ -258,7 +258,7 @@ export function ToggleOptionButtons<T extends string>({
             "h-full",
             selected === option
               ? "border-2 border-brand-primary bg-surface-brand-100"
-              : "border border-gray-500 bg-white text-black",
+              : "bg-background border border-gray-500",
             index === 0
               ? "rounded-l-lg rounded-r-none"
               : index === options.length - 1

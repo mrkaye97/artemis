@@ -2,13 +2,14 @@ import json
 import re
 from typing import Literal, cast
 
-import instructor  # type: ignore[import-untyped]
+import instructor
 from bs4 import BeautifulSoup
 from nltk import word_tokenize  # type: ignore
 from openai import AsyncOpenAI
 from pydantic import field_validator
 
 from artemis.config import settings
+from artemis.telemetry.logging.logger import logger
 from artemis.types.internal.posting_parsing import JobPosting
 from artemis.types.shared import BaseModel
 
@@ -159,7 +160,13 @@ async def parse_posting(posting: JobPosting) -> PostingMetadata | None:
             PostingMetadata,
             await client.chat.completions.create(
                 model="gpt-5-nano",
-                response_model=PostingMetadata,
+                response_format={
+                    "type": "json_schema",
+                    "json_schema": {
+                        "name": "PostingMetadata",
+                        "schema": PostingMetadata.model_json_schema(),
+                    },
+                },
                 messages=[
                     {"role": "system", "content": SYSTEM_PROMPT},
                     {"role": "user", "content": json.dumps(posting_content)},
@@ -167,4 +174,5 @@ async def parse_posting(posting: JobPosting) -> PostingMetadata | None:
             ),
         )
     except Exception:
+        logger.exception("Failed to parse posting metadata")
         return None

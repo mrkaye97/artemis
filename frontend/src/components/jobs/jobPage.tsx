@@ -125,7 +125,7 @@ function EmptyState() {
         <div className="pt-4">
           <Button
             onClick={() => setPreferencesOpen(true)}
-            className="bg-accent-lime px-6 py-3 text-sm font-medium text-black transition-colors hover:bg-accent-sage/90"
+            className="bg-accent-lime px-6 py-3 text-sm font-medium text-neutralGray-950 transition-colors hover:bg-accent-sage/90"
           >
             Set up preferences
           </Button>

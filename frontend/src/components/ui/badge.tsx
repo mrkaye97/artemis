@@ -9,7 +9,7 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: "border-transparent bg-primary text-primary-foreground",
-        autocomplete: "text-black rounded-sm",
+        autocomplete: "rounded-sm",
       },
     },
     defaultVariants: {

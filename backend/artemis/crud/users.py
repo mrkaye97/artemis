@@ -1,3 +1,4 @@
+from typing import overload
 from uuid import UUID
 
 from sqlalchemy import select, update
@@ -10,7 +11,20 @@ from artemis.types.internal.crud.users import User as UserSchema
 from artemis.types.internal.crud.users import UserUpdate
 
 
+@overload
 def parse_user(db_user: User) -> UserSchema:
+    ...
+
+
+@overload
+def parse_user(db_user: None) -> None:
+    ...
+
+
+def parse_user(db_user: User | None) -> UserSchema | None:
+    if not db_user:
+        return None
+
     return UserSchema(
         id=db_user.id,
         email=db_user.email,
@@ -22,9 +36,9 @@ def parse_user(db_user: User) -> UserSchema:
     )
 
 
-async def get_user(db: AsyncSession, user_id: UUID) -> UserSchema:
+async def get_user(db: AsyncSession, user_id: UUID) -> UserSchema | None:
     return parse_user(
-        (await db.execute(select(User).filter(User.id == user_id))).scalar_one()
+        (await db.execute(select(User).filter(User.id == user_id))).scalar()
     )
 
 
@@ -85,4 +99,9 @@ async def update_user(
     await db.execute(update(User).filter(User.id == id).values(**_updates))
     await db.commit()
 
-    return await get_user(db, user_id=id)
+    user = await get_user(db, user_id=id)
+
+    if not user:
+        raise ValueError(f"User with id {id} not found after update")
+
+    return user

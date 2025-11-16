@@ -3,7 +3,7 @@ import re
 from typing import Any, Callable, cast
 from uuid import UUID
 
-import instructor  # type: ignore[import-untyped]
+import instructor
 from bs4 import BeautifulSoup, NavigableString, Tag
 from nltk import ngrams, sent_tokenize, word_tokenize  # type: ignore
 from openai import AsyncOpenAI
@@ -63,7 +63,9 @@ async def extract_metadata_using_openai(
         {json_response_format}
 
         If you can't find the matching information, just return `null`.
-    """.format(prompt=prompt, json_response_format=json_response_format)
+    """.format(
+        prompt=prompt, json_response_format=json_response_format
+    )
 
     completion = await client.chat.completions.create(
         model="gpt-5-nano",
