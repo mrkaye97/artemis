@@ -26,6 +26,11 @@ levenshtein = "^0.26.1"
 pyjwt = "^2.10.1"
 pgqueuer = "^0.25.2"
 python-multipart = "^0.0.20"
+opentelemetry-instrumentation-fastapi = "^0.50b0"
+opentelemetry-api = "^1.29.0"
+opentelemetry-sdk = "^1.29.0"
+opentelemetry-exporter-otlp = "*"
+opentelemetry-instrumentation-sqlalchemy = "^0.50b0"
 
 [tool.poetry.group.dev.dependencies]
 black = "^23.9.1"

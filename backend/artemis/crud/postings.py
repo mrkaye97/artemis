@@ -20,6 +20,7 @@ from artemis.crud.preferences.location import (
 )
 from artemis.crud.preferences.work_environment import list_work_environments
 from artemis.db import models
+from artemis.db.database import with_query_name_otel_attr
 from artemis.db.models import ApplicationStatus
 from artemis.types.internal.crud.postings import (
     Posting,
@@ -63,6 +64,7 @@ def validate_maybe_posting(posting: models.Posting | None) -> Posting | None:
     return validate_posting(posting)
 
 
+@with_query_name_otel_attr
 async def get_posting(db: AsyncSession, posting_id: UUID) -> Posting:
     return validate_posting(
         (
@@ -73,12 +75,14 @@ async def get_posting(db: AsyncSession, posting_id: UUID) -> Posting:
     )
 
 
+@with_query_name_otel_attr
 async def get_unvalidated_posting(db: AsyncSession, posting_id: UUID) -> models.Posting:
     return (
         await db.execute(select(models.Posting).filter(models.Posting.id == posting_id))
     ).scalar_one()
 
 
+@with_query_name_otel_attr
 async def get_posting_by_link(db: AsyncSession, link_href: str) -> Posting | None:
     return validate_maybe_posting(
         await db.scalar(
@@ -87,6 +91,7 @@ async def get_posting_by_link(db: AsyncSession, link_href: str) -> Posting | Non
     )
 
 
+@with_query_name_otel_attr
 async def get_postings_single_company(
     db: AsyncSession,
     company_id: UUID,
@@ -109,6 +114,7 @@ async def get_postings_single_company(
     return [validate_posting(x) for x in (await db.scalars(base))]
 
 
+@with_query_name_otel_attr
 async def create_posting(db: AsyncSession, posting: PostingCreate) -> Posting:
     db_posting = models.Posting(
         company_id=posting.company_id,
@@ -158,6 +164,7 @@ async def create_posting(db: AsyncSession, posting: PostingCreate) -> Posting:
     return refetched
 
 
+@with_query_name_otel_attr
 async def update_posting(
     db: AsyncSession,
     id: UUID,
@@ -178,6 +185,7 @@ async def update_posting(
     return posting
 
 
+@with_query_name_otel_attr
 async def _get_interacted_postings(
     db: AsyncSession,
     user_id: UUID,
@@ -217,6 +225,7 @@ async def _get_interacted_postings(
     return postings, count
 
 
+@with_query_name_otel_attr
 async def _get_matched_postings(
     db: AsyncSession,
     user_id: UUID,

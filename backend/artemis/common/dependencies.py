@@ -31,7 +31,7 @@ async def authenticate(db: Session, token: str = Depends(oauth2_scheme)) -> User
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    user = await get_user(db=db, user_id=data.user_id)
+    user = await get_user(db, user_id=data.user_id)
 
     if not user:
         raise HTTPException(

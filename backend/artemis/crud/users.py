@@ -4,6 +4,7 @@ from uuid import UUID
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from artemis.db.database import with_query_name_otel_attr
 from artemis.db.models import User, UserPassword
 from artemis.services.auth import hash_password
 from artemis.types.internal.crud.auth import UserRegistration
@@ -36,12 +37,14 @@ def parse_user(db_user: User | None) -> UserSchema | None:
     )
 
 
+@with_query_name_otel_attr
 async def get_user(db: AsyncSession, user_id: UUID) -> UserSchema | None:
     return parse_user(
         (await db.execute(select(User).filter(User.id == user_id))).scalar()
     )
 
 
+@with_query_name_otel_attr
 async def get_user_by_email(db: AsyncSession, email: str) -> UserSchema | None:
     user = await db.scalar(select(User).filter(User.email == email))
 
@@ -51,6 +54,7 @@ async def get_user_by_email(db: AsyncSession, email: str) -> UserSchema | None:
     return parse_user(user)
 
 
+@with_query_name_otel_attr
 async def create_user(db: AsyncSession, registration: UserRegistration) -> UserSchema:
     db_user = User(
         first_name=registration.first_name,
@@ -70,6 +74,7 @@ async def create_user(db: AsyncSession, registration: UserRegistration) -> UserS
     return parse_user(db_user)
 
 
+@with_query_name_otel_attr
 async def authenticate_user(
     db: AsyncSession, email: str, password: str
 ) -> UserSchema | None:
@@ -89,6 +94,7 @@ async def authenticate_user(
     return parse_user(maybe_user.t[0])
 
 
+@with_query_name_otel_attr
 async def update_user(
     db: AsyncSession,
     id: UUID,

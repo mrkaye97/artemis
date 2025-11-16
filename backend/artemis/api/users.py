@@ -30,7 +30,7 @@ async def login(
     db: AsyncSession = Depends(get_db),
 ) -> Token:
     user = await authenticate_user(
-        db=db,
+        db,
         email=form_data.username,
         password=form_data.password,
     )

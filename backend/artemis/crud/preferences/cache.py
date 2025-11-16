@@ -17,6 +17,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY, JSON
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from artemis.db.database import with_query_name_otel_attr
 from artemis.db.models import (
     Application,
     CompanyPreference,
@@ -267,6 +268,7 @@ def build_user_preferences_query(user_id: str | None) -> Select[Any]:
     )
 
 
+@with_query_name_otel_attr
 async def get_cached_user_preferences(
     db: AsyncSession, user_id: PythonUUID
 ) -> UserPreferencesSchema:

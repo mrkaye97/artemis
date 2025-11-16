@@ -23,6 +23,10 @@ class Settings(BaseSettings):
     aws_endpoint_url: str | None = None
     aws_default_region: str = "us-east-1"
 
+    otel_exporter_otlp_endpoint: str | None = None
+    otel_exporter_service_name: str | None = None
+    otel_exporter_sample_ratio: float = 1
+
     model_config = SettingsConfigDict(
         extra="ignore",
         env_file=".env",
