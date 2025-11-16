@@ -187,6 +187,14 @@ class Company(Base, ArtemisColumnsMixin):
 
 class City(Base, ArtemisColumnsMixin):
     __tablename__ = "city"
+    __table_args__ = (
+        Index(
+            "ix_city_haversine_bounding_box",
+            "latitude",
+            "longitude",
+            "population",
+        ),
+    )
 
     name: Mapped[str] = mapped_column(String(2048), nullable=False)
 
