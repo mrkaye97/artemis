@@ -95,6 +95,7 @@ export function CompanyFavicon({
       alt={companyName ? `${companyName} logo` : "Company logo"}
       width={32}
       height={32}
+      className="rounded-md"
     />
   );
 }
