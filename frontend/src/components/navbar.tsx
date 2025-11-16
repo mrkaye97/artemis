@@ -7,7 +7,8 @@ import { usePreferencesDrawer } from "components/layouts/layout";
 
 export function Navbar() {
   const { logout } = useAuth();
-  const { isOpen: isPreferencesOpen, setIsOpen: setIsPreferencesOpen } = usePreferencesDrawer();
+  const { isOpen: isPreferencesOpen, setIsOpen: setIsPreferencesOpen } =
+    usePreferencesDrawer();
 
   return (
     <div className="sticky top-0 z-50 bg-brand-900">
@@ -31,9 +32,9 @@ export function Navbar() {
                 size="icon"
                 variant="ghost"
                 onClick={() => setIsPreferencesOpen(true)}
-                className="hidden text-content-primary hover:text-accent-sage md:flex"
+                className="hidden text-content-primary hover:cursor-pointer hover:text-accent-sage md:flex"
               >
-                <Settings className="size-6" />
+                <Settings className="size-6 hover:cursor-pointer" />
               </Button>
               <PreferencesDrawer
                 isOpen={isPreferencesOpen}
@@ -43,9 +44,9 @@ export function Navbar() {
                 size="icon"
                 variant="ghost"
                 onClick={logout}
-                className="hidden text-content-primary hover:text-accent-sage md:flex"
+                className="hidden text-content-primary hover:cursor-pointer hover:text-accent-sage md:flex"
               >
-                <LogOut className="size-6" />
+                <LogOut className="size-6 hover:cursor-pointer" />
               </Button>
             </div>
           </div>
