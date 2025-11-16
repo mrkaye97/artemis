@@ -1,5 +1,5 @@
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime, timedelta, timezone
 from typing import Sequence, cast
 from uuid import UUID
 
@@ -322,6 +322,54 @@ async def main() -> PgQueuer:
                 parsed_postings=record.postings,
                 result_hash=record.result_hash,
             )
+
+    @pgq.schedule("analyze_tables", "0 * * * *")
+    async def analyze_tables(schedule: Schedule) -> None:
+        logger.info("running analyze")
+        async with SessionManager() as db:
+            await db.execute(text("ANALYZE"))
+            await db.commit()
+
+    @pgq.schedule("create_posting_partitions", "0 0 * * *")
+    async def create_partitions(schedule: Schedule) -> None:
+        last_monday = (
+            (datetime.now(UTC) - timedelta(days=datetime.now().isoweekday()))
+            .date()
+            .isoformat()
+        )
+        next_monday = (
+            (
+                datetime.now(UTC)
+                - timedelta(days=datetime.now().isoweekday())
+                + timedelta(days=7)
+            )
+            .date()
+            .isoformat()
+        )
+
+        logger.info(f"creating posting partition from {last_monday} to {next_monday}")
+
+        async with SessionManager() as db:
+            await db.execute(
+                text(
+                    f"""
+                    CREATE TABLE posting_true_{last_monday.replace('-', '_')}
+                        PARTITION OF posting_true
+                        FOR VALUES FROM ('{last_monday}') TO ('{next_monday}')
+                    """
+                )
+            )
+            await db.execute(
+                text(
+                    f"""
+                    CREATE TABLE posting_false_{last_monday.replace('-', '_')}
+                        PARTITION OF posting_false
+                        FOR VALUES FROM ('{last_monday}') TO ('{next_monday}')
+                    """
+                )
+            )
+
+            await db.commit()
 
     @pgq.schedule("dispatch_posting_ingestion_cron", "0 0 * * *")
     async def dispatch_posting_ingestion_cron(schedule: Schedule) -> None:

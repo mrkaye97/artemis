@@ -642,14 +642,14 @@ def upgrade() -> None:
     )
 
     last_monday = (
-        (datetime.now(UTC) - timedelta(days=datetime.now().weekday()))
+        (datetime.now(UTC) - timedelta(days=datetime.now().isoweekday()))
         .date()
         .isoformat()
     )
     next_monday = (
         (
             datetime.now(UTC)
-            - timedelta(days=datetime.now().weekday())
+            - timedelta(days=datetime.now().isoweekday())
             + timedelta(days=7)
         )
         .date()
@@ -660,7 +660,7 @@ def upgrade() -> None:
 
     op.execute(
         f"""
-        CREATE TABLE posting_true_2024_11
+            CREATE TABLE posting_true_{last_monday.replace('-', '_')}
             PARTITION OF posting_true
             FOR VALUES FROM ('{last_monday}') TO ('{next_monday}')
     """
@@ -668,7 +668,7 @@ def upgrade() -> None:
 
     op.execute(
         f"""
-        CREATE TABLE posting_false_2024_11
+            CREATE TABLE posting_false_{last_monday.replace('-', '_')}
             PARTITION OF posting_false
             FOR VALUES FROM ('{last_monday}') TO ('{next_monday}')
     """
