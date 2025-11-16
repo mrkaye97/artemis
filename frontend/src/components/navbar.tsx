@@ -3,11 +3,11 @@ import PreferencesDrawer from "./preferences/drawer";
 import { Button } from "components/ui/button";
 import { Link } from "@tanstack/react-router";
 import { useAuth } from "hooks/auth/auth";
-import { useState } from "react";
+import { usePreferencesDrawer } from "components/layouts/layout";
 
 export function Navbar() {
   const { logout } = useAuth();
-  const [isPreferencesOpen, setIsPreferencesOpen] = useState(false);
+  const { isOpen: isPreferencesOpen, setIsOpen: setIsPreferencesOpen } = usePreferencesDrawer();
 
   return (
     <div className="sticky top-0 z-50 bg-brand-900">

@@ -20,6 +20,8 @@ import {
   usePostingView,
 } from "hooks/postings/view";
 import { useNavigate } from "@tanstack/react-router";
+import { usePreferencesDrawer } from "components/layouts/layout";
+import { Button } from "components/ui/button";
 
 type Posting = components["schemas"]["PostingWithCompany"];
 
@@ -91,6 +93,46 @@ function SortOrFilterDropdown<T extends string>({
   );
 }
 
+function EmptyState() {
+  const { setIsOpen: setPreferencesOpen } = usePreferencesDrawer();
+
+  return (
+    <div className="flex flex-col items-center justify-center py-16 text-center">
+      <div className="max-w-md space-y-4">
+        <h3 className="text-xl font-semibold text-content-primary">
+          No job matches found
+        </h3>
+        <p className="text-content-secondary">
+          To start receiving job matches, please set up your preferences. At
+          minimum, you'll need to specify:
+        </p>
+        <ul className="space-y-2 text-left text-content-secondary">
+          <li className="flex items-start">
+            <span className="mr-2">•</span>
+            <span>Country preference</span>
+          </li>
+          <li className="flex items-start">
+            <span className="mr-2">•</span>
+            <span>Work environment (remote, hybrid, or on-site)</span>
+          </li>
+          <li className="flex items-start">
+            <span className="mr-2">•</span>
+            <span>Employment type (full-time, part-time, contract, etc.)</span>
+          </li>
+        </ul>
+        <div className="pt-4">
+          <Button
+            onClick={() => setPreferencesOpen(true)}
+            className="bg-accent-sage px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-accent-sage/90"
+          >
+            Set up preferences
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function JobsPage({
   showAdditionalMetadata,
   postings,
@@ -101,6 +143,10 @@ export function JobsPage({
   const { createPostingViewURL, status, since } = usePostingView();
 
   function ScrollingContent() {
+    if (postings.length === 0) {
+      return <EmptyState />;
+    }
+
     return (
       <InfiniteScroll
         dataLength={postings.length}
