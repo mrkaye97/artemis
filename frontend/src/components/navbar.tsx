@@ -32,7 +32,7 @@ export function Navbar() {
                 size="icon"
                 variant="ghost"
                 onClick={() => setIsPreferencesOpen(true)}
-                className="hidden text-content-primary hover:cursor-pointer hover:text-accent-sage md:flex"
+                className="text-content-primary hover:cursor-pointer hover:text-accent-sage"
               >
                 <Settings className="size-6 hover:cursor-pointer" />
               </Button>
@@ -44,7 +44,7 @@ export function Navbar() {
                 size="icon"
                 variant="ghost"
                 onClick={logout}
-                className="hidden text-content-primary hover:cursor-pointer hover:text-accent-sage md:flex"
+                className="text-content-primary hover:cursor-pointer hover:text-accent-sage"
               >
                 <LogOut className="size-6 hover:cursor-pointer" />
               </Button>
