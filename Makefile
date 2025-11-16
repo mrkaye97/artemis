@@ -1,7 +1,8 @@
-.PHONY: help install fmt check lint test clean openapi-generate openapi-check frontend-fmt frontend-check frontend-lint run run-no-rebuild migration migrate rollback psql deploy deploy-be deploy-fe
+.PHONY: help setup install fmt check lint test clean openapi-generate openapi-check frontend-fmt frontend-check frontend-lint run run-no-rebuild migration migrate rollback psql deploy deploy-be deploy-fe
 
 help:
 	@echo "Available targets:"
+	@echo "  setup               - Install all prerequisites and dependencies (poetry, pnpm, packages)"
 	@echo "  install             - Install backend dependencies using poetry"
 	@echo "  fmt                 - Format backend code with black and isort"
 	@echo "  check               - Run type checking (mypy) and linting (ruff)"
@@ -26,6 +27,62 @@ help:
 	@echo "  frontend-fmt        - Format frontend code with prettier"
 	@echo "  frontend-check      - Run frontend linting (eslint)"
 	@echo "  frontend-lint       - Run frontend formatting and linting"
+
+setup:
+	@echo "==> Setting up Artemis development environment..."
+	@echo ""
+	@echo "==> Checking for Node.js..."
+	@if ! command -v node > /dev/null 2>&1; then \
+		echo "❌ Node.js is not installed. Please install Node.js >= 20.0.0 from https://nodejs.org/"; \
+		exit 1; \
+	fi
+	@echo "✓ Node.js $$(node --version) found"
+	@echo ""
+	@echo "==> Checking for Poetry..."
+	@if ! command -v poetry > /dev/null 2>&1; then \
+		echo "Poetry not found. Installing Poetry..."; \
+		curl -sSL https://install.python-poetry.org | python3 -; \
+		echo "✓ Poetry installed. You may need to add it to your PATH."; \
+		echo "  Run: export PATH=\"\$$HOME/.local/bin:\$$PATH\""; \
+	else \
+		echo "✓ Poetry $$(poetry --version) found"; \
+	fi
+	@echo ""
+	@echo "==> Checking for pnpm..."
+	@if ! command -v pnpm > /dev/null 2>&1; then \
+		echo "pnpm not found. Installing pnpm..."; \
+		npm install -g pnpm; \
+		echo "✓ pnpm installed"; \
+	else \
+		echo "✓ pnpm $$(pnpm --version) found"; \
+	fi
+	@echo ""
+	@echo "==> Installing backend dependencies..."
+	cd backend && poetry install
+	@echo "✓ Backend dependencies installed"
+	@echo ""
+	@echo "==> Installing frontend dependencies..."
+	cd frontend && pnpm install
+	@echo "✓ Frontend dependencies installed"
+	@echo ""
+	@if [ ! -f backend/.env ]; then \
+		echo "==> Creating .env template..."; \
+		echo "DATABASE_URL=postgresql://postgres:postgres@localhost:5442/artemis" > backend/.env; \
+		echo "S3_ENDPOINT=http://localhost:9000" >> backend/.env; \
+		echo "S3_ACCESS_KEY=user" >> backend/.env; \
+		echo "S3_SECRET_KEY=password" >> backend/.env; \
+		echo "S3_BUCKET=artemis" >> backend/.env; \
+		echo "OPENAI_API_KEY=your_openai_api_key_here" >> backend/.env; \
+		echo "✓ Created backend/.env template"; \
+		echo "⚠️  Don't forget to update OPENAI_API_KEY in backend/.env"; \
+	else \
+		echo "✓ backend/.env already exists"; \
+	fi
+	@echo ""
+	@echo "==> Setup complete! Next steps:"
+	@echo "  1. Update backend/.env with your OpenAI API key"
+	@echo "  2. Start services: make run"
+	@echo "  3. Visit http://localhost:3000"
 
 install:
 	cd backend && poetry install
@@ -87,12 +144,13 @@ frontend-check:
 
 frontend-lint: frontend-fmt frontend-check
 
-# Docker targets
-run:
-	docker compose up -d && cd backend && poetry run fastapi dev --host=0.0.0.0 --port=8000 artemis/main.py
+run: run-be run-fe
 
 run-fe:
 	cd frontend && pnpm dev --port 3000
+
+run-be:
+	docker compose up -d && cd backend && poetry run fastapi dev --host=0.0.0.0 --port=8000 artemis/main.py
 
 # Migration targets
 migration:
