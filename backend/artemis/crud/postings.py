@@ -294,7 +294,10 @@ async def get_posting_matches(
                             WHERE
                                 pk.user_id = :user_id
                                 AND pk.status = 'FAVORITED'
-                                AND p.link_text ILIKE '%' || pk.keyword || '%'
+                                AND (
+                                    p.link_text ILIKE '%' || pk.keyword || '%'
+                                    OR p.content__text ILIKE '%' || pk.keyword || '%'
+                                )
                         )
                         OR NOT EXISTS (
                             SELECT 1
@@ -310,7 +313,10 @@ async def get_posting_matches(
                         WHERE
                             pk.user_id = :user_id
                             AND pk.status = 'EXCLUDED'
-                            AND p.link_text ILIKE '%' || pk.keyword || '%'
+                            AND (
+                                p.link_text ILIKE '%' || pk.keyword || '%'
+                                OR p.content__text ILIKE '%' || pk.keyword || '%'
+                            )
                     )
                     AND p.id NOT IN (
                         SELECT posting_id
