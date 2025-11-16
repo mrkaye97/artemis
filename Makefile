@@ -149,29 +149,19 @@ frontend-lint: frontend-fmt frontend-check
 run:
 	@echo "Starting Artemis..."
 	@echo ""
-	@bash -c '\
-		cleanup() { \
-			echo ""; \
-			echo "Shutting down..."; \
-			kill $${BACKEND_PID} $${FRONTEND_PID} 2>/dev/null; \
-			exit 0; \
-		}; \
-		trap cleanup INT TERM; \
-		docker compose up -d && \
-		echo "✓ Docker services started" && \
-		echo "" && \
-		echo "Starting backend and frontend..." && \
-		echo "Backend: http://localhost:8000" && \
-		echo "Frontend: http://localhost:3000" && \
-		echo "" && \
-		echo "Press Ctrl+C to shut down" && \
-		echo "" && \
-		(cd backend && poetry run fastapi dev --host=0.0.0.0 --port=8000 artemis/main.py) & \
-		BACKEND_PID=$$!; \
-		(cd frontend && pnpm dev --port 3000) & \
-		FRONTEND_PID=$$!; \
-		wait \
-	'
+	@trap 'echo ""; echo "Shutting down..."; pkill -TERM -P $$$$; sleep 2; pkill -9 -P $$$$ 2>/dev/null || true; echo "✓ Services stopped"; exit 0' INT TERM; \
+	docker compose up -d && \
+	echo "✓ Docker services started" && \
+	echo "" && \
+	echo "Starting backend and frontend..." && \
+	echo "Backend: http://localhost:8000" && \
+	echo "Frontend: http://localhost:3000" && \
+	echo "" && \
+	echo "Press Ctrl+C to shut down" && \
+	echo "" && \
+	(cd backend && poetry run fastapi dev --host=0.0.0.0 --port=8000 artemis/main.py) & \
+	(cd frontend && pnpm dev --port 3000) & \
+	wait
 
 run-fe:
 	cd frontend && pnpm dev --port 3000
