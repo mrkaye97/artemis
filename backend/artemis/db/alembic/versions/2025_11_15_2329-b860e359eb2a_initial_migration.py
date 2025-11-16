@@ -646,19 +646,23 @@ def upgrade() -> None:
         .date()
         .isoformat()
     )
-    this_sunday = (
-        (datetime.now(UTC) + timedelta(days=(6 - datetime.now().weekday())))
+    next_monday = (
+        (
+            datetime.now(UTC)
+            - timedelta(days=datetime.now().weekday())
+            + timedelta(days=7)
+        )
         .date()
         .isoformat()
     )
 
-    print(f"Last Monday: {last_monday}, This Sunday: {this_sunday}")
+    print(f"Last Monday: {last_monday}, This Sunday: {next_monday}")
 
     op.execute(
         f"""
         CREATE TABLE posting_true_2024_11
             PARTITION OF posting_true
-            FOR VALUES FROM ('{last_monday}') TO ('{this_sunday}')
+            FOR VALUES FROM ('{last_monday}') TO ('{next_monday}')
     """
     )
 
@@ -666,7 +670,7 @@ def upgrade() -> None:
         f"""
         CREATE TABLE posting_false_2024_11
             PARTITION OF posting_false
-            FOR VALUES FROM ('{last_monday}') TO ('{this_sunday}')
+            FOR VALUES FROM ('{last_monday}') TO ('{next_monday}')
     """
     )
 
@@ -824,6 +828,29 @@ def downgrade() -> None:
         sa.text(
             """
             DROP EXTENSION IF EXISTS pg_trgm;
+            """
+        )
+    )
+    op.execute(
+        sa.text(
+            """
+            DROP TYPE application_status_enum;
+            """
+        )
+    )
+
+    op.execute(
+        sa.text(
+            """
+            DROP TYPE preferencefavoriteignore;
+            """
+        )
+    )
+
+    op.execute(
+        sa.text(
+            """
+            DROP TYPE ats;
             """
         )
     )
