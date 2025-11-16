@@ -321,13 +321,3 @@ def maybe_max(xs: list[int | None]) -> int | None:
 
 def pretty_format_number(n: int) -> str:
     return "{:,}".format(n)
-
-
-def parse_company_size(lower_bound: int | None, upper_bound: int | None) -> str | None:
-    if not upper_bound or not lower_bound:
-        return None
-
-    if upper_bound > 10_000:
-        return "10,000+"
-
-    return pretty_format_number(lower_bound) + "-" + pretty_format_number(upper_bound)

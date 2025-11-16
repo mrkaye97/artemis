@@ -48,27 +48,6 @@ async def list_job_title_synonyms(db: AsyncSession) -> list[JobTitleSynonymSchem
     ]
 
 
-async def create_job_title_synonym(
-    db: AsyncSession, name: str, job_title_id: UUID
-) -> JobTitleSynonym:
-    existing_job_title_synonym = await db.scalar(
-        select(JobTitleSynonym).filter(JobTitleSynonym.name == name)
-    )
-
-    if existing_job_title_synonym:
-        return existing_job_title_synonym
-
-    db_job_title_synonym = JobTitleSynonym(
-        name=name,
-        job_title_id=job_title_id,
-    )
-
-    db.add(db_job_title_synonym)
-    await db.commit()
-
-    return db_job_title_synonym
-
-
 async def create_job_title(db: AsyncSession, name: str, job_field_id: UUID) -> JobTitle:
     existing_job_title = await db.scalar(select(JobTitle).filter(JobTitle.name == ""))
 

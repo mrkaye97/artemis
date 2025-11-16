@@ -124,7 +124,6 @@ async def get_favicon(site_url: str) -> bytes | None:
 
 
 ObjectKey = str
-CDNUrl = str
 
 
 async def upload_favicon_to_s3(content: bytes, company_id: UUID) -> ObjectKey:

@@ -170,11 +170,6 @@ async def create_company(
     return validate_backend_only_company(db_company)
 
 
-async def delete_company(db: AsyncSession, company_id: UUID) -> None:
-    await db.execute(delete(models.Company).filter(models.Company.id == company_id))
-    await db.commit()
-
-
 async def set_last_extraction_result_hash(
     db: AsyncSession, company_id: UUID, hash: str
 ) -> None:

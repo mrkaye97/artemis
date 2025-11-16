@@ -19,9 +19,6 @@ from artemis.types.internal.crud.preferences import (
     GeoSubdivisionPreference as GeoSubdivisionPreference,
 )
 from artemis.types.internal.crud.preferences import JobField as JobField
-from artemis.types.internal.crud.preferences import (
-    JobFieldPreference as JobFieldPreference,
-)
 from artemis.types.internal.crud.preferences import JobTitle as JobTitle
 from artemis.types.internal.crud.preferences import (
     JobTitlePreference as JobTitlePreference,

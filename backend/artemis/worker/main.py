@@ -270,19 +270,6 @@ async def fetch_company_ids_with_working_atses(db: AsyncSession) -> Sequence[UUI
     ).all()
 
 
-async def get_companies_by_id_offset(
-    db: AsyncSession, company_id_offset: int
-) -> Sequence[Company]:
-    return (
-        await db.scalars(
-            select(Company)
-            .filter(Company.id > company_id_offset)
-            .order_by(Company.id)
-            .limit(250)
-        )
-    ).all()
-
-
 async def create_pgqueuer() -> tuple[PgQueuer, Queries]:
     conn = await asyncpg.connect(settings.database_url)
     driver = AsyncpgDriver(conn)

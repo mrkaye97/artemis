@@ -232,32 +232,3 @@ async def read_geo_subdivision_by_country_and_name(
         name=result.name,
         country_id=result.country_id,
     )
-
-
-async def get_country_from_coordinates(
-    db: AsyncSession,
-    latitude: float | None,
-    longitude: float | None,
-) -> int | None:
-    if not latitude or not longitude:
-        return None
-
-    query = """
-        select country_id
-        from cities
-        order by (
-            6371 * acos(
-                cos(radians(:lat)) * cos(radians(latitude)) * cos(radians(longitude) - radians(:long)) + sin(radians(:lat)) * sin(radians(latitude))
-            )
-        )
-        limit 1
-    """
-
-    country = await db.execute(
-        text(query).params(
-            lat=latitude,
-            long=longitude,
-        )
-    )
-
-    return next(iter([c for (c,) in country]), None)

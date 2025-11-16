@@ -18,11 +18,6 @@ class JobField(BaseModel):
     name: str
 
 
-class FieldAndTitle(BaseModel):
-    job_field_id: UUID
-    job_title_id: UUID | None
-
-
 class Application(BaseModel):
     posting_id: UUID
     status: ApplicationStatus
@@ -172,11 +167,6 @@ class WorkEnvironmentPreference(BasePreference):
 class JobTitlePreference(BasePreference):
     job_title_name: str
     job_title_id: UUID
-
-
-class JobFieldPreference(BasePreference):
-    job_field_name: str
-    job_field_id: UUID
 
 
 class CountryPreference(BasePreference):
