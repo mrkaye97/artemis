@@ -9,6 +9,7 @@ from opentelemetry.sdk.trace.export import (
 from opentelemetry.sdk.trace.sampling import TraceIdRatioBased
 from opentelemetry.trace import (
     NoOpTracerProvider,
+    Tracer,
     get_tracer_provider,
     set_tracer_provider,
 )
@@ -39,5 +40,5 @@ else:
 set_tracer_provider(provider)
 
 
-def get_tracer(name: str):
+def get_tracer(name: str) -> Tracer:
     return get_tracer_provider().get_tracer(name)
