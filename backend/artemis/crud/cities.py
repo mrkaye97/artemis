@@ -2,7 +2,7 @@ from typing import Annotated, Protocol, Sequence
 from uuid import UUID
 
 from pydantic import Field
-from sqlalchemy import Row, Select, select, text
+from sqlalchemy import Row, Select, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from artemis.db import models

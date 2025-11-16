@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Optional, Protocol, cast
 from uuid import UUID
 
-from sqlalchemy import Select, delete, func, select, update
+from sqlalchemy import Select, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from artemis.db import models
