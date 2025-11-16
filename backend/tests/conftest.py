@@ -1,6 +1,3 @@
-import os
-import time
-from dataclasses import dataclass
 from types import TracebackType
 from typing import Any, AsyncGenerator, Generator, Type
 
@@ -12,11 +9,9 @@ from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
 from httpx import ASGITransport, AsyncClient
-from opensearchpy.exceptions import RequestError
 from sqlalchemy import Engine
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import Session
-from testcontainers.core.container import DockerContainer  # type: ignore
 from testcontainers.postgres import PostgresContainer as _PostgresContainer
 
 from artemis.common.dependencies import Session, User
@@ -25,7 +20,7 @@ from artemis.crud.companies import create_company
 from artemis.crud.preferences.employment_type import create_employment_type
 from artemis.crud.preferences.job_title import create_job_title
 from artemis.crud.preferences.work_environment import create_work_environment
-from artemis.db.database import Base, get_db
+from artemis.db.database import Base
 from artemis.db.models import (
     City,
     Company,

@@ -1,5 +1,4 @@
 from enum import Enum
-from typing import Literal
 from uuid import UUID
 
 from artemis.db.models import ApplicationStatus, PreferenceFavoriteIgnore
@@ -25,22 +24,6 @@ class PostingPostedAtFilterOption(str, Enum):
     one_week = "one_week"
     two_days = "two_days"
     one_day = "one_day"
-
-
-class BasePostingRequestBody(BaseModel):
-    since: PostingPostedAtFilterOption
-    limit: int
-    skip: int
-
-
-class MatchedPostingsPost(BasePostingRequestBody):
-    query_type: Literal["matched"]
-    include: PostingMatchStatus = PostingMatchStatus.ALL
-
-
-class SingleCompanyPostingsPost(BasePostingRequestBody):
-    query_type: Literal["single_company"]
-    company_id: UUID
 
 
 class KeywordPreferencePost(BaseModel):

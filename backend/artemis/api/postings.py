@@ -1,18 +1,17 @@
 from datetime import datetime, timedelta, timezone
-from typing import Union
+from typing import Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Body
+from fastapi import APIRouter, HTTPException
 
 from artemis.common.dependencies import Session, User
 from artemis.crud import companies as c
 from artemis.crud import postings as p
-from artemis.types.client.request import (
-    MatchedPostingsPost,
-    PostingPostedAtFilterOption,
-    SingleCompanyPostingsPost,
-)
+from artemis.types.client.request import PostingPostedAtFilterOption
 from artemis.types.client.response import CustomResponseMessage, PostingResponse
+from artemis.types.internal.crud.postings import (
+    PostingMatchStatus as PostingMatchStatus,
+)
 from artemis.worker.main import create_pgqueuer
 
 router = APIRouter(prefix="/api")
@@ -36,40 +35,52 @@ def match_posting_posted_at_filter_option(
             raise ValueError(f"Invalid option: {option}")
 
 
-@router.post(
+@router.get(
     "/postings",
     responses={404: {"model": CustomResponseMessage}},
 )
 async def list_postings(
     user: User,
     db: Session,
-    body: Union[
-        MatchedPostingsPost,
-        SingleCompanyPostingsPost,
-    ] = Body(..., discriminator="query_type"),
+    query_type: Literal["single_company", "matched"],
+    since: PostingPostedAtFilterOption,
+    limit: int,
+    skip: int,
+    include: PostingMatchStatus = PostingMatchStatus.ALL,
+    company_id: UUID | None = None,
 ) -> PostingResponse:
-    since = match_posting_posted_at_filter_option(body.since)
+    since_ts = match_posting_posted_at_filter_option(since)
 
-    match body.query_type:
+    match query_type:
         case "matched":
-            assert isinstance(body, MatchedPostingsPost)
+            if company_id:
+                raise HTTPException(
+                    status_code=400,
+                    detail="company_id should not be provided for matched query_type",
+                )
+
             return await p.get_posting_matches(
                 db,
                 user_id=user.id,
-                limit=body.limit,
-                offset=body.skip,
-                status=body.include,
-                since=since,
+                limit=limit,
+                offset=skip,
+                status=include,
+                since=since_ts,
             )
         case "single_company":
-            assert isinstance(body, SingleCompanyPostingsPost)
+            if not company_id:
+                raise HTTPException(
+                    status_code=400,
+                    detail="company_id is required for single_company query_type",
+                )
+
             return await p.get_single_company_postings(
                 db,
                 user_id=user.id,
-                limit=body.limit,
-                offset=body.skip,
-                company_id=body.company_id,
-                since=since,
+                limit=limit,
+                offset=skip,
+                company_id=company_id,
+                since=since_ts,
             )
 
 

@@ -25,7 +25,7 @@ export interface paths {
   };
   "/api/postings": {
     /** List Postings */
-    post: operations["list_postings_api_postings_post"];
+    get: operations["list_postings_api_postings_get"];
   };
   "/api/postings/{id}": {
     /** Get Posting */
@@ -520,21 +520,6 @@ export interface components {
       keyword: string;
       status: components["schemas"]["PreferenceFavoriteIgnore"];
     };
-    /** MatchedPostingsPost */
-    MatchedPostingsPost: {
-      since: components["schemas"]["PostingPostedAtFilterOption"];
-      /** Limit */
-      limit: number;
-      /** Skip */
-      skip: number;
-      /**
-       * Query Type
-       * @constant
-       */
-      query_type: "matched";
-      /** @default all */
-      include?: components["schemas"]["PostingMatchStatus"];
-    };
     /**
      * PostingMatchStatus
      * @enum {string}
@@ -645,24 +630,8 @@ export interface components {
       ats_api_url: string;
       /** Board Url */
       board_url: string;
-    };
-    /** SingleCompanyPostingsPost */
-    SingleCompanyPostingsPost: {
-      since: components["schemas"]["PostingPostedAtFilterOption"];
-      /** Limit */
-      limit: number;
-      /** Skip */
-      skip: number;
-      /**
-       * Query Type
-       * @constant
-       */
-      query_type: "single_company";
-      /**
-       * Company Id
-       * Format: uuid
-       */
-      company_id: string;
+      /** Description */
+      description?: string | null;
     };
     /** Token */
     Token: {
@@ -861,10 +830,15 @@ export interface operations {
     };
   };
   /** List Postings */
-  list_postings_api_postings_post: {
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["MatchedPostingsPost"] | components["schemas"]["SingleCompanyPostingsPost"];
+  list_postings_api_postings_get: {
+    parameters: {
+      query: {
+        query_type: "single_company" | "matched";
+        since: components["schemas"]["PostingPostedAtFilterOption"];
+        limit: number;
+        skip: number;
+        include?: components["schemas"]["PostingMatchStatus"];
+        company_id?: string | null;
       };
     };
     responses: {

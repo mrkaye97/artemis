@@ -253,7 +253,16 @@ async def get_posting_matches(
                             )
                         ) as distance
                     FROM posting_cities c, preferred_cities p
-                    WHERE c.id IS NOT NULL AND p.id IS NOT NULL AND c.latitude IS NOT NULL AND c.longitude IS NOT NULL AND p.latitude IS NOT NULL AND p.longitude IS NOT NULL
+                    WHERE
+                        c.id IS NOT NULL
+                        AND p.id IS NOT NULL
+                        AND c.latitude IS NOT NULL
+                        AND c.longitude IS NOT NULL
+                        AND p.latitude IS NOT NULL
+                        AND p.longitude IS NOT NULL
+                        -- bounding box heuristic to limit haversine calculations
+                        AND c.latitude BETWEEN p.latitude - 1.25 AND p.latitude + 1.25
+                        AND c.longitude BETWEEN p.longitude - 1.25 AND p.longitude + 1.25
                 ), near_enough_cities AS (
                     SELECT DISTINCT id
                     FROM city_distances_to_preferred
