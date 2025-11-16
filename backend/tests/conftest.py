@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.orm import Session
 from testcontainers.postgres import PostgresContainer as _PostgresContainer
 
-from artemis.common.dependencies import Session, User
+from artemis.common.dependencies import Session as SessionDependency, User
 from artemis.crud.cities import create_city, create_country, create_geo_subdivision
 from artemis.crud.companies import create_company
 from artemis.crud.preferences.employment_type import create_employment_type
@@ -145,12 +145,12 @@ async def client(session: AsyncSession) -> AsyncGenerator[TestClient, None]:
     async def override_get_db() -> AsyncGenerator[Session, None]:
         yield session
 
-    app.dependency_overrides[Session] = override_get_db
+    app.dependency_overrides[SessionDependency] = override_get_db
     app.dependency_overrides[User] = None
 
     yield AsyncClient(transport=ASGITransport(app=app), base_url="http://test")
 
-    del app.dependency_overrides[Session]
+    del app.dependency_overrides[SessionDependency]
     del app.dependency_overrides[User]
 
 

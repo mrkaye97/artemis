@@ -4,7 +4,6 @@ from uuid import UUID, uuid4
 
 import pytest
 import pytest_asyncio
-from opensearch_dsl import Q, Search  # type: ignore
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from artemis.crud.postings import (
@@ -645,6 +644,7 @@ async def test_years_of_experience_filters(
     session: AsyncSession,
     alltrails: CompanyDoNotUseOnFrontEnd,
     base_search: Search,
+    user_1: User,
 ) -> None:
     yoes = [0, 2, 3, 5, 6, 10]
 
@@ -661,7 +661,7 @@ async def test_years_of_experience_filters(
 
     result = await get_posting_matches(
         db=session,
-        user_id=user_id,
+        user_id=user_1.id,
         limit=10_000,
         offset=0,
         status="all",
@@ -675,13 +675,11 @@ async def test_company_exlusion(
     session: AsyncSession,
     alltrails: CompanyDoNotUseOnFrontEnd,
     strava: CompanyDoNotUseOnFrontEnd,
-    posting_search_service: PostingSearchService,
     base_search: Search,
 ) -> None:
     postings = [
         await generate_posting(
             db=session,
-            posting_search_service=posting_search_service,
             company_id=company.id,
         )
         for company in [alltrails, strava]
@@ -696,6 +694,14 @@ async def test_company_exlusion(
     query = base_search.query(Q("bool", must=filter)).to_dict()
 
     search_result = await posting_search_service.search(query=query)
+
+    get_posting_matches(
+        db=session,
+        user_id=None,
+        limit=10_000,
+        offset=0,
+        status="all",
+    )
 
     assert {p.posting_id for p in search_result.hits} == set(postings_to_include)
 

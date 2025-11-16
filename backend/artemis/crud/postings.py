@@ -8,6 +8,8 @@ from sqlalchemy import func, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from artemis.types.internal.crud.preferences import UserPreferencesSchema
+
 from artemis.common.core import remove_non_alphas
 from artemis.crud.applications import list_application_status_by_posting_id
 from artemis.crud.companies import get_companies
@@ -228,13 +230,11 @@ async def _get_interacted_postings(
 @with_query_name_otel_attr
 async def _get_matched_postings(
     db: AsyncSession,
-    user_id: UUID,
+    user_preferences: UserPreferencesSchema,
     limit: int,
     offset: int,
     since: datetime = datetime(1970, 1, 1, tzinfo=timezone.utc),
 ) -> tuple[list[models.Posting], int]:
-    prefs = await get_cached_user_preferences(db, user_id)
-
     base = """
         WITH candidates AS MATERIALIZED (
             SELECT *
@@ -323,41 +323,41 @@ async def _get_matched_postings(
         """
 
     params = {
-        "user_id": str(user_id),
+        "user_id": str(user_preferences.user_id),
         "limit": limit,
         "offset": offset,
         "since": since,
-        "country_id": str(prefs.country_id),
-        "synonym_ids": [str(s) for s in prefs.title_synonyms],
-        "employment_type_ids": [str(e) for e in prefs.employment_types],
-        "work_environment_ids": [str(w) for w in prefs.work_environments],
-        "excluded_company_ids": [str(c) for c in prefs.excluded_companies],
-        "min_salary_preference": prefs.minimum_salary or 0,
-        "min_years_of_experience_preference": prefs.minimum_years_of_experience,
-        "max_years_of_experience_preference": prefs.maximum_years_of_experience,
+        "country_id": str(user_preferences.country_id),
+        "synonym_ids": [str(s) for s in user_preferences.title_synonyms],
+        "employment_type_ids": [str(e) for e in user_preferences.employment_types],
+        "work_environment_ids": [str(w) for w in user_preferences.work_environments],
+        "excluded_company_ids": [str(c) for c in user_preferences.excluded_companies],
+        "min_salary_preference": user_preferences.minimum_salary or 0,
+        "min_years_of_experience_preference": user_preferences.minimum_years_of_experience,
+        "max_years_of_experience_preference": user_preferences.maximum_years_of_experience,
         "preferred_city_ids": [
             str(loc.city_lat_long_coords.city_id)
-            for loc in prefs.location
+            for loc in user_preferences.location
             if loc.city_lat_long_coords
         ],
         "preferred_geo_subdivision_ids": [
-            str(loc.geo_subdivision_id) for loc in prefs.location
+            str(loc.geo_subdivision_id) for loc in user_preferences.location
         ],
         "has_no_city_preferences": len(
-            [loc for loc in prefs.location if loc.city_lat_long_coords]
+            [loc for loc in user_preferences.location if loc.city_lat_long_coords]
         )
         == 0,
-        "wants_remote": prefs.wants_remote,
+        "wants_remote": user_preferences.wants_remote,
         "excluded_posting_ids": [
             str(app.posting_id)
-            for app in prefs.applications
+            for app in user_preferences.applications
             if app.status == ApplicationStatus.EXCLUDED
         ],
-        "favorited_keywords": [word for word in prefs.boost_words]
-        if prefs.boost_words
+        "favorited_keywords": [word for word in user_preferences.boost_words]
+        if user_preferences.boost_words
         else None,
-        "excluded_keywords": [word for word in prefs.penalize_words]
-        if prefs.penalize_words
+        "excluded_keywords": [word for word in user_preferences.penalize_words]
+        if user_preferences.penalize_words
         else None,
     }
 
@@ -398,9 +398,10 @@ async def get_posting_matches(
 ) -> PostingResponse:
     match status:
         case PostingMatchStatus.ALL:
+            prefs = await get_cached_user_preferences(db, user_id)
             postings, count = await _get_matched_postings(
                 db,
-                user_id=user_id,
+                user_preferences=prefs,
                 limit=limit,
                 offset=offset,
                 since=since,
