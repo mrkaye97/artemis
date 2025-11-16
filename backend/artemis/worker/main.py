@@ -330,7 +330,7 @@ async def main() -> PgQueuer:
             await db.execute(text("VACUUM ANALYZE"))
             await db.commit()
 
-    @pgq.schedule("create_posting_partitions", "0 0 * * *")
+    @pgq.schedule("create_posting_partitions", "0 12 * * *")
     async def create_partitions(schedule: Schedule) -> None:
         last_monday = (
             (datetime.now(UTC) - timedelta(days=datetime.now(UTC).weekday()))
@@ -353,7 +353,7 @@ async def main() -> PgQueuer:
             await db.execute(
                 text(
                     f"""
-                    CREATE TABLE posting_true_{last_monday.replace('-', '_')}
+                    CREATE TABLE IF NOT EXISTS posting_true_{last_monday.replace('-', '_')}
                         PARTITION OF posting_true
                         FOR VALUES FROM ('{last_monday}') TO ('{next_monday}')
                     """
@@ -362,7 +362,7 @@ async def main() -> PgQueuer:
             await db.execute(
                 text(
                     f"""
-                    CREATE TABLE posting_false_{last_monday.replace('-', '_')}
+                    CREATE TABLE IF NOT EXISTS posting_false_{last_monday.replace('-', '_')}
                         PARTITION OF posting_false
                         FOR VALUES FROM ('{last_monday}') TO ('{next_monday}')
                     """
