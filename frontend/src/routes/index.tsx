@@ -61,7 +61,7 @@ function Jobs() {
 
 function IndexPage() {
   return (
-    <Layout showNav>
+    <Layout>
       <Jobs />
     </Layout>
   );

@@ -26,7 +26,7 @@ function Jobs() {
 
 function PostingPage() {
   return (
-    <Layout showNav>
+    <Layout>
       <Jobs />
     </Layout>
   );

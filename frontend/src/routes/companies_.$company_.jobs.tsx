@@ -46,7 +46,7 @@ function Jobs() {
 
 function CompanyJobsPage() {
   return (
-    <Layout showNav>
+    <Layout>
       <Jobs />
     </Layout>
   );

@@ -11,46 +11,38 @@ export function Navbar() {
     usePreferencesDrawer();
 
   return (
-    <div className="sticky top-0 z-50 bg-brand-900">
-      <div className="flex w-full pt-4">
-        <div className="w-full rounded-xl border-2 border-brand-600/50 bg-brand-800/95 px-6 py-2 shadow-lg backdrop-blur-sm">
-          <div className="flex flex-row items-center justify-between">
-            <Link to="/" className="flex items-center gap-x-3">
-              <div className="relative size-10 overflow-hidden rounded-lg bg-brand-700 p-1.5">
-                <img
-                  src="/logo.png"
-                  alt="logo"
-                  className="h-full w-full object-contain"
-                />
-              </div>
-              <span className="artemis-h4 font-semibold text-white">
-                Artemis
-              </span>
-            </Link>
-            <div className="flex flex-row items-center">
-              <Button
-                size="icon"
-                variant="ghost"
-                onClick={() => setIsPreferencesOpen(true)}
-                className="text-content-primary hover:cursor-pointer hover:text-accent-sage"
-              >
-                <Settings className="size-6 hover:cursor-pointer" />
-              </Button>
-              <PreferencesDrawer
-                isOpen={isPreferencesOpen}
-                setIsOpen={setIsPreferencesOpen}
-              />
-              <Button
-                size="icon"
-                variant="ghost"
-                onClick={logout}
-                className="text-content-primary hover:cursor-pointer hover:text-accent-sage"
-              >
-                <LogOut className="size-6 hover:cursor-pointer" />
-              </Button>
-            </div>
-          </div>
+    <div className="sticky top-0 z-50 flex items-center justify-between border-b border-brand-600/30 bg-brand-900/95 px-4 py-2 backdrop-blur-sm">
+      <Link to="/" className="flex items-center gap-x-2">
+        <div className="relative size-6 overflow-hidden rounded bg-brand-700 p-0.5">
+          <img
+            src="/logo.png"
+            alt="logo"
+            className="h-full w-full object-contain"
+          />
         </div>
+        <span className="text-sm font-semibold text-white">Artemis</span>
+      </Link>
+      <div className="flex items-center gap-x-1">
+        <Button
+          size="icon"
+          variant="ghost"
+          onClick={() => setIsPreferencesOpen(true)}
+          className="size-8 text-content-primary hover:text-accent-sage"
+        >
+          <Settings className="size-4" />
+        </Button>
+        <PreferencesDrawer
+          isOpen={isPreferencesOpen}
+          setIsOpen={setIsPreferencesOpen}
+        />
+        <Button
+          size="icon"
+          variant="ghost"
+          onClick={logout}
+          className="size-8 text-content-primary hover:text-accent-sage"
+        >
+          <LogOut className="size-4" />
+        </Button>
       </div>
     </div>
   );
