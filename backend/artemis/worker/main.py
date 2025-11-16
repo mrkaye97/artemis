@@ -333,14 +333,14 @@ async def main() -> PgQueuer:
     @pgq.schedule("create_posting_partitions", "0 0 * * *")
     async def create_partitions(schedule: Schedule) -> None:
         last_monday = (
-            (datetime.now(UTC) - timedelta(days=datetime.now(UTC).isoweekday()))
+            (datetime.now(UTC) - timedelta(days=datetime.now(UTC).weekday()))
             .date()
             .isoformat()
         )
         next_monday = (
             (
                 datetime.now(UTC)
-                - timedelta(days=datetime.now(UTC).isoweekday())
+                - timedelta(days=datetime.now(UTC).weekday())
                 + timedelta(days=7)
             )
             .date()
