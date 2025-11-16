@@ -32,6 +32,7 @@ from artemis.etl.posting_collection import (
     prepare_postings_for_ingestion,
 )
 from artemis.telemetry.logging.logger import logger
+from artemis.telemetry.tracing import get_tracer
 from artemis.types.internal.crud.postings import PostingUpdate
 from artemis.types.internal.posting_parsing import JobPosting
 
@@ -294,108 +295,122 @@ async def create_pgqueuer() -> tuple[PgQueuer, Queries]:
 async def main() -> PgQueuer:
     logger.info("Starting worker...")
     pgq, q = await create_pgqueuer()
+    tracer = get_tracer("artemis.worker")
 
     @pgq.entrypoint("ingest_postings")
     async def perform_ingestion(job: Job) -> None:
         logger.info("Ingesting postings...")
-        if not job.payload:
-            return None
+        with tracer.start_as_current_span("artemis.worker.perform_posting_ingestion"):
+            if not job.payload:
+                return None
 
-        company_ids = cast(list[UUID], json.loads(job.payload.decode("utf-8")))
+            company_ids = cast(list[UUID], json.loads(job.payload.decode("utf-8")))
 
-        async with SessionManager() as db:
-            companies = await list_companies_for_backend_use_only(
-                db, company_ids=company_ids
+            async with SessionManager() as db:
+                companies = await list_companies_for_backend_use_only(
+                    db, company_ids=company_ids
+                )
+
+            extraction_results = await gather_max_concurrency(
+                *[extract_postings_from_ats(company=company) for company in companies],
+                max_concurrency=5,
             )
 
-        extraction_results = await gather_max_concurrency(
-            *[extract_postings_from_ats(company=company) for company in companies],
-            max_concurrency=5,
-        )
+            for record in extraction_results:
+                if not record:
+                    continue
 
-        for record in extraction_results:
-            if not record:
-                continue
-
-            await ingest_postings(
-                company_id=record.company_id,
-                parsed_postings=record.postings,
-                result_hash=record.result_hash,
-            )
+                await ingest_postings(
+                    company_id=record.company_id,
+                    parsed_postings=record.postings,
+                    result_hash=record.result_hash,
+                )
 
     @pgq.schedule("analyze_tables", "0 * * * *")
     async def analyze_tables(schedule: Schedule) -> None:
-        logger.info("running analyze")
+        with tracer.start_as_current_span("artemis.worker.analyze_tables"):
+            logger.info("running analyze")
 
-        async with engine.connect() as conn:
-            conn = await conn.execution_options(isolation_level="AUTOCOMMIT")
-            await conn.execute(text("VACUUM ANALYZE"))
+            async with engine.connect() as conn:
+                conn = await conn.execution_options(isolation_level="AUTOCOMMIT")
+                await conn.execute(text("VACUUM ANALYZE"))
 
     @pgq.schedule("create_posting_partitions", "0 12 * * *")
     async def create_partitions(schedule: Schedule) -> None:
-        last_monday = (
-            (datetime.now(UTC) - timedelta(days=datetime.now(UTC).weekday()))
-            .date()
-            .isoformat()
-        )
-        next_monday = (
-            (
-                datetime.now(UTC)
-                - timedelta(days=datetime.now(UTC).weekday())
-                + timedelta(days=7)
+        with tracer.start_as_current_span("artemis.worker.create_posting_partitions"):
+            last_monday = (
+                (datetime.now(UTC) - timedelta(days=datetime.now(UTC).weekday()))
+                .date()
+                .isoformat()
             )
-            .date()
-            .isoformat()
-        )
-
-        logger.info(f"creating posting partition from {last_monday} to {next_monday}")
-
-        async with SessionManager() as db:
-            await db.execute(
-                text(
-                    f"""
-                    CREATE TABLE IF NOT EXISTS posting_true_{last_monday.replace('-', '_')}
-                        PARTITION OF posting_true
-                        FOR VALUES FROM ('{last_monday}') TO ('{next_monday}')
-                    """
+            next_monday = (
+                (
+                    datetime.now(UTC)
+                    - timedelta(days=datetime.now(UTC).weekday())
+                    + timedelta(days=7)
                 )
-            )
-            await db.execute(
-                text(
-                    f"""
-                    CREATE TABLE IF NOT EXISTS posting_false_{last_monday.replace('-', '_')}
-                        PARTITION OF posting_false
-                        FOR VALUES FROM ('{last_monday}') TO ('{next_monday}')
-                    """
-                )
+                .date()
+                .isoformat()
             )
 
-            await db.commit()
+            logger.info(
+                f"creating posting partition from {last_monday} to {next_monday}"
+            )
+
+            async with SessionManager() as db:
+                await db.execute(
+                    text(
+                        f"""
+                        CREATE TABLE IF NOT EXISTS posting_true_{last_monday.replace('-', '_')}
+                            PARTITION OF posting_true
+                            FOR VALUES FROM ('{last_monday}') TO ('{next_monday}')
+                        """
+                    )
+                )
+                await db.execute(
+                    text(
+                        f"""
+                        CREATE TABLE IF NOT EXISTS posting_false_{last_monday.replace('-', '_')}
+                            PARTITION OF posting_false
+                            FOR VALUES FROM ('{last_monday}') TO ('{next_monday}')
+                        """
+                    )
+                )
+
+                await db.commit()
 
     @pgq.schedule("dispatch_posting_ingestion_cron", "0 0 * * *")
     async def dispatch_posting_ingestion_cron(schedule: Schedule) -> None:
-        async with SessionManager() as db:
-            company_ids = await fetch_company_ids_with_working_atses(db)
+        with tracer.start_as_current_span(
+            "artemis.worker.dispatch_posting_ingestion_cron"
+        ) as span:
+            async with SessionManager() as db:
+                company_ids = await fetch_company_ids_with_working_atses(db)
+                span.set_attribute("company_ids_count", len(company_ids))
 
-            for c in chunk(company_ids, 35):
-                encoded_ids = json.dumps(c, default=str).encode("utf-8")
-                await q.enqueue(
-                    "ingest_postings",
-                    encoded_ids,
-                )
+                for c in chunk(company_ids, 35):
+                    encoded_ids = json.dumps(c, default=str).encode("utf-8")
+                    await q.enqueue(
+                        "ingest_postings",
+                        encoded_ids,
+                    )
 
     @pgq.entrypoint("dispatch_posting_ingestion")
     async def dispatch_posting_ingestion(job: Job) -> None:
-        async with SessionManager() as db:
-            company_ids = await fetch_company_ids_with_working_atses(db)
-            serialized_ids = ", ".join([str(cid) for cid in company_ids])
-            logger.info(f"fetched company ids {serialized_ids}")
+        with tracer.start_as_current_span(
+            "artemis.worker.dispatch_posting_ingestion"
+        ) as span:
+            async with SessionManager() as db:
+                company_ids = await fetch_company_ids_with_working_atses(db)
+                span.set_attribute("company_ids_count", len(company_ids))
+                serialized_ids = ", ".join([str(cid) for cid in company_ids])
+                logger.info(f"fetched company ids {serialized_ids}")
 
-            for c in chunk(company_ids, 35):
-                encoded_ids = json.dumps(c, default=str).encode("utf-8")
-                await q.enqueue(
-                    "ingest_postings",
-                    encoded_ids,
-                )
+                for c in chunk(company_ids, 35):
+                    encoded_ids = json.dumps(c, default=str).encode("utf-8")
+                    await q.enqueue(
+                        "ingest_postings",
+                        encoded_ids,
+                    )
 
     return pgq

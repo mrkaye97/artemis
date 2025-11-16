@@ -7,7 +7,11 @@ from opentelemetry.sdk.trace.export import (
     SimpleSpanProcessor,
 )
 from opentelemetry.sdk.trace.sampling import TraceIdRatioBased
-from opentelemetry.trace import NoOpTracerProvider
+from opentelemetry.trace import (
+    NoOpTracerProvider,
+    get_tracer_provider,
+    set_tracer_provider,
+)
 
 from artemis.config import settings
 
@@ -31,3 +35,9 @@ if settings.otel_exporter_otlp_endpoint:
     provider.add_span_processor(span_processor)
 else:
     provider = NoOpTracerProvider()
+
+set_tracer_provider(provider)
+
+
+def get_tracer(name: str):
+    return get_tracer_provider().get_tracer(name)
