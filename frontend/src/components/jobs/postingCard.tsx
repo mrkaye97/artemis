@@ -93,9 +93,7 @@ export function CompanyFavicon({
     <img
       src={url}
       alt={companyName ? `${companyName} logo` : "Company logo"}
-      width={32}
-      height={32}
-      className="rounded-lg"
+      className="size-8 rounded-lg"
     />
   );
 }
