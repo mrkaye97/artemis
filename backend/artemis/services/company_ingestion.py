@@ -53,7 +53,7 @@ async def create_company_description(
 
     try:
         completion = await openai_client.chat.completions.create(
-            model="gpt-4o-mini",
+            model="gpt-5-nano",
             messages=[
                 {
                     "role": "user",

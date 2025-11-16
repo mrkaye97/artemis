@@ -63,12 +63,10 @@ async def extract_metadata_using_openai(
         {json_response_format}
 
         If you can't find the matching information, just return `null`.
-    """.format(
-        prompt=prompt, json_response_format=json_response_format
-    )
+    """.format(prompt=prompt, json_response_format=json_response_format)
 
     completion = await client.chat.completions.create(
-        model="gpt-4o-mini",
+        model="gpt-5-nano",
         messages=[
             {
                 "role": "system",

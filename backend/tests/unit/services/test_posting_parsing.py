@@ -396,7 +396,7 @@ async def test_openai_failure_response_handling_with_response(json) -> None:
             ],
             id="foo",
             created=0,
-            model="gpt-4o-mini",
+            model="gpt-5-nano",
             object="chat.completion",
         ),
     ) as mock_chat_completion:

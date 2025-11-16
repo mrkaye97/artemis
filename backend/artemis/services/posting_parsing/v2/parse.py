@@ -158,7 +158,7 @@ async def parse_posting(posting: JobPosting) -> PostingMetadata | None:
         return cast(
             PostingMetadata,
             await client.chat.completions.create(
-                model="gpt-4o-mini",
+                model="gpt-5-nano",
                 response_model=PostingMetadata,
                 messages=[
                     {"role": "system", "content": SYSTEM_PROMPT},
