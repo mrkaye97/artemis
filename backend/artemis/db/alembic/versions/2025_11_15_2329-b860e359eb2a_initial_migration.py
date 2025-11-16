@@ -642,14 +642,14 @@ def upgrade() -> None:
     )
 
     last_monday = (
-        (datetime.now(UTC) - timedelta(days=datetime.now().isoweekday()))
+        (datetime.now(UTC) - timedelta(days=datetime.now(UTC).isoweekday()))
         .date()
         .isoformat()
     )
     next_monday = (
         (
             datetime.now(UTC)
-            - timedelta(days=datetime.now().isoweekday())
+            - timedelta(days=datetime.now(UTC).isoweekday())
             + timedelta(days=7)
         )
         .date()
