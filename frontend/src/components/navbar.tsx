@@ -4,6 +4,7 @@ import { Button } from "components/ui/button";
 import { Link } from "@tanstack/react-router";
 import { useAuth } from "hooks/auth/auth";
 import { usePreferencesDrawer } from "components/layouts/layout";
+import { SiGithub } from "@icons-pack/react-simple-icons";
 
 export function Navbar() {
   const { logout } = useAuth();
@@ -23,6 +24,10 @@ export function Navbar() {
         <span className="text-sm font-semibold text-white">Artemis</span>
       </Link>
       <div className="flex items-center gap-x-1">
+        <PreferencesDrawer
+          isOpen={isPreferencesOpen}
+          setIsOpen={setIsPreferencesOpen}
+        />
         <Button
           size="icon"
           variant="ghost"
@@ -31,10 +36,19 @@ export function Navbar() {
         >
           <Settings className="size-4" />
         </Button>
-        <PreferencesDrawer
-          isOpen={isPreferencesOpen}
-          setIsOpen={setIsPreferencesOpen}
-        />
+        <a
+          href="https://github.com/mrkaye97/artemis"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Button
+            size="icon"
+            variant="ghost"
+            className="size-8 text-content-primary hover:text-accent-sage"
+          >
+            <SiGithub className="size-4" />
+          </Button>
+        </a>
         <Button
           size="icon"
           variant="ghost"

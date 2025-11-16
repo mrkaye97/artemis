@@ -106,7 +106,7 @@ export default function LocationPreferences() {
 
   return (
     <PreferenceContainer sectionTitle="Job Location">
-      <div className="flex flex-col gap-1 md:flex-row">
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
         <Autocomplete
           options={countries.map((c) => ({ label: c.name, value: c.id }))}
           selectedOptions={
@@ -165,7 +165,6 @@ export default function LocationPreferences() {
             });
           }}
           disabled={!selectedCountryId}
-          triggerLabelText="You can choose multiple states"
         />
         <Autocomplete
           options={cities.map((c) => ({ label: c.name, value: c.id }))}
@@ -191,7 +190,6 @@ export default function LocationPreferences() {
           disabled={
             selectedGeoSubdivisionIds.length === 0 || !selectedCountryId
           }
-          triggerLabelText="You can choose multiple cities"
         />
       </div>
     </PreferenceContainer>

@@ -62,7 +62,7 @@ export function Autocomplete({
   return (
     <Popover>
       <PopoverTrigger asChild disabled={disabled}>
-        <div className="min-h-12 w-[300px]">
+        <div className="min-h-12 w-full min-w-0">
           <Button
             id="trigger"
             data-selected={selectedOptions.length > 0}
@@ -70,28 +70,21 @@ export function Autocomplete({
             role="combobox"
             className="min-h-12 w-full px-4 text-content-primary hover:border-2 hover:border-border-input-selected data-[selected=true]:border-2 data-[selected=true]:border-border-input-selected data-[selected=true]:bg-surface-brand-100"
           >
-            <div className="flex flex-row items-center gap-x-1 gap-y-2">
-              <p className="artemis-body2 pr-1">{dropdownLabel}:</p>
+            <div className="flex min-w-0 flex-1 flex-row items-center gap-x-2">
+              <p className="artemis-body2 shrink-0">{dropdownLabel}:</p>
               {selectedOptions.length > 0 && (
-                <div className="my-1 flex flex-wrap items-center gap-x-1 gap-y-2">
+                <p className="artemis-subtitle2 min-w-0 truncate">
                   {selectedOptions
                     .slice(0, MAX_ITEMS_TO_DISPLAY)
-                    .map((option, index) => (
-                      <p className="artemis-subtitle2">
-                        {`${option.label}${index < selectedOptions.length - 1 ? "," : ""}`}
-                      </p>
-                    ))}
-                  {hiddenOptionsCount > 0 && (
-                    <span className="text-muted-foreground">
-                      +{hiddenOptionsCount} more...
-                    </span>
-                  )}
-                </div>
+                    .map((option) => option.label)
+                    .join(", ")}
+                  {hiddenOptionsCount > 0 && ` +${hiddenOptionsCount} more`}
+                </p>
               )}
             </div>
 
-            <div className="ml-auto">
-              <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
+            <div className="ml-2 shrink-0">
+              <ChevronsUpDown className="h-4 w-4 opacity-50" />
             </div>
           </Button>
           {triggerLabelText && (
