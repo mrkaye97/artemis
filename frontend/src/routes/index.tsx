@@ -4,7 +4,7 @@ import {
   useInfinitePostings,
 } from "hooks/api/postings";
 import { useEffect } from "react";
-import { JobsPage } from "components/jobs/jobPage";
+import { JobsPage, JobsPageLoadingState } from "components/jobs/jobPage";
 import { usePostingView } from "hooks/postings/view";
 import { useQueryClient } from "@tanstack/react-query";
 import Layout from "components/layouts/layout";
@@ -40,7 +40,7 @@ function Jobs() {
   const isLoading = isPostingsLoading;
 
   if (isLoading) {
-    return <div />;
+    return <JobsPageLoadingState />;
   }
 
   return (

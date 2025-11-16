@@ -1,4 +1,5 @@
 import PostingCard from "components/jobs/postingCard";
+import PostingCardSkeleton from "components/jobs/postingCardSkeleton";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { Link } from "@tanstack/react-router";
 import {
@@ -22,6 +23,7 @@ import {
 import { useNavigate } from "@tanstack/react-router";
 import { usePreferencesDrawer } from "components/layouts/layout";
 import { Button } from "components/ui/button";
+import { Cog, LoaderCircle } from "lucide-react";
 
 type Posting = components["schemas"]["PostingWithCompany"];
 
@@ -127,6 +129,62 @@ function EmptyState() {
           >
             Set up preferences
           </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function JobsPageLoadingState() {
+  const { createPostingViewURL, status, since } = usePostingView();
+
+  return (
+    <div className="mb-10 flex flex-col">
+      <div className="flex flex-col gap-y-2">
+        <div className="flex w-full flex-col items-start justify-between gap-2 lg:flex-row lg:items-end">
+          <div>
+            <p className="pt-4 text-lg font-medium md:pt-0 lg:text-xl lg:font-semibold">
+              <LoaderCircle className="mr-2 inline-block size-8 animate-spin text-content-secondary" />
+            </p>
+          </div>
+          <div className="flex flex-col items-start gap-2 self-stretch pt-3 lg:flex-row">
+            <SortOrFilterDropdown
+              createNewViewURL={(value) =>
+                createPostingViewURL({
+                  view: "list",
+                  status: value as InteractionStatus,
+                  since,
+                })
+              }
+              options={interactionStatusOptions}
+              current={status}
+              labelTransformer={interactionStatusToLabel}
+              fallbackValue="all"
+              triggerLabel="Status"
+            />
+            <SortOrFilterDropdown
+              createNewViewURL={(value) =>
+                createPostingViewURL({
+                  view: "list",
+                  status,
+                  since: value as SinceOption,
+                })
+              }
+              options={sinceOptions}
+              current={since}
+              labelTransformer={sinceOptionToLabel}
+              fallbackValue="all"
+              triggerLabel="Post date"
+            />
+          </div>
+        </div>
+        <div className="container flex flex-col gap-y-2 p-0">
+          {[...Array(5)].map((_, i) => (
+            <div key={i}>
+              <PostingCardSkeleton />
+              <div className="h-2"></div>
+            </div>
+          ))}
         </div>
       </div>
     </div>
