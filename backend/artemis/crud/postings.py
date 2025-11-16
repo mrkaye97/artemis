@@ -192,12 +192,10 @@ async def _get_interacted_postings(
             models.Posting.is_open,
             models.Posting.last_opened_at >= since,
             models.Posting.id.in_(
-                select(models.Application.posting_id)
-                .where(
+                select(models.Application.posting_id).where(
                     models.Application.user_id == user_id,
                     models.Application.status.in_(statuses),
                 )
-                .subquery()
             ),
         )
         .order_by(models.Posting.last_opened_at.desc())
@@ -241,171 +239,75 @@ async def _get_matched_postings(
                 AND p.employment_type_id = ANY(:employment_type_ids)
                 AND p.work_environment_id = ANY(:work_environment_ids)
                 AND NOT p.company_id = ANY(:excluded_company_ids)
-        ), posting_cities AS (
-            SELECT DISTINCT c.id, c.name, c.latitude, c.longitude, c.country_id, c.geo_subdivision_id
-            FROM city c
-            WHERE c.id IN (
-                SELECT city_id
-                FROM candidates
-            )
-        ), preferred_cities AS (
-            SELECT id, name, latitude, longitude, country_id, geo_subdivision_id
-            FROM city
-            WHERE id IN (
-                SELECT city_id
-                FROM preferences__city
-                WHERE user_id = :user_id
-            )
-        ), city_distances_to_preferred AS (
-            SELECT
-                c.id,
-                (
-                    6371 * acos(
-                        cos( radians(p.latitude) )
-                        * cos( radians( c.latitude ) )
-                        * cos( radians( c.longitude ) - radians(p.longitude) )
-                        + sin( radians(p.latitude) )
-                        * sin( radians( c.latitude ) )
-                    )
-                ) as distance
-            FROM posting_cities c, preferred_cities p
-            WHERE
-                c.id IS NOT NULL
-                AND p.id IS NOT NULL
-                AND c.latitude IS NOT NULL
-                AND c.longitude IS NOT NULL
-                AND p.latitude IS NOT NULL
-                AND p.longitude IS NOT NULL
-                -- bounding box heuristic to limit haversine calculations
-                AND c.latitude BETWEEN p.latitude - 1.25 AND p.latitude + 1.25
-                AND c.longitude BETWEEN p.longitude - 1.25 AND p.longitude + 1.25
-        ), near_enough_cities AS (
-            SELECT DISTINCT id
-            FROM city_distances_to_preferred
-            WHERE distance <= 80
-        )
-    """
-
-    additional_where = """
-        FROM candidates p
-        WHERE
-            (
-                p.salary__maximum IS NULL
-                OR p.salary__maximum >= (
-                    SELECT preferences__minimum_salary
-                    FROM "user"
-                    WHERE id = :user_id
+                AND (
+                    p.salary__maximum IS NULL
+                    OR p.salary__maximum >= :min_salary_preference
                 )
-            )
-            AND (
-                p.years_of_experience IS NULL
-                OR (
-                    p.years_of_experience <= (
-                        SELECT preferences__maximum_years_of_experience
-                        FROM "user"
-                        WHERE id = :user_id
-                    )
-                    AND p.years_of_experience >= (
-                        SELECT preferences__minimum_years_of_experience
-                        FROM "user"
-                        WHERE id = :user_id
+                AND (
+                    p.years_of_experience IS NULL
+                    OR (
+                        p.years_of_experience <= :max_years_of_experience_preference
+                        AND p.years_of_experience >= :min_years_of_experience_preference
                     )
                 )
-            )
-            AND (
-                EXISTS (
+                AND (
+                    EXISTS (
+                        SELECT 1
+                        FROM preferences__keyword pk
+                        WHERE
+                            pk.user_id = :user_id
+                            AND pk.status = 'FAVORITED'
+                            AND p.link_text ILIKE '%' || pk.keyword || '%'
+                    )
+                    OR NOT EXISTS (
+                        SELECT 1
+                        FROM preferences__keyword
+                        WHERE
+                            user_id = :user_id
+                            AND status = 'FAVORITED'
+                    )
+                )
+                AND NOT EXISTS (
                     SELECT 1
                     FROM preferences__keyword pk
                     WHERE
                         pk.user_id = :user_id
-                        AND pk.status = 'FAVORITED'
+                        AND pk.status = 'EXCLUDED'
                         AND p.link_text ILIKE '%' || pk.keyword || '%'
                 )
-                OR NOT EXISTS (
-                    SELECT 1
-                    FROM preferences__keyword
-                    WHERE
-                        user_id = :user_id
-                        AND status = 'FAVORITED'
+                AND (
+                   p.id NOT IN (SELECT UNNEST(:excluded_posting_ids :: UUID[]))
                 )
-            )
-            AND NOT EXISTS (
-                SELECT 1
-                FROM preferences__keyword pk
-                WHERE
-                    pk.user_id = :user_id
-                    AND pk.status = 'EXCLUDED'
-                    AND p.link_text ILIKE '%' || pk.keyword || '%'
-            )
-            AND p.id NOT IN (
-                SELECT posting_id
-                FROM application
-                WHERE
-                    user_id = :user_id
-                    AND status = 'EXCLUDED'
-            )
-            AND (
-                -- the posting is remote and the user prefers remote postings
-                (
-                    p.work_environment_id = (
-                        SELECT id
-                        FROM work_environment
-                        WHERE name = 'Remote'
-                        LIMIT 1
+                AND (
+                    -- the posting is remote and the user prefers remote postings
+                    (
+                        p.work_environment_id = (
+                            SELECT id
+                            FROM work_environment
+                            WHERE name = 'Remote'
+                            LIMIT 1
+                        )
+                        AND :wants_remote
                     )
-                    AND EXISTS (
-                        SELECT 1
-                        FROM preferences__work_environment pw
-                        JOIN work_environment w ON pw.work_environment_id = w.id
-                        WHERE
-                            pw.user_id = :user_id
-                            AND w.name = 'Remote'
-                    )
+                    -- the posting is in a preferred city
+                    OR p.city_id = ANY(:preferred_city_ids)
+                    -- or the user has no city preferences
+                    OR :has_no_city_preferences
+                    -- the posting is in a preferred geo and the user has no city preferences in that geo
+                    OR p.geo_subdivision_id = ANY(:preferred_geo_subdivision_ids)
                 )
-                -- the posting is in a preferred city
-                OR p.city_id IN (
-                    SELECT id
-                    FROM near_enough_cities
-                )
-                -- or the user has no city preferences
-                OR NOT EXISTS (
-                    SELECT 1
-                    FROM preferences__city
-                    WHERE user_id = :user_id
-                )
-                -- the posting is in a preferred geo and the user has no city preferences in that geo
-                OR (
-                    p.geo_subdivision_id IN (
-                        SELECT geo_subdivision_id
-                        FROM preferences__geo_subdivision
-                        WHERE user_id = :user_id
-                    )
-                    AND NOT EXISTS (
-                        SELECT 1
-                        FROM preferences__city
-                        WHERE
-                            user_id = :user_id
-                            AND city_id IN (
-                                SELECT c.id
-                                FROM city c
-                                JOIN geo_subdivision gs ON c.geo_subdivision_id = gs.id
-                                WHERE gs.id = p.geo_subdivision_id
-                            )
-                    )
-                )
-            )
-            AND p.last_opened_at >= :since
+                AND p.last_opened_at >= :since
+        )
     """
 
     query = (
         base
-        + f"""\n
+        + """\n
         SELECT *
-
-        {additional_where}
+        FROM candidates
 
         ORDER BY
-            p.last_opened_at DESC
+            last_opened_at DESC
         LIMIT :limit
         OFFSET :offset
     """
@@ -413,10 +315,10 @@ async def _get_matched_postings(
 
     count_query = (
         base
-        + f"""\n
+        + """\n
         SELECT COUNT(*)
-        {additional_where}
-    """
+        FROM candidates
+        """
     )
 
     postings = [
@@ -436,6 +338,27 @@ async def _get_matched_postings(
                     "employment_type_ids": [str(e) for e in prefs.employment_types],
                     "work_environment_ids": [str(w) for w in prefs.work_environments],
                     "excluded_company_ids": [str(c) for c in prefs.excluded_companies],
+                    "min_salary_preference": prefs.minimum_salary or 0,
+                    "min_years_of_experience_preference": prefs.minimum_years_of_experience,
+                    "max_years_of_experience_preference": prefs.maximum_years_of_experience,
+                    "preferred_city_ids": [
+                        str(loc.city_lat_long_coords.city_id)
+                        for loc in prefs.location
+                        if loc.city_lat_long_coords
+                    ],
+                    "preferred_geo_subdivision_ids": [
+                        str(loc.geo_subdivision_id) for loc in prefs.location
+                    ],
+                    "has_no_city_preferences": len(
+                        [loc for loc in prefs.location if loc.city_lat_long_coords]
+                    )
+                    == 0,
+                    "wants_remote": prefs.wants_remote,
+                    "excluded_posting_ids": [
+                        str(app.posting_id)
+                        for app in prefs.applications
+                        if app.status == ApplicationStatus.EXCLUDED
+                    ],
                 },
             )
         ).all()
@@ -456,6 +379,27 @@ async def _get_matched_postings(
                     "employment_type_ids": [str(e) for e in prefs.employment_types],
                     "work_environment_ids": [str(w) for w in prefs.work_environments],
                     "excluded_company_ids": [str(c) for c in prefs.excluded_companies],
+                    "min_salary_preference": prefs.minimum_salary or 0,
+                    "min_years_of_experience_preference": prefs.minimum_years_of_experience,
+                    "max_years_of_experience_preference": prefs.maximum_years_of_experience,
+                    "preferred_city_ids": [
+                        str(loc.city_lat_long_coords.city_id)
+                        for loc in prefs.location
+                        if loc.city_lat_long_coords
+                    ],
+                    "preferred_geo_subdivision_ids": [
+                        str(loc.geo_subdivision_id) for loc in prefs.location
+                    ],
+                    "has_no_city_preferences": len(
+                        [loc for loc in prefs.location if loc.city_lat_long_coords]
+                    )
+                    == 0,
+                    "wants_remote": prefs.wants_remote,
+                    "excluded_posting_ids": [
+                        str(app.posting_id)
+                        for app in prefs.applications
+                        if app.status == ApplicationStatus.EXCLUDED
+                    ],
                 },
             )
         ).scalar_one(),

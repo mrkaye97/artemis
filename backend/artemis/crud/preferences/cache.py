@@ -1,13 +1,24 @@
 from typing import Any, ParamSpec, TypeVar
+from uuid import UUID as PythonUUID
 
-from sqlalchemy import UUID, Float, Select, String, cast, exists, func, literal, select
+from sqlalchemy import (
+    UUID,
+    Float,
+    Select,
+    String,
+    cast,
+    column,
+    exists,
+    func,
+    literal,
+    select,
+    text,
+)
 from sqlalchemy.dialects.postgresql import ARRAY, JSON
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from artemis.db.models import (
     Application,
-    City,
-    CityPreference,
     CompanyPreference,
     CountryPreference,
     EmploymentTypePreference,
@@ -29,19 +40,58 @@ R = TypeVar("R")
 
 
 def build_user_preferences_query(user_id: str | None) -> Select[Any]:
+    user_id_uuid = cast(literal(user_id), UUID)
     city_preferences = (
         select(
-            CityPreference.user_id,
-            CityPreference.city_id,
-            City.longitude,
-            City.latitude,
-            City.geo_subdivision_id,
-            GeoSubdivision.country_id,
+            column("user_id", UUID),
+            column("city_id", UUID),
+            column("longitude", Float),
+            column("latitude", Float),
+            column("geo_subdivision_id", UUID),
+            column("country_id", UUID),
         )
-        .select_from(CityPreference)
-        .join(City)
-        .join(GeoSubdivision)
-        .filter(CityPreference.user_id == user_id)
+        .select_from(
+            text(
+                """
+            (
+                WITH cities_from_preferences AS (
+                    SELECT c.*
+                    FROM city c
+                    JOIN preferences__city p ON p.city_id = c.id
+                    WHERE p.user_id = :user_id :: UUID
+                ), candidates AS (
+                    SELECT
+                        c.*,
+                        :user_id :: UUID AS user_id,
+                        (
+                            6371 * acos(
+                                cos( radians(p.latitude) )
+                                * cos( radians( c.latitude ) )
+                                * cos( radians( c.longitude ) - radians(p.longitude) )
+                                + sin( radians(p.latitude) )
+                                * sin( radians( c.latitude ) )
+                            )
+                        ) as distance
+                    FROM city c, cities_from_preferences p
+                    WHERE
+                        c.population >= 40000
+                        AND c.latitude BETWEEN p.latitude - 1.5 AND p.latitude + 1.5
+                        AND c.longitude BETWEEN p.longitude - 1.5 AND p.longitude + 1.5
+                )
+
+                SELECT
+                    user_id,
+                    id AS city_id,
+                    longitude,
+                    latitude,
+                    geo_subdivision_id,
+                    country_id
+                FROM candidates
+                WHERE distance <= 80
+            ) AS subquery
+            """
+            ).bindparams(user_id=user_id)
+        )
         .cte(name="city_prefs")
     )
 
@@ -81,7 +131,7 @@ def build_user_preferences_query(user_id: str | None) -> Select[Any]:
 
     location_preferences = (
         select(
-            literal(user_id).label("user_id"),
+            user_id_uuid.label("user_id"),
             func.coalesce(
                 func.json_agg(
                     func.json_build_object(
@@ -102,7 +152,7 @@ def build_user_preferences_query(user_id: str | None) -> Select[Any]:
         )
         .select_from(result)
         .filter(result.c.user_id == user_id)
-        .group_by(literal(user_id))
+        .group_by(user_id_uuid)
         .cte(name="location_preferences")
     )
 
@@ -218,7 +268,7 @@ def build_user_preferences_query(user_id: str | None) -> Select[Any]:
 
 
 async def get_cached_user_preferences(
-    db: AsyncSession, user_id: UUID
+    db: AsyncSession, user_id: PythonUUID
 ) -> UserPreferencesSchema:
     db_prefs = (await db.execute(build_user_preferences_query(str(user_id)))).one()
 
