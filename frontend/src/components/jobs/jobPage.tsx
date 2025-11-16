@@ -23,7 +23,7 @@ import {
 import { useNavigate } from "@tanstack/react-router";
 import { usePreferencesDrawer } from "components/layouts/layout";
 import { Button } from "components/ui/button";
-import { Cog, LoaderCircle } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 
 type Posting = components["schemas"]["PostingWithCompany"];
 
