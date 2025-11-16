@@ -1,4 +1,4 @@
-.PHONY: help setup install fmt check lint test clean openapi-generate openapi-check frontend-fmt frontend-check frontend-lint run run-no-rebuild migration migrate rollback psql deploy deploy-be deploy-fe
+.PHONY: help setup install fmt check lint test clean openapi-generate openapi-check frontend-fmt frontend-check frontend-lint run run-fe run-be stop migration migrate rollback psql deploy deploy-be deploy-fe
 
 help:
 	@echo "Available targets:"
@@ -11,8 +11,10 @@ help:
 	@echo "  clean               - Remove Python cache files and directories"
 	@echo ""
 	@echo "Docker targets:"
-	@echo "  run                 - Build and run docker containers (db, artemis, web, db-migrate, worker)"
-	@echo "  run-no-rebuild      - Run docker containers without rebuilding"
+	@echo "  run                 - Start all services (backend, frontend, docker) - Ctrl+C to stop"
+	@echo "  run-fe              - Start only the frontend"
+	@echo "  run-be              - Start only the backend (with docker services)"
+	@echo "  stop                - Stop all docker services"
 	@echo ""
 	@echo "Migration targets:"
 	@echo "  migration           - Create a new migration (usage: make migration msg='description' [auto=true])"
@@ -144,13 +146,43 @@ frontend-check:
 
 frontend-lint: frontend-fmt frontend-check
 
-run: run-be run-fe
+run:
+	@echo "Starting Artemis..."
+	@echo ""
+	@bash -c '\
+		cleanup() { \
+			echo ""; \
+			echo "Shutting down..."; \
+			kill $${BACKEND_PID} $${FRONTEND_PID} 2>/dev/null; \
+			exit 0; \
+		}; \
+		trap cleanup INT TERM; \
+		docker compose up -d && \
+		echo "✓ Docker services started" && \
+		echo "" && \
+		echo "Starting backend and frontend..." && \
+		echo "Backend: http://localhost:8000" && \
+		echo "Frontend: http://localhost:3000" && \
+		echo "" && \
+		echo "Press Ctrl+C to shut down" && \
+		echo "" && \
+		(cd backend && poetry run fastapi dev --host=0.0.0.0 --port=8000 artemis/main.py) & \
+		BACKEND_PID=$$!; \
+		(cd frontend && pnpm dev --port 3000) & \
+		FRONTEND_PID=$$!; \
+		wait \
+	'
 
 run-fe:
 	cd frontend && pnpm dev --port 3000
 
 run-be:
 	docker compose up -d && cd backend && poetry run fastapi dev --host=0.0.0.0 --port=8000 artemis/main.py
+
+stop:
+	@echo "Stopping all services..."
+	docker compose stop
+	@echo "✓ All services stopped"
 
 # Migration targets
 migration:
