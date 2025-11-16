@@ -259,12 +259,11 @@ class Posting(Base, ArtemisColumnsMixin):
     __table_args__ = (
         Index(
             "ix_posting_search",
-            "is_open",
-            "company_id",
             "country_id",
             "job_title_synonym_id",
             "employment_type_id",
             "work_environment_id",
+            "company_id",
             "last_opened_at",
         ),
         PrimaryKeyConstraint("id", "is_open", "last_opened_at", name="posting_pk"),

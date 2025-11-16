@@ -188,43 +188,42 @@ async def get_posting_matches(
     match status:
         case PostingMatchStatus.ALL:
             query = """
-                WITH candidates AS (
+                WITH cp AS MATERIALIZED (
+                    SELECT country_id AS country_ids
+                    FROM preferences__country
+                    WHERE user_id = :user_id
+                ), sp AS MATERIALIZED (
+                    SELECT s.id AS synonym_ids
+                    FROM job_title_synonym s
+                    JOIN job_title t ON s.job_title_id = t.id
+                    WHERE t.id IN (
+                        SELECT job_title_id
+                        FROM preferences__job_title
+                        WHERE user_id = :user_id
+                    )
+                ), etp AS MATERIALIZED (
+                    SELECT employment_type_id AS employment_type_ids
+                    FROM preferences__employment_type
+                    WHERE user_id = :user_id
+                ), wep AS MATERIALIZED (
+                    SELECT work_environment_id AS work_environment_ids
+                    FROM preferences__work_environment
+                    WHERE user_id = :user_id
+                ), candidates AS MATERIALIZED (
                     SELECT *
                     FROM posting p
                     WHERE
-                        p.is_open
+                        p.is_open = true
+                        AND p.country_id = ANY(SELECT country_ids FROM cp)
+                        AND p.job_title_synonym_id = ANY(SELECT synonym_ids FROM sp)
+                        AND p.employment_type_id = ANY(SELECT employment_type_ids FROM etp)
+                        AND p.work_environment_id = ANY(SELECT work_environment_ids FROM wep)
                         AND NOT EXISTS (
                             SELECT 1
-                            FROM preferences__company
-                            WHERE company_id = p.company_id
-                            AND user_id = :user_id
-                            AND status <> 'EXCLUDED'
-                        )
-                        AND p.country_id = (
-                            SELECT country_id
-                            FROM preferences__country
-                            WHERE user_id = :user_id
-                            LIMIT 1
-                        )
-                        AND p.job_title_synonym_id IN (
-                            SELECT s.id
-                            FROM job_title_synonym s
-                            JOIN job_title t ON s.job_title_id = t.id
-                            WHERE t.id IN (
-                                SELECT job_title_id
-                                FROM preferences__job_title
-                                WHERE user_id = :user_id
-                            )
-                        )
-                        AND p.employment_type_id IN (
-                            SELECT employment_type_id
-                            FROM preferences__employment_type
-                            WHERE user_id = :user_id
-                        )
-                        AND p.work_environment_id IN (
-                            SELECT work_environment_id
-                            FROM preferences__work_environment
-                            WHERE user_id = :user_id
+                            FROM preferences__company pc
+                            WHERE pc.company_id = p.company_id
+                            AND pc.user_id = :user_id
+                            AND pc.status <> 'EXCLUDED'
                         )
                 ), posting_cities AS (
                     SELECT DISTINCT c.id, c.name, c.latitude, c.longitude, c.country_id, c.geo_subdivision_id
@@ -357,43 +356,42 @@ async def get_posting_matches(
                 OFFSET :offset
             """
             count_query = """
-                WITH candidates AS (
+                WITH cp AS MATERIALIZED (
+                    SELECT country_id AS country_ids
+                    FROM preferences__country
+                    WHERE user_id = :user_id
+                ), sp AS MATERIALIZED (
+                    SELECT s.id AS synonym_ids
+                    FROM job_title_synonym s
+                    JOIN job_title t ON s.job_title_id = t.id
+                    WHERE t.id IN (
+                        SELECT job_title_id
+                        FROM preferences__job_title
+                        WHERE user_id = :user_id
+                    )
+                ), etp AS MATERIALIZED (
+                    SELECT employment_type_id AS employment_type_ids
+                    FROM preferences__employment_type
+                    WHERE user_id = :user_id
+                ), wep AS MATERIALIZED (
+                    SELECT work_environment_id AS work_environment_ids
+                    FROM preferences__work_environment
+                    WHERE user_id = :user_id
+                ), candidates AS MATERIALIZED (
                     SELECT *
                     FROM posting p
                     WHERE
-                        p.is_open
+                        p.is_open = true
+                        AND p.country_id = ANY(SELECT country_ids FROM cp)
+                        AND p.job_title_synonym_id = ANY(SELECT synonym_ids FROM sp)
+                        AND p.employment_type_id = ANY(SELECT employment_type_ids FROM etp)
+                        AND p.work_environment_id = ANY(SELECT work_environment_ids FROM wep)
                         AND NOT EXISTS (
                             SELECT 1
-                            FROM preferences__company
-                            WHERE company_id = p.company_id
-                            AND user_id = :user_id
-                            AND status <> 'EXCLUDED'
-                        )
-                        AND p.country_id = (
-                            SELECT country_id
-                            FROM preferences__country
-                            WHERE user_id = :user_id
-                            LIMIT 1
-                        )
-                        AND p.job_title_synonym_id IN (
-                            SELECT s.id
-                            FROM job_title_synonym s
-                            JOIN job_title t ON s.job_title_id = t.id
-                            WHERE t.id IN (
-                                SELECT job_title_id
-                                FROM preferences__job_title
-                                WHERE user_id = :user_id
-                            )
-                        )
-                        AND p.employment_type_id IN (
-                            SELECT employment_type_id
-                            FROM preferences__employment_type
-                            WHERE user_id = :user_id
-                        )
-                        AND p.work_environment_id IN (
-                            SELECT work_environment_id
-                            FROM preferences__work_environment
-                            WHERE user_id = :user_id
+                            FROM preferences__company pc
+                            WHERE pc.company_id = p.company_id
+                            AND pc.user_id = :user_id
+                            AND pc.status <> 'EXCLUDED'
                         )
                 ), posting_cities AS (
                     SELECT DISTINCT c.id, c.name, c.latitude, c.longitude, c.country_id, c.geo_subdivision_id
