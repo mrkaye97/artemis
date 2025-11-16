@@ -222,11 +222,9 @@ async def _get_matched_postings(
     user_id: UUID,
     limit: int,
     offset: int,
-    status: PostingMatchStatus,
     since: datetime = datetime(1970, 1, 1, tzinfo=timezone.utc),
 ) -> tuple[list[models.Posting], int]:
     prefs = await get_cached_user_preferences(db, user_id)
-    print(prefs.location)
 
     base = """
         WITH candidates AS MATERIALIZED (
@@ -239,87 +237,120 @@ async def _get_matched_postings(
                 AND p.employment_type_id = ANY(:employment_type_ids)
                 AND p.work_environment_id = ANY(:work_environment_ids)
                 AND NOT p.company_id = ANY(:excluded_company_ids)
-                AND (
-                    p.salary__maximum IS NULL
-                    OR p.salary__maximum >= :min_salary_preference
-                )
-                AND (
-                    p.years_of_experience IS NULL
-                    OR (
-                        p.years_of_experience <= :max_years_of_experience_preference
-                        AND p.years_of_experience >= :min_years_of_experience_preference
-                    )
-                )
-                AND (
-                    EXISTS (
-                        SELECT 1
-                        FROM preferences__keyword pk
-                        WHERE
-                            pk.user_id = :user_id
-                            AND pk.status = 'FAVORITED'
-                            AND p.link_text ILIKE '%' || pk.keyword || '%'
-                    )
-                    OR NOT EXISTS (
-                        SELECT 1
-                        FROM preferences__keyword
-                        WHERE
-                            user_id = :user_id
-                            AND status = 'FAVORITED'
-                    )
-                )
-                AND NOT EXISTS (
-                    SELECT 1
-                    FROM preferences__keyword pk
-                    WHERE
-                        pk.user_id = :user_id
-                        AND pk.status = 'EXCLUDED'
-                        AND p.link_text ILIKE '%' || pk.keyword || '%'
-                )
-                AND (
-                   p.id NOT IN (SELECT UNNEST(:excluded_posting_ids :: UUID[]))
-                )
-                AND (
-                    -- the posting is remote and the user prefers remote postings
-                    (
-                        p.work_environment_id = (
-                            SELECT id
-                            FROM work_environment
-                            WHERE name = 'Remote'
-                            LIMIT 1
-                        )
-                        AND :wants_remote
-                    )
-                    -- the posting is in a preferred city
-                    OR p.city_id = ANY(:preferred_city_ids)
-                    -- or the user has no city preferences
-                    OR :has_no_city_preferences
-                    -- the posting is in a preferred geo and the user has no city preferences in that geo
-                    OR p.geo_subdivision_id = ANY(:preferred_geo_subdivision_ids)
-                )
                 AND p.last_opened_at >= :since
         )
     """
 
-    query = (
-        base
-        + """\n
+    additional_conditions = """
+        WHERE
+            (
+                salary__maximum IS NULL
+                OR salary__maximum >= :min_salary_preference
+            )
+            AND (
+                years_of_experience IS NULL
+                OR (
+                    years_of_experience <= :max_years_of_experience_preference
+                    AND years_of_experience >= :min_years_of_experience_preference
+                )
+            )
+            AND (
+                :favorited_keywords :: TEXT[] IS NULL
+                OR EXISTS (
+                    SELECT 1
+                    FROM UNNEST(:favorited_keywords :: TEXT[]) AS kw
+                    WHERE link_text ILIKE '%' || kw || '%'
+                )
+            )
+            AND (
+                :excluded_keywords :: TEXT[] IS NULL
+                OR NOT EXISTS (
+                    SELECT 1 FROM UNNEST(:excluded_keywords :: TEXT[]) AS kw
+                    WHERE link_text ILIKE '%' || kw || '%'
+                )
+            )
+            AND (
+                id NOT IN (SELECT UNNEST(:excluded_posting_ids :: UUID[]))
+            )
+            AND (
+                -- the posting is remote and the user prefers remote postings
+                (
+                    work_environment_id = (
+                        SELECT id
+                        FROM work_environment
+                        WHERE name = 'Remote'
+                        LIMIT 1
+                    )
+                    AND :wants_remote
+                )
+                -- the posting is in a preferred city
+                OR city_id = ANY(:preferred_city_ids)
+                -- or the user has no city preferences
+                OR :has_no_city_preferences
+                -- the posting is in a preferred geo and the user has no city preferences in that geo
+                OR geo_subdivision_id = ANY(:preferred_geo_subdivision_ids)
+            )
+    """
+
+    query = f"""
+        {base}
+
         SELECT *
         FROM candidates
+
+        {additional_conditions}
 
         ORDER BY
             last_opened_at DESC
         LIMIT :limit
         OFFSET :offset
     """
-    )
 
-    count_query = (
-        base
-        + """\n
+    count_query = f"""
+        {base}
         SELECT COUNT(*)
         FROM candidates
+        {additional_conditions}
         """
-    )
+
+    params = {
+        "user_id": str(user_id),
+        "limit": limit,
+        "offset": offset,
+        "since": since,
+        "country_id": str(prefs.country_id),
+        "synonym_ids": [str(s) for s in prefs.title_synonyms],
+        "employment_type_ids": [str(e) for e in prefs.employment_types],
+        "work_environment_ids": [str(w) for w in prefs.work_environments],
+        "excluded_company_ids": [str(c) for c in prefs.excluded_companies],
+        "min_salary_preference": prefs.minimum_salary or 0,
+        "min_years_of_experience_preference": prefs.minimum_years_of_experience,
+        "max_years_of_experience_preference": prefs.maximum_years_of_experience,
+        "preferred_city_ids": [
+            str(loc.city_lat_long_coords.city_id)
+            for loc in prefs.location
+            if loc.city_lat_long_coords
+        ],
+        "preferred_geo_subdivision_ids": [
+            str(loc.geo_subdivision_id) for loc in prefs.location
+        ],
+        "has_no_city_preferences": len(
+            [loc for loc in prefs.location if loc.city_lat_long_coords]
+        )
+        == 0,
+        "wants_remote": prefs.wants_remote,
+        "excluded_posting_ids": [
+            str(app.posting_id)
+            for app in prefs.applications
+            if app.status == ApplicationStatus.EXCLUDED
+        ],
+        "favorited_keywords": [word for word in prefs.boost_words]
+        if prefs.boost_words
+        else None,
+        "excluded_keywords": [word for word in prefs.penalize_words]
+        if prefs.penalize_words
+        else None,
+    }
 
     postings = [
         cast(models.Posting, p)
@@ -328,38 +359,7 @@ async def _get_matched_postings(
                 text(
                     query,
                 ),
-                {
-                    "user_id": str(user_id),
-                    "limit": limit,
-                    "offset": offset,
-                    "since": since,
-                    "country_id": str(prefs.country_id),
-                    "synonym_ids": [str(s) for s in prefs.title_synonyms],
-                    "employment_type_ids": [str(e) for e in prefs.employment_types],
-                    "work_environment_ids": [str(w) for w in prefs.work_environments],
-                    "excluded_company_ids": [str(c) for c in prefs.excluded_companies],
-                    "min_salary_preference": prefs.minimum_salary or 0,
-                    "min_years_of_experience_preference": prefs.minimum_years_of_experience,
-                    "max_years_of_experience_preference": prefs.maximum_years_of_experience,
-                    "preferred_city_ids": [
-                        str(loc.city_lat_long_coords.city_id)
-                        for loc in prefs.location
-                        if loc.city_lat_long_coords
-                    ],
-                    "preferred_geo_subdivision_ids": [
-                        str(loc.geo_subdivision_id) for loc in prefs.location
-                    ],
-                    "has_no_city_preferences": len(
-                        [loc for loc in prefs.location if loc.city_lat_long_coords]
-                    )
-                    == 0,
-                    "wants_remote": prefs.wants_remote,
-                    "excluded_posting_ids": [
-                        str(app.posting_id)
-                        for app in prefs.applications
-                        if app.status == ApplicationStatus.EXCLUDED
-                    ],
-                },
+                params,
             )
         ).all()
     ]
@@ -371,36 +371,7 @@ async def _get_matched_postings(
                 text(
                     count_query,
                 ),
-                {
-                    "user_id": str(user_id),
-                    "since": since,
-                    "country_id": str(prefs.country_id),
-                    "synonym_ids": [str(s) for s in prefs.title_synonyms],
-                    "employment_type_ids": [str(e) for e in prefs.employment_types],
-                    "work_environment_ids": [str(w) for w in prefs.work_environments],
-                    "excluded_company_ids": [str(c) for c in prefs.excluded_companies],
-                    "min_salary_preference": prefs.minimum_salary or 0,
-                    "min_years_of_experience_preference": prefs.minimum_years_of_experience,
-                    "max_years_of_experience_preference": prefs.maximum_years_of_experience,
-                    "preferred_city_ids": [
-                        str(loc.city_lat_long_coords.city_id)
-                        for loc in prefs.location
-                        if loc.city_lat_long_coords
-                    ],
-                    "preferred_geo_subdivision_ids": [
-                        str(loc.geo_subdivision_id) for loc in prefs.location
-                    ],
-                    "has_no_city_preferences": len(
-                        [loc for loc in prefs.location if loc.city_lat_long_coords]
-                    )
-                    == 0,
-                    "wants_remote": prefs.wants_remote,
-                    "excluded_posting_ids": [
-                        str(app.posting_id)
-                        for app in prefs.applications
-                        if app.status == ApplicationStatus.EXCLUDED
-                    ],
-                },
+                params,
             )
         ).scalar_one(),
     )
@@ -423,7 +394,6 @@ async def get_posting_matches(
                 user_id=user_id,
                 limit=limit,
                 offset=offset,
-                status=status,
                 since=since,
             )
         case PostingMatchStatus.SAVED:
