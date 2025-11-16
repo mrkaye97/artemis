@@ -28,7 +28,8 @@ class Application(BaseModel):
     status: ApplicationStatus
 
 
-class LatLongCoords(BaseModel):
+class CityWithLatLongCoords(BaseModel):
+    city_id: UUID
     lat: float
     lon: float
 
@@ -36,7 +37,7 @@ class LatLongCoords(BaseModel):
 class Location(BaseModel):
     country_id: UUID
     geo_subdivision_id: UUID | None
-    city_lat_long_coords: LatLongCoords | None
+    city_lat_long_coords: CityWithLatLongCoords | None
 
 
 class WorkEnvironment(BaseModel):
@@ -95,26 +96,29 @@ class UserPreferencesSchema(BaseModel):
 
     boost_words: list[str] = Field(default_factory=list)
     penalize_words: list[str] = Field(default_factory=list)
+    country_id: UUID
     location: list[Location] = Field(default_factory=list)
-    field_and_title: list[FieldAndTitle] = Field(default_factory=list)
-    employment_types: list[int] = Field(default_factory=list)
-    work_environments: list[int] = Field(default_factory=list)
-    favorite_companies: list[int] = Field(default_factory=list)
-    excluded_companies: list[int] = Field(default_factory=list)
+    title_synonyms: list[UUID] = Field(default_factory=list)
+    employment_types: list[UUID] = Field(default_factory=list)
+    work_environments: list[UUID] = Field(default_factory=list)
+    favorite_companies: list[UUID] = Field(default_factory=list)
+    excluded_companies: list[UUID] = Field(default_factory=list)
     minimum_salary: int | None = None
     minimum_years_of_experience: int
     maximum_years_of_experience: int
+    wants_remote: bool
 
     applications: list[Application]
 
     @field_validator("location", mode="before")
     @classmethod
-    def validate_location(cls, value: list[dict[str, int | float]]) -> list[Location]:
+    def validate_location(cls, value: list[dict[str, UUID | float]]) -> list[Location]:
         return [
             Location(
                 country_id=location["country_id"],
                 geo_subdivision_id=location["geo_subdivision_id"],
-                city_lat_long_coords=LatLongCoords(
+                city_lat_long_coords=CityWithLatLongCoords(
+                    city_id=location["city_id"],
                     lat=location["latitude"],
                     lon=location["longitude"],
                 )
@@ -127,7 +131,7 @@ class UserPreferencesSchema(BaseModel):
     @field_validator("applications", mode="before")
     @classmethod
     def validate_applications(
-        cls, value: list[dict[str, int | str]]
+        cls, value: list[dict[str, UUID | str]]
     ) -> list[Application]:
         return [
             Application(

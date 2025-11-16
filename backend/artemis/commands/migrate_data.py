@@ -75,7 +75,7 @@ async def backfill_cities(db: AsyncConnection) -> None:
         await db.execute(
             text(
                 """
-                SELECT ci.name, ci.latitude, ci.longitude, c.iso2, s.name
+                SELECT ci.name, ci.latitude, ci.longitude, c.iso2, s.name, c.population
                 FROM cities ci
                 LEFT JOIN geo_subdivisions s ON ci.geo_subdivision_id = s.id
                 JOIN countries c ON ci.country_id = c.id
@@ -94,11 +94,12 @@ async def backfill_cities(db: AsyncConnection) -> None:
                     UNNEST(CAST(:latitude AS FLOAT[])) AS latitude,
                     UNNEST(CAST(:longitude AS FLOAT[])) AS longitude,
                     UNNEST(CAST(:country_iso2s AS TEXT[])) AS country_iso2,
-                    UNNEST(CAST(:subdivision_names AS TEXT[])) AS subdivision_name
+                    UNNEST(CAST(:subdivision_names AS TEXT[])) AS subdivision_name,
+                    UNNEST(CAST(:populations AS INTEGER[])) AS population
             )
 
-            INSERT INTO city (name, latitude, longitude, country_id, geo_subdivision_id)
-            SELECT i.name, i.latitude, i.longitude, c.id, s.id
+            INSERT INTO city (name, latitude, longitude, country_id, geo_subdivision_id, population)
+            SELECT i.name, i.latitude, i.longitude, c.id, s.id, i.population
             FROM inputs i
             LEFT JOIN country c ON i.country_iso2 = c.iso2
             LEFT JOIN geo_subdivision s ON i.subdivision_name = s.name AND s.country_id = c.id

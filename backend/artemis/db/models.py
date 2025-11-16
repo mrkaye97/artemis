@@ -193,6 +193,7 @@ class City(Base, ArtemisColumnsMixin):
     ## todo: use parade's postgis thingy for this
     latitude: Mapped[float | None] = mapped_column()
     longitude: Mapped[float | None] = mapped_column()
+    population: Mapped[int | None] = mapped_column()
 
     country_id: Mapped[PythonUUID | None] = mapped_column(
         ForeignKey("country.id"), nullable=False

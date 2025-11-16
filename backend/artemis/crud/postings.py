@@ -4,13 +4,14 @@ from uuid import UUID
 
 from asyncpg.exceptions import UniqueViolationError
 from bs4 import BeautifulSoup
-from sqlalchemy import select, text, update
+from sqlalchemy import func, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from artemis.common.core import remove_non_alphas
 from artemis.crud.applications import list_application_status_by_posting_id
 from artemis.crud.companies import get_companies
+from artemis.crud.preferences.cache import get_cached_user_preferences
 from artemis.crud.preferences.employment_type import list_employment_types
 from artemis.crud.preferences.location import (
     list_cities,
@@ -177,332 +178,246 @@ async def update_posting(
     return posting
 
 
-async def get_posting_matches(
+async def _get_interacted_postings(
+    db: AsyncSession,
+    user_id: UUID,
+    limit: int,
+    offset: int,
+    statuses: list[ApplicationStatus],
+    since: datetime = datetime(1970, 1, 1, tzinfo=timezone.utc),
+) -> tuple[list[models.Posting], int]:
+    base = (
+        select(models.Posting)
+        .where(
+            models.Posting.is_open,
+            models.Posting.last_opened_at >= since,
+            models.Posting.id.in_(
+                select(models.Application.posting_id)
+                .where(
+                    models.Application.user_id == user_id,
+                    models.Application.status.in_(statuses),
+                )
+                .subquery()
+            ),
+        )
+        .order_by(models.Posting.last_opened_at.desc())
+    )
+
+    query = base.limit(limit).offset(offset)
+    count_query = select(func.count()).select_from(base.subquery())
+
+    postings = [
+        p
+        for p in (
+            await db.execute(
+                query,
+            )
+        ).scalars()
+    ]
+    count = (await db.execute(count_query)).scalar_one()
+
+    return postings, count
+
+
+async def _get_matched_postings(
     db: AsyncSession,
     user_id: UUID,
     limit: int,
     offset: int,
     status: PostingMatchStatus,
     since: datetime = datetime(1970, 1, 1, tzinfo=timezone.utc),
-) -> PostingResponse:
-    match status:
-        case PostingMatchStatus.ALL:
-            base = """
-                WITH cp AS MATERIALIZED (
-                    SELECT country_id AS country_ids
-                    FROM preferences__country
-                    WHERE user_id = :user_id
-                ), sp AS MATERIALIZED (
-                    SELECT s.id AS synonym_ids
-                    FROM job_title_synonym s
-                    JOIN job_title t ON s.job_title_id = t.id
-                    WHERE t.id IN (
-                        SELECT job_title_id
-                        FROM preferences__job_title
-                        WHERE user_id = :user_id
-                    )
-                ), etp AS MATERIALIZED (
-                    SELECT employment_type_id AS employment_type_ids
-                    FROM preferences__employment_type
-                    WHERE user_id = :user_id
-                ), wep AS MATERIALIZED (
-                    SELECT work_environment_id AS work_environment_ids
-                    FROM preferences__work_environment
-                    WHERE user_id = :user_id
-                ), candidates AS MATERIALIZED (
-                    SELECT *
-                    FROM posting p
-                    WHERE
-                        p.is_open = true
-                        AND p.country_id = ANY(SELECT country_ids FROM cp)
-                        AND p.job_title_synonym_id = ANY(SELECT synonym_ids FROM sp)
-                        AND p.employment_type_id = ANY(SELECT employment_type_ids FROM etp)
-                        AND p.work_environment_id = ANY(SELECT work_environment_ids FROM wep)
-                        AND NOT EXISTS (
-                            SELECT 1
-                            FROM preferences__company pc
-                            WHERE pc.company_id = p.company_id
-                            AND pc.user_id = :user_id
-                            AND pc.status <> 'EXCLUDED'
-                        )
-                ), posting_cities AS (
-                    SELECT DISTINCT c.id, c.name, c.latitude, c.longitude, c.country_id, c.geo_subdivision_id
-                    FROM city c
-                    WHERE c.id IN (
-                        SELECT city_id
-                        FROM candidates
-                    )
-                ), preferred_cities AS (
-                    SELECT id, name, latitude, longitude, country_id, geo_subdivision_id
-                    FROM city
-                    WHERE id IN (
-                        SELECT city_id
-                        FROM preferences__city
-                        WHERE user_id = :user_id
-                    )
-                ), city_distances_to_preferred AS (
-                    SELECT
-                        c.id,
-                        (
-                            6371 * acos(
-                                cos( radians(p.latitude) )
-                                * cos( radians( c.latitude ) )
-                                * cos( radians( c.longitude ) - radians(p.longitude) )
-                                + sin( radians(p.latitude) )
-                                * sin( radians( c.latitude ) )
-                            )
-                        ) as distance
-                    FROM posting_cities c, preferred_cities p
-                    WHERE
-                        c.id IS NOT NULL
-                        AND p.id IS NOT NULL
-                        AND c.latitude IS NOT NULL
-                        AND c.longitude IS NOT NULL
-                        AND p.latitude IS NOT NULL
-                        AND p.longitude IS NOT NULL
-                        -- bounding box heuristic to limit haversine calculations
-                        AND c.latitude BETWEEN p.latitude - 1.25 AND p.latitude + 1.25
-                        AND c.longitude BETWEEN p.longitude - 1.25 AND p.longitude + 1.25
-                ), near_enough_cities AS (
-                    SELECT DISTINCT id
-                    FROM city_distances_to_preferred
-                    WHERE distance <= 80
-                )
-            """
+) -> tuple[list[models.Posting], int]:
+    prefs = await get_cached_user_preferences(db, user_id)
+    print(prefs.location)
 
-            additional_where = """
-                FROM candidates p
+    base = """
+        WITH candidates AS MATERIALIZED (
+            SELECT *
+            FROM posting p
+            WHERE
+                p.is_open = true
+                AND p.country_id = :country_id
+                AND p.job_title_synonym_id = ANY(:synonym_ids)
+                AND p.employment_type_id = ANY(:employment_type_ids)
+                AND p.work_environment_id = ANY(:work_environment_ids)
+                AND NOT p.company_id = ANY(:excluded_company_ids)
+        ), posting_cities AS (
+            SELECT DISTINCT c.id, c.name, c.latitude, c.longitude, c.country_id, c.geo_subdivision_id
+            FROM city c
+            WHERE c.id IN (
+                SELECT city_id
+                FROM candidates
+            )
+        ), preferred_cities AS (
+            SELECT id, name, latitude, longitude, country_id, geo_subdivision_id
+            FROM city
+            WHERE id IN (
+                SELECT city_id
+                FROM preferences__city
+                WHERE user_id = :user_id
+            )
+        ), city_distances_to_preferred AS (
+            SELECT
+                c.id,
+                (
+                    6371 * acos(
+                        cos( radians(p.latitude) )
+                        * cos( radians( c.latitude ) )
+                        * cos( radians( c.longitude ) - radians(p.longitude) )
+                        + sin( radians(p.latitude) )
+                        * sin( radians( c.latitude ) )
+                    )
+                ) as distance
+            FROM posting_cities c, preferred_cities p
+            WHERE
+                c.id IS NOT NULL
+                AND p.id IS NOT NULL
+                AND c.latitude IS NOT NULL
+                AND c.longitude IS NOT NULL
+                AND p.latitude IS NOT NULL
+                AND p.longitude IS NOT NULL
+                -- bounding box heuristic to limit haversine calculations
+                AND c.latitude BETWEEN p.latitude - 1.25 AND p.latitude + 1.25
+                AND c.longitude BETWEEN p.longitude - 1.25 AND p.longitude + 1.25
+        ), near_enough_cities AS (
+            SELECT DISTINCT id
+            FROM city_distances_to_preferred
+            WHERE distance <= 80
+        )
+    """
+
+    additional_where = """
+        FROM candidates p
+        WHERE
+            (
+                p.salary__maximum IS NULL
+                OR p.salary__maximum >= (
+                    SELECT preferences__minimum_salary
+                    FROM "user"
+                    WHERE id = :user_id
+                )
+            )
+            AND (
+                p.years_of_experience IS NULL
+                OR (
+                    p.years_of_experience <= (
+                        SELECT preferences__maximum_years_of_experience
+                        FROM "user"
+                        WHERE id = :user_id
+                    )
+                    AND p.years_of_experience >= (
+                        SELECT preferences__minimum_years_of_experience
+                        FROM "user"
+                        WHERE id = :user_id
+                    )
+                )
+            )
+            AND (
+                EXISTS (
+                    SELECT 1
+                    FROM preferences__keyword pk
+                    WHERE
+                        pk.user_id = :user_id
+                        AND pk.status = 'FAVORITED'
+                        AND p.link_text ILIKE '%' || pk.keyword || '%'
+                )
+                OR NOT EXISTS (
+                    SELECT 1
+                    FROM preferences__keyword
+                    WHERE
+                        user_id = :user_id
+                        AND status = 'FAVORITED'
+                )
+            )
+            AND NOT EXISTS (
+                SELECT 1
+                FROM preferences__keyword pk
                 WHERE
-                    (
-                        p.salary__maximum IS NULL
-                        OR p.salary__maximum >= (
-                            SELECT preferences__minimum_salary
-                            FROM "user"
-                            WHERE id = :user_id
-                        )
+                    pk.user_id = :user_id
+                    AND pk.status = 'EXCLUDED'
+                    AND p.link_text ILIKE '%' || pk.keyword || '%'
+            )
+            AND p.id NOT IN (
+                SELECT posting_id
+                FROM application
+                WHERE
+                    user_id = :user_id
+                    AND status = 'EXCLUDED'
+            )
+            AND (
+                -- the posting is remote and the user prefers remote postings
+                (
+                    p.work_environment_id = (
+                        SELECT id
+                        FROM work_environment
+                        WHERE name = 'Remote'
+                        LIMIT 1
                     )
-                    AND (
-                        p.years_of_experience IS NULL
-                        OR (
-                            p.years_of_experience <= (
-                                SELECT preferences__maximum_years_of_experience
-                                FROM "user"
-                                WHERE id = :user_id
-                            )
-                            AND p.years_of_experience >= (
-                                SELECT preferences__minimum_years_of_experience
-                                FROM "user"
-                                WHERE id = :user_id
-                            )
-                        )
+                    AND EXISTS (
+                        SELECT 1
+                        FROM preferences__work_environment pw
+                        JOIN work_environment w ON pw.work_environment_id = w.id
+                        WHERE
+                            pw.user_id = :user_id
+                            AND w.name = 'Remote'
                     )
-                    AND (
-                        EXISTS (
-                            SELECT 1
-                            FROM preferences__keyword pk
-                            WHERE
-                                pk.user_id = :user_id
-                                AND pk.status = 'FAVORITED'
-                                AND p.link_text ILIKE '%' || pk.keyword || '%'
-                        )
-                        OR NOT EXISTS (
-                            SELECT 1
-                            FROM preferences__keyword
-                            WHERE
-                                user_id = :user_id
-                                AND status = 'FAVORITED'
-                        )
+                )
+                -- the posting is in a preferred city
+                OR p.city_id IN (
+                    SELECT id
+                    FROM near_enough_cities
+                )
+                -- or the user has no city preferences
+                OR NOT EXISTS (
+                    SELECT 1
+                    FROM preferences__city
+                    WHERE user_id = :user_id
+                )
+                -- the posting is in a preferred geo and the user has no city preferences in that geo
+                OR (
+                    p.geo_subdivision_id IN (
+                        SELECT geo_subdivision_id
+                        FROM preferences__geo_subdivision
+                        WHERE user_id = :user_id
                     )
                     AND NOT EXISTS (
                         SELECT 1
-                        FROM preferences__keyword pk
-                        WHERE
-                            pk.user_id = :user_id
-                            AND pk.status = 'EXCLUDED'
-                            AND p.link_text ILIKE '%' || pk.keyword || '%'
-                    )
-                    AND p.id NOT IN (
-                        SELECT posting_id
-                        FROM application
+                        FROM preferences__city
                         WHERE
                             user_id = :user_id
-                            AND status = 'EXCLUDED'
+                            AND city_id IN (
+                                SELECT c.id
+                                FROM city c
+                                JOIN geo_subdivision gs ON c.geo_subdivision_id = gs.id
+                                WHERE gs.id = p.geo_subdivision_id
+                            )
                     )
-                    AND (
-                        -- the posting is remote and the user prefers remote postings
-                        (
-                            p.work_environment_id = (
-                                SELECT id
-                                FROM work_environment
-                                WHERE name = 'Remote'
-                                LIMIT 1
-                            )
-                            AND EXISTS (
-                                SELECT 1
-                                FROM preferences__work_environment pw
-                                JOIN work_environment w ON pw.work_environment_id = w.id
-                                WHERE
-                                    pw.user_id = :user_id
-                                    AND w.name = 'Remote'
-                            )
-                        )
-                        -- the posting is in a preferred city
-                        OR p.city_id IN (
-                            SELECT id
-                            FROM near_enough_cities
-                        )
-                        -- or the user has no city preferences
-                        OR NOT EXISTS (
-                            SELECT 1
-                            FROM preferences__city
-                            WHERE user_id = :user_id
-                        )
-                        -- the posting is in a preferred geo and the user has no city preferences in that geo
-                        OR (
-                            p.geo_subdivision_id IN (
-                                SELECT geo_subdivision_id
-                                FROM preferences__geo_subdivision
-                                WHERE user_id = :user_id
-                            )
-                            AND NOT EXISTS (
-                                SELECT 1
-                                FROM preferences__city
-                                WHERE
-                                    user_id = :user_id
-                                    AND city_id IN (
-                                        SELECT c.id
-                                        FROM city c
-                                        JOIN geo_subdivision gs ON c.geo_subdivision_id = gs.id
-                                        WHERE gs.id = p.geo_subdivision_id
-                                    )
-                            )
-                        )
-                    )
-                    AND p.last_opened_at >= :since
-            """
-
-            query = (
-                base
-                + f"""\n
-                SELECT *
-
-                {additional_where}
-
-                ORDER BY
-                    p.last_opened_at DESC
-                LIMIT :limit
-                OFFSET :offset
-            """
+                )
             )
+            AND p.last_opened_at >= :since
+    """
 
-            count_query = (
-                base
-                + f"""\n
-                SELECT COUNT(*)
-                {additional_where}
-            """
-            )
-        case PostingMatchStatus.SAVED:
-            query = """
-                SELECT *
-                FROM posting p
-                WHERE
-                    p.is_open
-                    AND p.id IN (
-                        SELECT posting_id
-                        FROM application
-                        WHERE
-                            user_id = :user_id
-                            AND status = 'SAVED'
-                    )
-                    AND p.last_opened_at >= :since
-                ORDER BY
-                    p.last_opened_at DESC
-                LIMIT :limit
-                OFFSET :offset
-            """
-            count_query = """
-                SELECT COUNT(*)
-                FROM posting p
-                WHERE
-                    p.is_open
-                    AND p.id IN (
-                        SELECT posting_id
-                        FROM application
-                        WHERE
-                            user_id = :user_id
-                            AND status = 'SAVED'
-                    )
-                    AND p.last_opened_at >= :since
-            """
-        case PostingMatchStatus.EXCLUDED:
-            query = """
-                SELECT *
-                FROM posting p
-                WHERE
-                    p.is_open
-                    AND p.id IN (
-                        SELECT posting_id
-                        FROM application
-                        WHERE
-                            user_id = :user_id
-                            AND status = 'EXCLUDED'
-                    )
-                    AND p.last_opened_at >= :since
-                ORDER BY
-                    p.last_opened_at DESC
-                LIMIT :limit
-                OFFSET :offset
-            """
-            count_query = """
-                SELECT COUNT(*)
-                FROM posting p
-                WHERE
-                    p.is_open
-                    AND p.id IN (
-                        SELECT posting_id
-                        FROM application
-                        WHERE
-                            user_id = :user_id
-                            AND status = 'EXCLUDED'
-                    )
-                    AND p.last_opened_at >= :since
-            """
-        case PostingMatchStatus.APPLIED:
-            query = """
-                SELECT *
-                FROM posting p
-                WHERE
-                    p.is_open
-                    AND p.id IN (
-                        SELECT posting_id
-                        FROM application
-                        WHERE
-                            user_id = :user_id
-                            AND status NOT IN ('EXCLUDED', 'SAVED')
-                    )
-                    AND p.last_opened_at >= :since
-                ORDER BY
-                    p.last_opened_at DESC
-                LIMIT :limit
-                OFFSET :offset
-            """
-            count_query = """
-                SELECT COUNT(*)
-                FROM posting p
-                WHERE
-                    p.is_open
-                    AND p.id IN (
-                        SELECT posting_id
-                        FROM application
-                        WHERE
-                            user_id = :user_id
-                            AND status NOT IN ('EXCLUDED', 'SAVED')
-                    )
-                    AND p.last_opened_at >= :since
-            """
-        case _:
-            raise Exception("Only ALL status is implemented in SQL version")
+    query = (
+        base
+        + f"""\n
+        SELECT *
+
+        {additional_where}
+
+        ORDER BY
+            p.last_opened_at DESC
+        LIMIT :limit
+        OFFSET :offset
+    """
+    )
+
+    count_query = (
+        base
+        + f"""\n
+        SELECT COUNT(*)
+        {additional_where}
+    """
+    )
 
     postings = [
         cast(models.Posting, p)
@@ -516,6 +431,11 @@ async def get_posting_matches(
                     "limit": limit,
                     "offset": offset,
                     "since": since,
+                    "country_id": str(prefs.country_id),
+                    "synonym_ids": [str(s) for s in prefs.title_synonyms],
+                    "employment_type_ids": [str(e) for e in prefs.employment_types],
+                    "work_environment_ids": [str(w) for w in prefs.work_environments],
+                    "excluded_company_ids": [str(c) for c in prefs.excluded_companies],
                 },
             )
         ).all()
@@ -531,10 +451,75 @@ async def get_posting_matches(
                 {
                     "user_id": str(user_id),
                     "since": since,
+                    "country_id": str(prefs.country_id),
+                    "synonym_ids": [str(s) for s in prefs.title_synonyms],
+                    "employment_type_ids": [str(e) for e in prefs.employment_types],
+                    "work_environment_ids": [str(w) for w in prefs.work_environments],
+                    "excluded_company_ids": [str(c) for c in prefs.excluded_companies],
                 },
             )
         ).scalar_one(),
     )
+
+    return postings, count
+
+
+async def get_posting_matches(
+    db: AsyncSession,
+    user_id: UUID,
+    limit: int,
+    offset: int,
+    status: PostingMatchStatus,
+    since: datetime = datetime(1970, 1, 1, tzinfo=timezone.utc),
+) -> PostingResponse:
+    match status:
+        case PostingMatchStatus.ALL:
+            postings, count = await _get_matched_postings(
+                db,
+                user_id=user_id,
+                limit=limit,
+                offset=offset,
+                status=status,
+                since=since,
+            )
+        case PostingMatchStatus.SAVED:
+            postings, count = await _get_interacted_postings(
+                db,
+                user_id=user_id,
+                limit=limit,
+                offset=offset,
+                statuses=[ApplicationStatus.SAVED],
+                since=since,
+            )
+        case PostingMatchStatus.EXCLUDED:
+            postings, count = await _get_interacted_postings(
+                db,
+                user_id=user_id,
+                limit=limit,
+                offset=offset,
+                statuses=[ApplicationStatus.EXCLUDED],
+                since=since,
+            )
+        case PostingMatchStatus.APPLIED:
+            postings, count = await _get_interacted_postings(
+                db,
+                user_id=user_id,
+                limit=limit,
+                offset=offset,
+                statuses=[
+                    ApplicationStatus.APPLIED,
+                    ApplicationStatus.GHOSTED,
+                    ApplicationStatus.INTERVIEWING,
+                    ApplicationStatus.OFFER_RECEIVED,
+                    ApplicationStatus.OFFER_ACCEPTED,
+                    ApplicationStatus.OFFER_DECLINED,
+                    ApplicationStatus.WITHDREW,
+                    ApplicationStatus.REJECTED,
+                ],
+                since=since,
+            )
+        case _:
+            raise Exception("Only ALL status is implemented in SQL version")
 
     ps = await populate_posting_metadata(db, user_id, postings)
 
