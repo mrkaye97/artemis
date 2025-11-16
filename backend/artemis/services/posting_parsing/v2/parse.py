@@ -1,6 +1,6 @@
 import json
 import re
-from typing import Literal, cast
+from typing import Literal
 
 import instructor
 from bs4 import BeautifulSoup
@@ -156,23 +156,27 @@ async def parse_posting(posting: JobPosting) -> PostingMetadata | None:
     }
 
     try:
-        return cast(
-            PostingMetadata,
-            await client.chat.completions.create(
-                model="gpt-5-nano",
-                response_format={
-                    "type": "json_schema",
-                    "json_schema": {
-                        "name": "PostingMetadata",
-                        "schema": PostingMetadata.model_json_schema(),
-                    },
+        completion = await client.chat.completions.create(
+            model="gpt-5-nano",
+            response_format={
+                "type": "json_schema",
+                "json_schema": {
+                    "name": "PostingMetadata",
+                    "schema": PostingMetadata.model_json_schema(),
                 },
-                messages=[
-                    {"role": "system", "content": SYSTEM_PROMPT},
-                    {"role": "user", "content": json.dumps(posting_content)},
-                ],
-            ),
+            },
+            messages=[
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": json.dumps(posting_content)},
+            ],
         )
+
+        content = completion.choices[0].message.content
+
+        if not content:
+            return None
+
+        return PostingMetadata.model_validate_json(content)
     except Exception:
         logger.exception("Failed to parse posting metadata")
         return None
