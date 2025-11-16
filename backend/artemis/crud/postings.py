@@ -320,16 +320,35 @@ async def get_posting_matches(
                             AND status = 'EXCLUDED'
                     )
                     AND (
-                        (p.city_id IS NULL AND p.geo_subdivision_id IS NULL)
+                        -- the posting is remote and the user prefers remote postings
+                        (
+                            p.work_environment_id = (
+                                SELECT id
+                                FROM work_environment
+                                WHERE name = 'Remote'
+                                LIMIT 1
+                            )
+                            AND EXISTS (
+                                SELECT 1
+                                FROM preferences__work_environment pw
+                                JOIN work_environment w ON pw.work_environment_id = w.id
+                                WHERE
+                                    pw.user_id = :user_id
+                                    AND w.name = 'Remote'
+                            )
+                        )
+                        -- the posting is in a preferred city
                         OR p.city_id IN (
                             SELECT id
                             FROM near_enough_cities
                         )
+                        -- or the user has no city preferences
                         OR NOT EXISTS (
                             SELECT 1
                             FROM preferences__city
                             WHERE user_id = :user_id
                         )
+                        -- the posting is in a preferred geo and the user has no city preferences in that geo
                         OR (
                             p.geo_subdivision_id IN (
                                 SELECT gs.id
