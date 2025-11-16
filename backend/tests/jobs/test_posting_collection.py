@@ -92,10 +92,10 @@ async def test_collecting_postings(
     session: AsyncSession,
 ):
     with mock.patch(
-        "zen.hatchet.main.SessionManager",
+        "artemis.worker.main.SessionManager",
         side_effect=lambda: SessionManagerMock(session),
     ), mock.patch(
-        "zen.services.s3.S3Service.get_object",
+        "artemis.services.s3.S3Service.get_object",
         new_callable=mock.AsyncMock,
         return_value=json.dumps(
             [
@@ -119,7 +119,7 @@ async def test_collecting_postings(
             ]
         ),
     ) as mock_collect_postings, mock.patch(
-        "zen.services.posting_parsing.core.extract_metadata_using_openai",
+        "artemis.services.posting_parsing.core.extract_metadata_using_openai",
         return_value={},
     ):
         await ingest_postings(company_id=strava.id, s3_key="", result_hash="new-hash")
@@ -199,10 +199,10 @@ async def test_posting_updated_correctly(
         db=session, company_id=strava.id, only_open=False
     )
     with mock.patch(
-        "zen.hatchet.main.SessionManager",
+        "artemis.worker.main.SessionManager",
         side_effect=lambda: SessionManagerMock(session),
     ), mock.patch(
-        "zen.services.s3.S3Service.get_object",
+        "artemis.services.s3.S3Service.get_object",
         new_callable=mock.AsyncMock,
         return_value=json.dumps(
             [
@@ -284,13 +284,13 @@ async def test_hash_correctly_skips_if_no_change(
     expected_hash = create_md5_hash(json_blob)
 
     with mock.patch(
-        "zen.services.ats.ATS.collect_postings",
+        "artemis.services.ats.ATS.collect_postings",
         return_value=job_postings,
     ) as mock_collector, mock.patch(
-        "zen.services.s3.S3Service.put_object",
+        "artemis.services.s3.S3Service.put_object",
         new_callable=mock.AsyncMock,
     ) as mock_s3_putter, mock.patch(
-        "zen.common.core.create_md5_hash", return_value=expected_hash
+        "artemis.common.core.create_md5_hash", return_value=expected_hash
     ):
         assert (
             await extract_postings_from_ats(company=strava)
@@ -305,13 +305,13 @@ async def test_hash_correctly_skips_if_no_change(
     )
 
     with mock.patch(
-        "zen.services.ats.ATS.collect_postings",
+        "artemis.services.ats.ATS.collect_postings",
         return_value=job_postings,
     ) as mock_collector, mock.patch(
-        "zen.services.s3.S3Service.put_object",
+        "artemis.services.s3.S3Service.put_object",
         new_callable=mock.AsyncMock,
     ) as mock_s3_putter, mock.patch(
-        "zen.common.core.create_md5_hash", return_value=expected_hash
+        "artemis.common.core.create_md5_hash", return_value=expected_hash
     ):
         assert (await extract_postings_from_ats(company=new)) is None
         mock_collector.assert_called_once()

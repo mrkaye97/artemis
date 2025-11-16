@@ -95,6 +95,7 @@ async def create_city(
     longitude: float | None = None,
     country_id: UUID | None = None,
     geo_subdivision_id: UUID | None = None,
+    population: int | None = None,
 ) -> models.City:
     db_city = models.City(
         name=name,
@@ -102,6 +103,7 @@ async def create_city(
         longitude=longitude,
         geo_subdivision_id=geo_subdivision_id,
         country_id=country_id,
+        population=population,
     )
 
     db.add(db_city)

@@ -101,7 +101,7 @@ class PostgresContainer:
 @pytest_asyncio.fixture(scope="session")
 def database() -> Generator[PostgresContainer, None, None]:
     """Spin up database for tests."""
-    with PostgresContainer.create(database="zen") as postgres:
+    with PostgresContainer.create(database="artemis") as postgres:
         postgres.migrate()
         Base.metadata.drop_all(bind=postgres.get_engine())
         Base.metadata.create_all(bind=postgres.get_engine())
@@ -202,9 +202,7 @@ async def boston(
         longitude=-71.0589,
         country_id=usa.id,
         geo_subdivision_id=massachusetts.id,
-        capital="admin",
         population=1_000_000,
-        simplemaps_id=999_999,
     )
 
 
@@ -219,9 +217,7 @@ async def worcester(
         longitude=-71.8023,
         country_id=usa.id,
         geo_subdivision_id=massachusetts.id,
-        capital="admin",
         population=1_000_000,
-        simplemaps_id=31_415_926,
     )
 
 
@@ -236,9 +232,7 @@ async def deerfield(
         longitude=-72.6056,
         country_id=usa.id,
         geo_subdivision_id=massachusetts.id,
-        capital="admin",
         population=1_000_000,
-        simplemaps_id=314_159,
     )
 
 
@@ -253,9 +247,7 @@ async def cambridge(
         longitude=-71.1097,
         country_id=usa.id,
         geo_subdivision_id=massachusetts.id,
-        capital="admin",
         population=1_000_000,
-        simplemaps_id=123_456,
     )
 
 
@@ -270,9 +262,7 @@ async def nyc(
         longitude=-74.0060,
         country_id=usa.id,
         geo_subdivision_id=new_york_state.id,
-        capital="admin",
         population=1_000_000,
-        simplemaps_id=999_000,
     )
 
 
@@ -287,9 +277,7 @@ async def albany(
         longitude=-73.7562,
         country_id=usa.id,
         geo_subdivision_id=new_york_state.id,
-        capital="admin",
         population=1_000_000,
-        simplemaps_id=141_596,
     )
 
 

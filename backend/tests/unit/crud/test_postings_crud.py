@@ -653,6 +653,7 @@ async def generate_posting(
     country_id: UUID | None = None,
     geo_subdivision_id: UUID | None = None,
     work_environment_id: UUID | None = None,
+    employment_type_id: UUID | None = None,
     content__html: str = "<p>This is a job</p>",
     years_of_experience: int | None = None,
     salary__minimum: int | None = None,
@@ -673,6 +674,7 @@ async def generate_posting(
             years_of_experience=years_of_experience,
             salary__minimum=salary__minimum,
             salary__maximum=salary__maximum,
+            employment_type_id=employment_type_id,
         ),
     )
 
@@ -1081,9 +1083,7 @@ async def test_posting_ordering_by_last_opened_date(
         await update_posting(
             db=session,
             id=posting.id,
-            updates=PostingUpdate(
-                last_opened_at=now - timedelta(days=ix)
-            ),
+            updates=PostingUpdate(last_opened_at=now - timedelta(days=ix)),
         )
 
     prefs = build_user_preferences(

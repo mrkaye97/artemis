@@ -50,11 +50,8 @@ async def create_city(
     iso2: str = "US",
     iso3: str = "USA",
     admin_name: str | None = None,
-    simplemaps_id: UUID | None = None,
+    population: int | None = None,
 ) -> City:
-    if not simplemaps_id:
-        simplemaps_id = randint(1, 1_000_000_000_000)
-
     existing_countries = await read_all_countries(db=session)
     existing_geo_subdivisions = await read_all_geo_subdivisions(db=session)
 
@@ -94,11 +91,9 @@ async def create_city(
         name=city,
         latitude=1.0,
         longitude=1.0,
-        capital=None,
-        population=None,
-        simplemaps_id=simplemaps_id,
         country_id=db_country.id,
         geo_subdivision_id=geo_subdivision_id,
+        population=population,
     )
 
 
@@ -165,7 +160,6 @@ async def seed(session: AsyncSession) -> None:
         city="New York",
         country="United States",
         admin_name="New York",
-        simplemaps_id=1_840_034_016,
     )
     await create_city(
         session=session, city="Chicago", country="United States", admin_name="Illinois"
@@ -217,7 +211,6 @@ async def seed(session: AsyncSession) -> None:
         iso2="GB",
         iso3="GBR",
         admin_name="London, City of",
-        simplemaps_id=1_826_645_935,
     )
     await create_city(
         session=session,

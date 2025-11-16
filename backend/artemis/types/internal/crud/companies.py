@@ -2,7 +2,7 @@ import re
 from urllib.parse import urlparse
 from uuid import UUID
 
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 
 from artemis.db.models import ATS
 from artemis.types.shared import BaseModel
@@ -33,6 +33,26 @@ class RawCompanyToIngest(BaseModel):
     board_url: str
 
     description: str | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def parse_ats(cls, values: dict) -> dict:
+        ats = values.get("ats")
+        if ats:
+            return values
+
+        from artemis.services.ats import infer_ats_from_board_url
+
+        inferred_ats = infer_ats_from_board_url(values.get("board_url", ""))
+
+        if not inferred_ats:
+            raise ValueError(
+                "ATS must be provided either directly or be inferable from the board URL"
+            )
+
+        values["ats"] = inferred_ats(values.get("ats_api_url", "")).ats
+
+        return values
 
 
 class CompanyBase(RawCompanyToIngest):

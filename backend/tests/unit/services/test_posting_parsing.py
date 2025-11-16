@@ -155,7 +155,7 @@ async def test_parse_employment_type__no_exact_match_initially(
 @pytest.mark.asyncio()
 async def test_parse_years_of_experience(qualifications, expectation) -> None:
     with patch(
-        "zen.services.posting_parsing.years_of_experience.extract_metadata_using_openai",
+        "artemis.services.posting_parsing.years_of_experience.extract_metadata_using_openai",
         return_value={"years_of_experience": expectation},
     ):
         assert (
@@ -170,7 +170,7 @@ async def test_parse_years_of_experience(qualifications, expectation) -> None:
 @pytest.mark.asyncio()
 async def test_parse_salary__canonical(posting_html_content: str) -> None:
     with patch(
-        "zen.services.posting_parsing.salary.extract_metadata_using_openai",
+        "artemis.services.posting_parsing.salary.extract_metadata_using_openai",
         return_value={},
     ):
         assert await parse_salary(
@@ -193,7 +193,7 @@ async def test_parse_salary__canonical__nones(
     posting_html_content: str, minimum, maximum
 ) -> None:
     with patch(
-        "zen.services.posting_parsing.salary.extract_metadata_using_openai",
+        "artemis.services.posting_parsing.salary.extract_metadata_using_openai",
         return_value={},
     ):
         assert (
@@ -209,7 +209,7 @@ async def test_parse_salary__canonical__nones(
 @pytest.mark.asyncio()
 async def test_parse_salary__no_openai_call() -> None:
     with patch(
-        "zen.services.posting_parsing.salary.extract_metadata_using_openai",
+        "artemis.services.posting_parsing.salary.extract_metadata_using_openai",
         return_value={"minimum": 100_000, "maximum": 200_000},
     ) as mock_extract_metadata_using_openai:
         assert await parse_salary(
@@ -244,7 +244,7 @@ async def test_parse_salary__no_openai_call() -> None:
 @pytest.mark.asyncio()
 async def test_parse_salary__openai() -> None:
     with patch(
-        "zen.services.posting_parsing.salary.extract_metadata_using_openai",
+        "artemis.services.posting_parsing.salary.extract_metadata_using_openai",
         return_value={"minimum": 100_000, "maximum": 200_000},
     ) as mock_extract_metadata_using_openai:
         assert await parse_salary(
@@ -275,7 +275,7 @@ async def test_parse_work_environment__canonical(
     posting_html_content: str,
 ) -> None:
     with patch(
-        "zen.services.posting_parsing.work_environment.extract_metadata_using_openai",
+        "artemis.services.posting_parsing.work_environment.extract_metadata_using_openai",
         return_value={},
     ):
         assert (
@@ -298,7 +298,7 @@ async def test_parse_work_environment__openai(
     work_environment_options: list[WorkEnvironment], posting_html_content: str
 ) -> None:
     with patch(
-        "zen.services.posting_parsing.work_environment.extract_metadata_using_openai",
+        "artemis.services.posting_parsing.work_environment.extract_metadata_using_openai",
         return_value={"work_environment": "remote"},
     ) as mock_extract_metadata_using_openai:
         work_environment = schemas.WorkEnvironment()
@@ -353,7 +353,7 @@ async def test_parsing__openai_failure(
     posting_html_content: str,
 ) -> None:
     with patch(
-        "zen.services.posting_parsing.work_environment.extract_metadata_using_openai",
+        "artemis.services.posting_parsing.work_environment.extract_metadata_using_openai",
         return_value=return_value,
     ) as mock_extract_metadata_using_openai:
         work_environment = schemas.WorkEnvironment()
@@ -382,7 +382,7 @@ async def test_parsing__openai_failure(
 @pytest.mark.asyncio()
 async def test_openai_failure_response_handling_with_response(json) -> None:
     with patch(
-        "zen.services.posting_parsing.core.client.chat.completions.create",
+        "artemis.services.posting_parsing.core.client.chat.completions.create",
         new_callable=AsyncMock,
         return_value=openai.types.chat.chat_completion.ChatCompletion(
             choices=[
@@ -414,7 +414,7 @@ async def test_openai_failure_response_handling_with_response(json) -> None:
 @pytest.mark.asyncio()
 async def test_openai_failure_response_handling() -> None:
     with patch(
-        "zen.services.posting_parsing.core.client.chat.completions.create",
+        "artemis.services.posting_parsing.core.client.chat.completions.create",
         new_callable=AsyncMock,
         side_effect=openai.OpenAIError("A foo went wrong"),
     ) as mock_chat_completion:
@@ -517,7 +517,7 @@ async def test_remote_parsing_edge_cases(
     input: str,
 ) -> None:
     with patch(
-        "zen.services.posting_parsing.work_environment.extract_metadata_using_openai",
+        "artemis.services.posting_parsing.work_environment.extract_metadata_using_openai",
         return_value={},
     ):
         assert (
@@ -538,7 +538,7 @@ async def test_greenhouse_remote_hybrid_edge_case(
     work_environment_options: list[WorkEnvironment],
 ) -> None:
     with patch(
-        "zen.services.posting_parsing.work_environment.extract_metadata_using_openai",
+        "artemis.services.posting_parsing.work_environment.extract_metadata_using_openai",
         return_value={},
     ) as mock_openai_call:
         parse_result = await parse_work_environment(
