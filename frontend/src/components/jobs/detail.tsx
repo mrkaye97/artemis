@@ -200,7 +200,7 @@ function DetailPanes({ posting }: PostingProp) {
             dangerouslySetInnerHTML={{
               __html: DOMPurify.sanitize(posting.content__html),
             }}
-            className=""
+            className="posting-content-html"
           />
         </div>
       )}

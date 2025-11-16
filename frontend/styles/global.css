@@ -133,6 +133,20 @@ body {
 
 @media (hover: none) {
   *:hover {
-    color: inherit;
+    color: white !important;
   }
+
+  a:hover {
+    color: #A4C5B5 !important;
+  }
+}
+
+.posting-content-html,
+.posting-content-html * {
+  color: white !important;
+}
+
+.posting-content-html a,
+.posting-content-html a * {
+  color: #A4C5B5 !important;
 }

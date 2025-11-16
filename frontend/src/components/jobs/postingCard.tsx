@@ -507,7 +507,7 @@ export default function PostingCard({
 
   return (
     <div
-      className={`container flex flex-col gap-y-2 rounded-lg border border-brand-700 bg-surface-50 p-5 shadow-card transition-all duration-200 hover:border-brand-600 hover:shadow-card-hover ${
+      className={`container flex flex-col gap-y-2 rounded-lg border border-brand-700 bg-surface-50 p-5 shadow-card transition-[border-color,box-shadow] duration-200 hover:border-brand-600 hover:shadow-card-hover ${
         isPoofing && view === "list" ? "animate-poof" : ""
       }`}
       onAnimationEnd={() => {
