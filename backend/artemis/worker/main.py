@@ -327,7 +327,7 @@ async def main() -> PgQueuer:
     async def analyze_tables(schedule: Schedule) -> None:
         logger.info("running analyze")
         async with SessionManager() as db:
-            await db.execute(text("ANALYZE"))
+            await db.execute(text("VACUUM ANALYZE"))
             await db.commit()
 
     @pgq.schedule("create_posting_partitions", "0 0 * * *")
