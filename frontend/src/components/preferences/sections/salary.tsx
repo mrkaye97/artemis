@@ -18,10 +18,10 @@ export function SalaryPreferences() {
     isFetched,
   } = useUserPreferences();
 
-  const debouncedMutate = debounce((value) => {
+  const debouncedMutate = debounce((value: number) => {
     updatePreferencesMutation.mutate({
       body: {
-        preferences__minimum_salary: value || null,
+        preferences__minimum_salary: value,
       },
       headers: createAuthHeader(),
     });
@@ -54,14 +54,18 @@ export function SalaryPreferences() {
             value={minimumSalary}
             onChange={(event) => {
               let value;
-              try {
-                value = parseInt(event.target.value);
-              } catch {
+              if (!event.target.value) {
                 value = undefined;
+              } else {
+                try {
+                  value = parseInt(event.target.value);
+                } catch {
+                  value = undefined;
+                }
               }
 
               setMinimumSalary(value);
-              debouncedMutate(value);
+              debouncedMutate(value ?? 0);
             }}
             startAdornment="$"
           />

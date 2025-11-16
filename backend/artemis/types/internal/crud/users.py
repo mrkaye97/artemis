@@ -14,7 +14,7 @@ class User(BaseModel):
 
     first_name: str | None
 
-    preferences__minimum_salary: int | None
+    preferences__minimum_salary: int
 
     created_at: datetime
 
