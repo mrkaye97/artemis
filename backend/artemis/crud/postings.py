@@ -187,7 +187,7 @@ async def get_posting_matches(
 ) -> PostingResponse:
     match status:
         case PostingMatchStatus.ALL:
-            query = """
+            base = """
                 WITH cp AS MATERIALIZED (
                     SELECT country_id AS country_ids
                     FROM preferences__country
@@ -259,8 +259,9 @@ async def get_posting_matches(
                     FROM city_distances_to_preferred
                     WHERE distance <= 80
                 )
+            """
 
-                SELECT *
+            additional_where = """
                 FROM candidates p
                 WHERE
                     (
@@ -350,175 +351,29 @@ async def get_posting_matches(
                         )
                     )
                     AND p.last_opened_at >= :since
+            """
+
+            query = (
+                base
+                + f"""\n
+                SELECT *
+
+                {additional_where}
+
                 ORDER BY
                     p.last_opened_at DESC
                 LIMIT :limit
                 OFFSET :offset
             """
-            count_query = """
-                WITH cp AS MATERIALIZED (
-                    SELECT country_id AS country_ids
-                    FROM preferences__country
-                    WHERE user_id = :user_id
-                ), sp AS MATERIALIZED (
-                    SELECT s.id AS synonym_ids
-                    FROM job_title_synonym s
-                    JOIN job_title t ON s.job_title_id = t.id
-                    WHERE t.id IN (
-                        SELECT job_title_id
-                        FROM preferences__job_title
-                        WHERE user_id = :user_id
-                    )
-                ), etp AS MATERIALIZED (
-                    SELECT employment_type_id AS employment_type_ids
-                    FROM preferences__employment_type
-                    WHERE user_id = :user_id
-                ), wep AS MATERIALIZED (
-                    SELECT work_environment_id AS work_environment_ids
-                    FROM preferences__work_environment
-                    WHERE user_id = :user_id
-                ), candidates AS MATERIALIZED (
-                    SELECT *
-                    FROM posting p
-                    WHERE
-                        p.is_open = true
-                        AND p.country_id = ANY(SELECT country_ids FROM cp)
-                        AND p.job_title_synonym_id = ANY(SELECT synonym_ids FROM sp)
-                        AND p.employment_type_id = ANY(SELECT employment_type_ids FROM etp)
-                        AND p.work_environment_id = ANY(SELECT work_environment_ids FROM wep)
-                        AND NOT EXISTS (
-                            SELECT 1
-                            FROM preferences__company pc
-                            WHERE pc.company_id = p.company_id
-                            AND pc.user_id = :user_id
-                            AND pc.status <> 'EXCLUDED'
-                        )
-                ), posting_cities AS (
-                    SELECT DISTINCT c.id, c.name, c.latitude, c.longitude, c.country_id, c.geo_subdivision_id
-                    FROM city c
-                    WHERE c.id IN (
-                        SELECT city_id
-                        FROM candidates
-                    )
-                ), preferred_cities AS (
-                    SELECT id, name, latitude, longitude, country_id, geo_subdivision_id
-                    FROM city
-                    WHERE id IN (
-                        SELECT city_id
-                        FROM preferences__city
-                        WHERE user_id = :user_id
-                    )
-                ), city_distances_to_preferred AS (
-                    SELECT
-                        c.id,
-                        (
-                            6371 * acos(
-                                cos( radians(p.latitude) )
-                                * cos( radians( c.latitude ) )
-                                * cos( radians( c.longitude ) - radians(p.longitude) )
-                                + sin( radians(p.latitude) )
-                                * sin( radians( c.latitude ) )
-                            )
-                        ) as distance
-                    FROM posting_cities c, preferred_cities p
-                    WHERE c.id IS NOT NULL AND p.id IS NOT NULL AND c.latitude IS NOT NULL AND c.longitude IS NOT NULL AND p.latitude IS NOT NULL AND p.longitude IS NOT NULL
-                ), near_enough_cities AS (
-                    SELECT DISTINCT id
-                    FROM city_distances_to_preferred
-                    WHERE distance <= 80
-                )
+            )
 
+            count_query = (
+                base
+                + f"""\n
                 SELECT COUNT(*)
-                FROM candidates p
-                WHERE
-                    (
-                        p.salary__maximum IS NULL
-                        OR p.salary__maximum >= (
-                            SELECT preferences__minimum_salary
-                            FROM "user"
-                            WHERE id = :user_id
-                        )
-                    )
-                    AND (
-                        p.years_of_experience IS NULL
-                        OR (
-                            p.years_of_experience <= (
-                                SELECT preferences__maximum_years_of_experience
-                                FROM "user"
-                                WHERE id = :user_id
-                            )
-                            AND p.years_of_experience >= (
-                                SELECT preferences__minimum_years_of_experience
-                                FROM "user"
-                                WHERE id = :user_id
-                            )
-                        )
-                    )
-                    AND (
-                        EXISTS (
-                            SELECT 1
-                            FROM preferences__keyword pk
-                            WHERE
-                                pk.user_id = :user_id
-                                AND pk.status = 'FAVORITED'
-                                AND p.link_text ILIKE '%' || pk.keyword || '%'
-                        )
-                        OR NOT EXISTS (
-                            SELECT 1
-                            FROM preferences__keyword
-                            WHERE
-                                user_id = :user_id
-                                AND status = 'FAVORITED'
-                        )
-                    )
-                    AND NOT EXISTS (
-                        SELECT 1
-                        FROM preferences__keyword pk
-                        WHERE
-                            pk.user_id = :user_id
-                            AND pk.status = 'EXCLUDED'
-                            AND p.link_text ILIKE '%' || pk.keyword || '%'
-                    )
-                    AND p.id NOT IN (
-                        SELECT posting_id
-                        FROM application
-                        WHERE
-                            user_id = :user_id
-                            AND status = 'EXCLUDED'
-                    )
-                    AND (
-                        (p.city_id IS NULL AND p.geo_subdivision_id IS NULL)
-                        OR p.city_id IN (
-                            SELECT id
-                            FROM near_enough_cities
-                        )
-                        OR NOT EXISTS (
-                            SELECT 1
-                            FROM preferences__city
-                            WHERE user_id = :user_id
-                        )
-                        OR (
-                            p.geo_subdivision_id IN (
-                                SELECT gs.id
-                                FROM geo_subdivision gs
-                                JOIN preferences__geo_subdivision pg ON gs.id = pg.geo_subdivision_id
-                                WHERE pg.user_id = :user_id
-                            )
-                            AND NOT EXISTS (
-                                SELECT 1
-                                FROM preferences__city
-                                WHERE
-                                    user_id = :user_id
-                                    AND city_id IN (
-                                        SELECT c.id
-                                        FROM city c
-                                        JOIN geo_subdivision gs ON c.geo_subdivision_id = gs.id
-                                    )
-                            )
-                        )
-                    )
-                    AND p.last_opened_at >= :since
+                {additional_where}
             """
+            )
         case PostingMatchStatus.SAVED:
             query = """
                 SELECT *
