@@ -12,7 +12,7 @@ type DistributeOmit<T, K extends PropertyKey> = T extends unknown
   : never;
 
 type PostingBodies = DistributeOmit<
-  paths["/api/postings"]["post"]["requestBody"]["content"]["application/json"],
+  paths["/api/postings"]["get"]["parameters"]["query"],
   "skip"
 >;
 
@@ -30,10 +30,12 @@ export function useInfinitePostings({
   const queryResult = useInfiniteQuery({
     queryKey: [infinitePostingsQueryKey, { ...body }],
     queryFn: async ({ pageParam = 0 }: { pageParam?: number }) => {
-      const response = await fetchClient.POST("/api/postings", {
-        body: {
-          ...body,
-          skip: pageParam,
+      const response = await fetchClient.GET("/api/postings", {
+        params: {
+          query: {
+            ...body,
+            skip: pageParam,
+          },
         },
         headers: createAuthHeader(),
       });

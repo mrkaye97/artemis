@@ -141,7 +141,7 @@ body {
   a:hover,
   a:active,
   a:focus {
-    color: #A4C5B5 !important;
+    color: #a4c5b5 !important;
   }
 }
 
@@ -161,5 +161,5 @@ body {
 
 .posting-content-html a,
 .posting-content-html a * {
-  color: #A4C5B5 !important;
+  color: #a4c5b5 !important;
 }
