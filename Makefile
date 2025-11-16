@@ -92,7 +92,7 @@ run:
 	docker compose up -d && cd backend && poetry run fastapi dev --host=0.0.0.0 --port=8000 artemis/main.py
 
 run-fe:
-	cd frontend && pnpm dev
+	cd frontend && pnpm dev --port 3000
 
 # Migration targets
 migration:
