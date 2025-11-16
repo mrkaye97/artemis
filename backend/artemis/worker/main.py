@@ -25,7 +25,7 @@ from artemis.crud.postings import (
     get_postings_single_company,
     update_posting,
 )
-from artemis.db.database import SessionManager
+from artemis.db.database import SessionManager, session_factory
 from artemis.db.models import Company, Posting
 from artemis.etl.posting_collection import (
     extract_postings_from_ats,
@@ -326,9 +326,9 @@ async def main() -> PgQueuer:
     @pgq.schedule("analyze_tables", "0 * * * *")
     async def analyze_tables(schedule: Schedule) -> None:
         logger.info("running analyze")
-        async with SessionManager() as db:
-            await db.execute(text("VACUUM ANALYZE"))
-            await db.commit()
+
+        session = session_factory()
+        session.execute(text("VACUUM ANALYZE"))
 
     @pgq.schedule("create_posting_partitions", "0 12 * * *")
     async def create_partitions(schedule: Schedule) -> None:
