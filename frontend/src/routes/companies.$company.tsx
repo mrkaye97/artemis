@@ -22,7 +22,10 @@ function CompanyPage() {
     <Layout>
       <div className="mt-4 w-full flex-1 flex-col rounded-lg border border-brand-700 bg-surface-50 px-4 py-6 shadow-card md:px-8">
         <div className="mb-4 flex flex-row items-center justify-center gap-x-4 pt-2">
-          <CompanyFavicon faviconKey={companyMetadata.favicon_external_key} />
+          <CompanyFavicon
+            faviconKey={companyMetadata.favicon_external_key}
+            companyName={companyMetadata.name}
+          />
           <div className="artemis-h1">{companyMetadata.name}</div>
         </div>
         <p className="artemis-emphasis1 my-1">At a Glance</p>

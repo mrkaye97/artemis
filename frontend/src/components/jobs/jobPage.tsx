@@ -180,10 +180,7 @@ export function JobsPageLoadingState() {
         </div>
         <div className="container flex flex-col gap-y-2 p-0">
           {[...Array(5)].map((_, i) => (
-            <div key={i}>
-              <PostingCardSkeleton />
-              <div className="h-2"></div>
-            </div>
+            <PostingCardSkeleton key={i} />
           ))}
         </div>
       </div>
@@ -214,7 +211,7 @@ export function JobsPage({
         hasMore={hasMore || false}
         loader={<div />}
       >
-        <div className="container flex flex-col p-0">
+        <div className="container flex flex-col gap-y-2 p-0">
           {postings.map(
             (p) =>
               p && (
@@ -224,12 +221,7 @@ export function JobsPage({
                   params={{ posting: p.id }}
                   target="_blank"
                 >
-                  <PostingCard
-                    key={p.id}
-                    posting={p}
-                    includeEmptyDiv={true}
-                    view="list"
-                  />
+                  <PostingCard posting={p} view="list" />
                 </Link>
               ),
           )}

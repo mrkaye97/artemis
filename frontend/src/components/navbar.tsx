@@ -17,7 +17,7 @@ export function Navbar() {
         <div className="relative size-6 overflow-hidden rounded bg-brand-700 p-0.5">
           <img
             src="/logo.png"
-            alt="logo"
+            alt="Artemis logo"
             className="h-full w-full object-contain"
           />
         </div>
@@ -33,6 +33,7 @@ export function Navbar() {
           variant="ghost"
           onClick={() => setIsPreferencesOpen(true)}
           className="size-8 text-content-primary hover:text-accent-sage"
+          aria-label="Open preferences"
         >
           <Settings className="size-4" />
         </Button>
@@ -40,6 +41,7 @@ export function Navbar() {
           href="https://github.com/mrkaye97/artemis"
           target="_blank"
           rel="noopener noreferrer"
+          aria-label="View on GitHub"
         >
           <Button
             size="icon"
@@ -54,6 +56,7 @@ export function Navbar() {
           variant="ghost"
           onClick={logout}
           className="size-8 text-content-primary hover:text-accent-sage"
+          aria-label="Log out"
         >
           <LogOut className="size-4" />
         </Button>

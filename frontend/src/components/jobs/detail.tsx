@@ -213,7 +213,7 @@ export default function DetailView({ posting }: DetailViewProps) {
   return (
     <div className="container flex w-full flex-col items-center justify-center px-0 py-4 md:px-0">
       <div className="w-full px-0 md:flex-row">
-        <PostingCard posting={posting} includeEmptyDiv={false} view="detail" />
+        <PostingCard posting={posting} view="detail" />
       </div>
       <DetailPanes posting={posting} />
     </div>

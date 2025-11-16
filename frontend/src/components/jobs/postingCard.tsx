@@ -76,18 +76,27 @@ export function IconButton({ icon, onClick, title }: IconButtonProps) {
 
 export function CompanyFavicon({
   faviconKey,
+  companyName,
 }: {
   faviconKey: string | null | undefined;
+  companyName?: string;
 }) {
   if (!faviconKey) {
-    return <Store className="h-[32px] w-[32px]" fill="currentColor" />;
+    return <Store className="size-8" fill="currentColor" aria-hidden="true" />;
   }
 
   const url = isDev
     ? `${backendUrl}/api/cdn/artemis/${faviconKey}`
     : `/api/cdn/artemis/${faviconKey}`;
 
-  return <img src={url} alt="" width={32} height={32} />;
+  return (
+    <img
+      src={url}
+      alt={companyName ? `${companyName} logo` : "Company logo"}
+      width={32}
+      height={32}
+    />
+  );
 }
 
 function formatSalary({ posting }: { posting: Posting }) {
@@ -218,7 +227,10 @@ function TitleAndCompanyTopLevel({ posting }: PostingCardProps) {
     <div>
       <div className="artemis-h3">{posting.link_text}</div>
       <div className="mb-4 flex flex-row items-center gap-x-2 pt-2">
-        <CompanyFavicon faviconKey={posting.company.favicon_external_key} />
+        <CompanyFavicon
+          faviconKey={posting.company.favicon_external_key}
+          companyName={posting.company.name}
+        />
         <div className="artemis-h4">{posting.company.name}</div>
       </div>
     </div>
@@ -411,10 +423,8 @@ function removePosting(
 
 export default function PostingCard({
   posting,
-  includeEmptyDiv,
   view,
 }: PostingCardProps & {
-  includeEmptyDiv: boolean;
   view: PostingView;
 }) {
   const [isPoofing, setIsPoofing] = useState(false);
@@ -496,30 +506,27 @@ export default function PostingCard({
   }
 
   return (
-    <>
-      <div
-        className={`container flex flex-col gap-y-2 rounded-lg border border-brand-700 bg-surface-50 p-5 shadow-card transition-all duration-200 hover:border-brand-600 hover:shadow-card-hover ${
-          isPoofing && view === "list" ? "animate-poof" : ""
-        }`}
-        onAnimationEnd={() => {
-          setIsPoofing(false);
-        }}
-      >
-        <div className="container flex flex-col items-start justify-between p-0 md:flex-row">
-          <TitleAndCompanyTopLevel posting={posting} />
-          <InteractionButtons
-            posting={posting}
-            onStatusClick={handleStatusClick}
-            status={determineIsSavedOrExcluded(
-              posting.is_saved_posting,
-              posting.is_ignored_posting,
-            )}
-            view={view}
-          />
-        </div>
-        <PostingMetadata posting={posting} />
+    <div
+      className={`container flex flex-col gap-y-2 rounded-lg border border-brand-700 bg-surface-50 p-5 shadow-card transition-all duration-200 hover:border-brand-600 hover:shadow-card-hover ${
+        isPoofing && view === "list" ? "animate-poof" : ""
+      }`}
+      onAnimationEnd={() => {
+        setIsPoofing(false);
+      }}
+    >
+      <div className="container flex flex-col items-start justify-between p-0 md:flex-row">
+        <TitleAndCompanyTopLevel posting={posting} />
+        <InteractionButtons
+          posting={posting}
+          onStatusClick={handleStatusClick}
+          status={determineIsSavedOrExcluded(
+            posting.is_saved_posting,
+            posting.is_ignored_posting,
+          )}
+          view={view}
+        />
       </div>
-      {includeEmptyDiv && <div className="h-2"></div>}
-    </>
+      <PostingMetadata posting={posting} />
+    </div>
   );
 }
