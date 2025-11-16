@@ -139,15 +139,98 @@ export function JobsPageLoadingState() {
   const { createPostingViewURL, status, since } = usePostingView();
 
   return (
-    <div className="mb-10 flex flex-col">
-      <div className="flex flex-col gap-y-2">
-        <div className="flex w-full flex-col items-start justify-between gap-2 lg:flex-row lg:items-end">
+    <div className="flex h-full flex-col">
+      <div className="flex w-full flex-col items-start justify-between gap-2 border-b border-brand-600/30 bg-brand-900 pb-4 lg:flex-row lg:items-end">
+        <div>
+          <p className="text-lg font-medium lg:text-xl lg:font-semibold">
+            <LoaderCircle className="mr-2 inline-block size-8 animate-spin text-content-secondary" />
+          </p>
+        </div>
+        <div className="flex flex-col items-start gap-2 self-stretch lg:flex-row">
+          <SortOrFilterDropdown
+            createNewViewURL={(value) =>
+              createPostingViewURL({
+                view: "list",
+                status: value as InteractionStatus,
+                since,
+              })
+            }
+            options={interactionStatusOptions}
+            current={status}
+            labelTransformer={interactionStatusToLabel}
+            fallbackValue="all"
+            triggerLabel="Status"
+          />
+          <SortOrFilterDropdown
+            createNewViewURL={(value) =>
+              createPostingViewURL({
+                view: "list",
+                status,
+                since: value as SinceOption,
+              })
+            }
+            options={sinceOptions}
+            current={since}
+            labelTransformer={sinceOptionToLabel}
+            fallbackValue="all"
+            triggerLabel="Post date"
+          />
+        </div>
+      </div>
+      <div className="flex-1 overflow-auto pt-4">
+        <div className="container flex flex-col gap-y-2 p-0">
+          {[...Array(5)].map((_, i) => (
+            <PostingCardSkeleton key={i} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function JobsPage({
+  showAdditionalMetadata,
+  postings,
+  postingCount,
+  fetchNextPage,
+  hasMore,
+}: JobsPageProps) {
+  const { createPostingViewURL, status, since } = usePostingView();
+
+  function ScrollingContent() {
+    if (postings.length === 0) {
+      return <EmptyState />;
+    }
+
+    return (
+      <div className="container flex flex-col gap-y-2 p-0">
+        {postings.map(
+          (p) =>
+            p && (
+              <Link
+                key={p.id}
+                to="/postings/$posting"
+                params={{ posting: p.id }}
+                target="_blank"
+              >
+                <PostingCard posting={p} view="list" />
+              </Link>
+            ),
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-full flex-col">
+      {showAdditionalMetadata && (
+        <div className="flex w-full flex-col items-start justify-between gap-2 border-b border-brand-600/30 bg-brand-900 pb-4 lg:flex-row lg:items-end">
           <div>
-            <p className="pt-4 text-lg font-medium md:pt-0 lg:text-xl lg:font-semibold">
-              <LoaderCircle className="mr-2 inline-block size-8 animate-spin text-content-secondary" />
+            <p className="text-lg font-medium lg:text-xl lg:font-semibold">
+              {postingCount} job matches
             </p>
           </div>
-          <div className="flex flex-col items-start gap-2 self-stretch pt-3 lg:flex-row">
+          <div className="flex flex-col items-start gap-2 self-stretch lg:flex-row">
             <SortOrFilterDropdown
               createNewViewURL={(value) =>
                 createPostingViewURL({
@@ -178,101 +261,19 @@ export function JobsPageLoadingState() {
             />
           </div>
         </div>
-        <div className="container flex flex-col gap-y-2 p-0">
-          {[...Array(5)].map((_, i) => (
-            <PostingCardSkeleton key={i} />
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export function JobsPage({
-  showAdditionalMetadata,
-  postings,
-  postingCount,
-  fetchNextPage,
-  hasMore,
-}: JobsPageProps) {
-  const { createPostingViewURL, status, since } = usePostingView();
-
-  function ScrollingContent() {
-    if (postings.length === 0) {
-      return <EmptyState />;
-    }
-
-    return (
-      <InfiniteScroll
-        dataLength={postings.length}
-        next={() => {
-          fetchNextPage();
-        }}
-        hasMore={hasMore || false}
-        loader={<div />}
-      >
-        <div className="container flex flex-col gap-y-2 p-0">
-          {postings.map(
-            (p) =>
-              p && (
-                <Link
-                  key={p.id}
-                  to="/postings/$posting"
-                  params={{ posting: p.id }}
-                  target="_blank"
-                >
-                  <PostingCard posting={p} view="list" />
-                </Link>
-              ),
-          )}
-        </div>
-      </InfiniteScroll>
-    );
-  }
-
-  return (
-    <div className="mb-10 flex flex-col">
-      <div className="flex flex-col gap-y-2">
-        {showAdditionalMetadata && (
-          <div className="flex w-full flex-col items-start justify-between gap-2 lg:flex-row lg:items-end">
-            <div>
-              <p className="pt-4 text-lg font-medium md:pt-0 lg:text-xl lg:font-semibold">
-                {postingCount} job matches
-              </p>
-            </div>
-            <div className="flex flex-col items-start gap-2 self-stretch pt-3 lg:flex-row">
-              <SortOrFilterDropdown
-                createNewViewURL={(value) =>
-                  createPostingViewURL({
-                    view: "list",
-                    status: value as InteractionStatus,
-                    since,
-                  })
-                }
-                options={interactionStatusOptions}
-                current={status}
-                labelTransformer={interactionStatusToLabel}
-                fallbackValue="all"
-                triggerLabel="Status"
-              />
-              <SortOrFilterDropdown
-                createNewViewURL={(value) =>
-                  createPostingViewURL({
-                    view: "list",
-                    status,
-                    since: value as SinceOption,
-                  })
-                }
-                options={sinceOptions}
-                current={since}
-                labelTransformer={sinceOptionToLabel}
-                fallbackValue="all"
-                triggerLabel="Post date"
-              />
-            </div>
-          </div>
-        )}
-        <ScrollingContent />{" "}
+      )}
+      <div id="scrollableDiv" className="flex-1 overflow-auto pt-4">
+        <InfiniteScroll
+          dataLength={postings.length}
+          next={() => {
+            fetchNextPage();
+          }}
+          hasMore={hasMore || false}
+          loader={<div />}
+          scrollableTarget="scrollableDiv"
+        >
+          <ScrollingContent />
+        </InfiniteScroll>
       </div>
     </div>
   );

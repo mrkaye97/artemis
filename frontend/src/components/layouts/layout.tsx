@@ -30,8 +30,8 @@ export default function Layout({ children }: LayoutProps) {
       value={{ isOpen: isPreferencesOpen, setIsOpen: setIsPreferencesOpen }}
     >
       <Navbar />
-      <div className="min-h-screen bg-brand-900 bg-no-repeat pt-4">
-        <div className="w-full px-4 md:mx-[40px] md:max-w-[calc(100%-80px)] md:px-0 xl:m-auto xl:max-w-[1152px]">
+      <div className="h-[calc(100vh-56px)] bg-brand-900 bg-no-repeat">
+        <div className="h-full w-full px-4 pt-4 md:mx-[40px] md:max-w-[calc(100%-80px)] md:px-0 xl:m-auto xl:max-w-[1152px]">
           {children}
         </div>
       </div>
