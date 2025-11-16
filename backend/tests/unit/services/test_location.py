@@ -1,4 +1,3 @@
-from random import randint
 from uuid import UUID
 
 import pytest

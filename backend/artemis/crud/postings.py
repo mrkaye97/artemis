@@ -8,8 +8,6 @@ from sqlalchemy import func, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from artemis.types.internal.crud.preferences import UserPreferencesSchema
-
 from artemis.common.core import remove_non_alphas
 from artemis.crud.applications import list_application_status_by_posting_id
 from artemis.crud.companies import get_companies
@@ -32,6 +30,7 @@ from artemis.types.internal.crud.postings import (
     PostingUpdate,
     PostingWithCompany,
 )
+from artemis.types.internal.crud.preferences import UserPreferencesSchema
 
 
 def validate_posting(posting: models.Posting) -> Posting:

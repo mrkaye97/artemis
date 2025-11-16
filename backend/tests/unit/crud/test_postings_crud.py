@@ -571,10 +571,7 @@ async def test_posting_ordering_favorite_companies_first(
     ## the first posting (Strava) should be the one that was opened last (most recently)
     # Use timezone-aware datetimes and stay within the current week
     now = datetime.now(tz=timezone.utc)
-    open_dates = {
-        p.id: now - timedelta(hours=ix)
-        for ix, p in enumerate(postings)
-    }
+    open_dates = {p.id: now - timedelta(hours=ix) for ix, p in enumerate(postings)}
 
     for posting in postings:
         await update_posting(

@@ -14,7 +14,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.orm import Session
 from testcontainers.postgres import PostgresContainer as _PostgresContainer
 
-from artemis.common.dependencies import Session as SessionDependency, User
+from artemis.common.dependencies import Session as SessionDependency
+from artemis.common.dependencies import User
 from artemis.crud.cities import create_city, create_country, create_geo_subdivision
 from artemis.crud.companies import create_company
 from artemis.crud.preferences.employment_type import create_employment_type

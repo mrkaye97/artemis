@@ -1,4 +1,5 @@
 import re
+from typing import Any
 from urllib.parse import urlparse
 from uuid import UUID
 
@@ -36,7 +37,7 @@ class RawCompanyToIngest(BaseModel):
 
     @model_validator(mode="before")
     @classmethod
-    def parse_ats(cls, values: dict) -> dict:
+    def parse_ats(cls, values: dict[str, Any]) -> dict[str, Any]:
         ats = values.get("ats")
         if ats:
             return values
