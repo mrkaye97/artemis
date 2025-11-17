@@ -1,3 +1,4 @@
+import asyncio
 import json
 from datetime import UTC, datetime, timedelta, timezone
 from typing import Sequence, cast
@@ -12,7 +13,6 @@ from pgqueuer.models import Job, Schedule
 from pgqueuer.queries import Queries
 from sqlalchemy import String, and_, exists, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
-import asyncio
 
 from artemis.common.asyncio import gather_max_concurrency
 from artemis.common.core import chunk, remove_non_alphas
@@ -380,12 +380,15 @@ async def main() -> PgQueuer:
                 company_ids = await fetch_company_ids_with_working_atses(db)
                 span.set_attribute("company_ids_count", len(company_ids))
 
-                for c in chunk(company_ids, 35):
-                    encoded_ids = json.dumps(c, default=str).encode("utf-8")
-                    await q.enqueue(
-                        "ingest_postings",
-                        encoded_ids,
-                    )
+            for c in chunk(company_ids, 35):
+                encoded_ids = json.dumps(c, default=str).encode("utf-8")
+                await q.enqueue(
+                    "ingest_postings",
+                    encoded_ids,
+                )
+
+                for _ in range(60 * 10):
+                    await asyncio.sleep(1)
 
     @pgq.entrypoint("dispatch_posting_ingestion")
     async def dispatch_posting_ingestion(job: Job) -> None:
@@ -398,14 +401,14 @@ async def main() -> PgQueuer:
                 serialized_ids = ", ".join([str(cid) for cid in company_ids])
                 logger.info(f"fetched company ids {serialized_ids}")
 
-                for c in chunk(company_ids, 35):
-                    encoded_ids = json.dumps(c, default=str).encode("utf-8")
-                    await q.enqueue(
-                        "ingest_postings",
-                        encoded_ids,
-                    )
+            for c in chunk(company_ids, 35):
+                encoded_ids = json.dumps(c, default=str).encode("utf-8")
+                await q.enqueue(
+                    "ingest_postings",
+                    encoded_ids,
+                )
 
-                    for _ in range(60 * 10):
-                        await asyncio.sleep(1)
+                for _ in range(60 * 10):
+                    await asyncio.sleep(1)
 
     return pgq
