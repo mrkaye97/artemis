@@ -4,9 +4,9 @@ import {
   BadgeDollarSign,
   Briefcase,
   Calendar,
-  Store,
   Bookmark,
   ArchiveX,
+  Building2,
 } from "lucide-react";
 import { Button } from "components/ui/button";
 import createLocationText from "common/location/postingLocation";
@@ -82,7 +82,7 @@ export function CompanyFavicon({
   companyName?: string;
 }) {
   if (!faviconKey) {
-    return <Store className="size-8" fill="currentColor" aria-hidden="true" />;
+    return <Building2 className="size-6" />;
   }
 
   const url = isDev
