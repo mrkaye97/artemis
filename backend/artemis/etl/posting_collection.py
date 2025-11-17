@@ -129,6 +129,7 @@ async def add_metadata_to_posting(
             maximum=metadata.salary_range.maximum,
         )
         if should_use_llm
+        and metadata.salary_range
         and metadata.salary_range.minimum
         and metadata.salary_range.maximum
         else posting.salary,

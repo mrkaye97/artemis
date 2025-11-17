@@ -1,13 +1,14 @@
 from datetime import datetime, timezone
-from typing import cast
+from typing import Any, cast
 from uuid import UUID
 
 from asyncpg.exceptions import UniqueViolationError
 from bs4 import BeautifulSoup
-from sqlalchemy import func, select, text, update
+from sqlalchemy import Result, func, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from artemis.common.asyncio import gather_max_concurrency
 from artemis.common.core import remove_non_alphas
 from artemis.crud.applications import list_application_status_by_posting_id
 from artemis.crud.companies import get_companies
@@ -213,15 +214,18 @@ async def _get_interacted_postings(
     query = base.limit(limit).offset(offset)
     count_query = select(func.count()).select_from(base.subquery())
 
-    postings = [
-        p
-        for p in (
-            await db.execute(
+    (pq, cq) = await gather_max_concurrency(
+        *[
+            db.execute(
                 query,
-            )
-        ).scalars()
-    ]
-    count = (await db.execute(count_query)).scalar_one()
+            ),
+            db.execute(count_query),
+        ],
+        max_concurrency=2,
+    )
+
+    postings = [p for p in cast(Result[Any], pq).scalars()]
+    count = cast(int, cast(Result[Any], cq).scalar_one())
 
     return postings, count
 
@@ -360,28 +364,29 @@ async def _get_matched_postings(
         else None,
     }
 
-    postings = [
-        cast(models.Posting, p)
-        for p in (
-            await db.execute(
+    (pq, cq) = await gather_max_concurrency(
+        *[
+            db.execute(
                 text(
                     query,
                 ),
                 params,
-            )
-        ).all()
-    ]
-
-    count = cast(
-        int,
-        (
-            await db.execute(
+            ),
+            db.execute(
                 text(
                     count_query,
                 ),
                 params,
-            )
-        ).scalar_one(),
+            ),
+        ],
+        max_concurrency=2,
+    )
+
+    postings = [cast(Any, p) for p in pq.all()]
+
+    count = cast(
+        Any,
+        cq.scalar_one(),
     )
 
     return postings, count
