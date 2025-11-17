@@ -285,7 +285,7 @@ async def main() -> PgQueuer:
     pgq, q = await create_pgqueuer()
     tracer = get_tracer("artemis.worker")
 
-    @pgq.entrypoint("ingest_postings")
+    @pgq.entrypoint("ingest_postings", concurrency_limit=2)
     async def perform_ingestion(job: Job) -> None:
         logger.info("Ingesting postings...")
         with tracer.start_as_current_span("artemis.worker.perform_posting_ingestion"):
@@ -387,9 +387,6 @@ async def main() -> PgQueuer:
                     encoded_ids,
                 )
 
-                for _ in range(60 * 10):
-                    await asyncio.sleep(1)
-
     @pgq.entrypoint("dispatch_posting_ingestion")
     async def dispatch_posting_ingestion(job: Job) -> None:
         with tracer.start_as_current_span(
@@ -407,8 +404,5 @@ async def main() -> PgQueuer:
                     "ingest_postings",
                     encoded_ids,
                 )
-
-                for _ in range(60 * 10):
-                    await asyncio.sleep(1)
 
     return pgq
