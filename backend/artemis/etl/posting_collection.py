@@ -8,7 +8,6 @@ from artemis.crud.cities import read_country_by_name
 from artemis.crud.preferences.employment_type import list_employment_types
 from artemis.crud.preferences.job_title import list_job_title_synonyms
 from artemis.crud.preferences.work_environment import list_work_environments
-from artemis.services.ats import infer_ats_from_name
 from artemis.services.location import infer_location
 from artemis.services.posting_parsing.core import parse_job_title
 from artemis.services.posting_parsing.employment_type import parse_employment_type
@@ -203,12 +202,7 @@ async def extract_postings_from_ats(
     if not company:
         return None
 
-    ats = infer_ats_from_name(ats_name=company.ats.value)
-
-    if not ats:
-        raise ValueError(f"Could not infer ATS from {company.ats} for {company.name}")
-
-    parsed_postings = await ats(api_url=company.ats_api_url).collect_postings()
+    parsed_postings = await company.ats.collect_postings()
 
     if not parsed_postings:
         return None

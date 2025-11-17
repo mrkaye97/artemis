@@ -69,7 +69,7 @@ def validate_backend_only_company(
 ) -> CompanyDoNotUseOnFrontEnd:
     return CompanyDoNotUseOnFrontEnd(
         name=db_company.name,
-        ats=db_company.ats_name,
+        ats_name=db_company.ats_name,
         site_url=db_company.site_url,
         ats_api_url=db_company.ats_api_url,
         board_url=db_company.board_url,
@@ -157,7 +157,7 @@ async def create_company(
     db_company = models.Company(
         name=company.name,
         ats_api_url=company.ats_api_url,
-        ats_name=company.ats.name,
+        ats_name=company.ats_name.name,
         site_url=company.site_url,
         description=company.description,
         board_url=company.board_url,

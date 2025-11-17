@@ -141,16 +141,18 @@ async def upload_favicon_to_s3(content: bytes, company_id: UUID) -> ObjectKey:
 async def ingest_company(
     db: AsyncSession, raw_company: RawCompanyToIngest
 ) -> CompanyDoNotUseOnFrontEnd:
-    ats_cls = infer_ats_from_name(ats_name=raw_company.ats.value)
+    ats_cls = infer_ats_from_name(ats_name=raw_company.ats_name.value)
 
     if not ats_cls:
         raise ValueError(
-            f"Could not infer ATS from {raw_company.ats} for {raw_company.name}"
+            f"Could not infer ATS from {raw_company.ats_name} for {raw_company.name}"
         )
 
     ats = ats_cls(api_url=raw_company.ats_api_url)
 
-    existing_company = await get_company_by_ats_api_url(db=db, ats_api_url=ats.api_url)
+    existing_company = await get_company_by_ats_api_url(
+        db=db, ats_api_url=raw_company.ats_api_url
+    )
 
     if existing_company:
         return existing_company
@@ -168,7 +170,7 @@ async def ingest_company(
         db=db,
         company=CompanyCreate(
             name=raw_company.name,
-            ats=raw_company.ats,
+            ats_name=raw_company.ats_name,
             site_url=raw_company.site_url,
             ats_api_url=raw_company.ats_api_url,
             board_url=raw_company.board_url,

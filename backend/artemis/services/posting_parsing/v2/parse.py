@@ -23,7 +23,7 @@ class SalaryRange(BaseModel):
 
 class PostingMetadata(BaseModel):
     years_of_experience: int | None
-    salary_range: SalaryRange
+    salary_range: SalaryRange | None
     location: str | None
     work_environment: Literal["remote", "hybrid", "on site"] | None
     employment_type: Literal[

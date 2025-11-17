@@ -333,7 +333,7 @@ async def backfill_companies(
     to_ingest = [
         RawCompanyToIngest(
             name=row[0],
-            ats=row[1],
+            ats_name=row[1],
             site_url=row[2],
             ats_api_url=row[3],
             board_url=row[4],

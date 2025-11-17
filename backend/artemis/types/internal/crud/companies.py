@@ -1,5 +1,5 @@
 import re
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import urlparse
 from uuid import UUID
 
@@ -7,6 +7,9 @@ from pydantic import field_validator, model_validator
 
 from artemis.db.models import ATS
 from artemis.types.shared import BaseModel
+
+if TYPE_CHECKING:
+    from artemis.services.ats import ATS as ATSType
 
 
 class Company(BaseModel):
@@ -26,7 +29,7 @@ class Company(BaseModel):
 class RawCompanyToIngest(BaseModel):
     name: str
 
-    ats: ATS
+    ats_name: ATS
     site_url: str
 
     ats_api_url: str
@@ -120,6 +123,17 @@ class CompanyCreate(CompanyBase):
 
 class CompanyDoNotUseOnFrontEnd(CompanyBase):
     id: UUID
+
+    @property
+    def ats(self) -> "ATSType":
+        from artemis.services.ats import infer_ats_from_name
+
+        ats_type = infer_ats_from_name(self.ats_name.value)
+
+        if not ats_type:
+            raise ValueError(f"Could not infer ATS from name: {self.ats_name.value}")
+
+        return ats_type(self.ats_api_url)
 
 
 class CompanyUpdate(BaseModel):
