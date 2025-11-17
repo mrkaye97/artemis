@@ -12,6 +12,7 @@ from pgqueuer.models import Job, Schedule
 from pgqueuer.queries import Queries
 from sqlalchemy import String, and_, exists, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
+import asyncio
 
 from artemis.common.asyncio import gather_max_concurrency
 from artemis.common.core import chunk, remove_non_alphas
@@ -403,5 +404,8 @@ async def main() -> PgQueuer:
                         "ingest_postings",
                         encoded_ids,
                     )
+
+                    for _ in range(60 * 10):
+                        await asyncio.sleep(1)
 
     return pgq
