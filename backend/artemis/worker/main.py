@@ -370,7 +370,7 @@ async def main() -> PgQueuer:
 
                 await db.commit()
 
-    @pgq.schedule("dispatch_posting_ingestion_cron", "0 0 * * *")
+    @pgq.schedule("dispatch_posting_ingestion_cron", "13 2 * * *")
     async def dispatch_posting_ingestion_cron(schedule: Schedule) -> None:
         with tracer.start_as_current_span(
             "artemis.worker.dispatch_posting_ingestion_cron"

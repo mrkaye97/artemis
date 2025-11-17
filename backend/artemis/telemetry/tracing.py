@@ -7,11 +7,7 @@ from opentelemetry.sdk.trace.export import (
     SimpleSpanProcessor,
 )
 from opentelemetry.sdk.trace.sampling import TraceIdRatioBased
-from opentelemetry.trace import (
-    NoOpTracerProvider,
-    Tracer,
-    set_tracer_provider,
-)
+from opentelemetry.trace import NoOpTracerProvider, Tracer, set_tracer_provider
 
 from artemis.config import settings
 
