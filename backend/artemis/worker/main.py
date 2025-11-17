@@ -322,13 +322,14 @@ async def main() -> PgQueuer:
                 conn = await conn.execution_options(isolation_level="AUTOCOMMIT")
                 await conn.execute(text("VACUUM ANALYZE"))
 
-    @pgq.schedule("create_posting_partitions", "8 * * * *")
+    @pgq.schedule("create_posting_partitions", "11 * * * *")
     async def create_partitions(schedule: Schedule) -> None:
         with tracer.start_as_current_span("artemis.worker.create_posting_partitions"):
             next_monday = (
                 (
                     datetime.now(UTC)
-                    - timedelta(days=datetime.now(UTC).weekday() + timedelta(days=7))
+                    - timedelta(days=datetime.now(UTC).weekday())
+                    + timedelta(days=7)
                 )
                 .date()
                 .isoformat()
