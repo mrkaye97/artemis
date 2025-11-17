@@ -38,10 +38,10 @@ function isSinceOption(value: string): value is SinceOption {
 
 function parseSinceOption(value: string | null | undefined): SinceOption {
   if (value === null || value === undefined) {
-    return "all";
+    return "one_week";
   }
 
-  return isSinceOption(value) ? value : "all";
+  return isSinceOption(value) ? value : "one_week";
 }
 
 function isInteractionStatus(value: string): value is InteractionStatus {

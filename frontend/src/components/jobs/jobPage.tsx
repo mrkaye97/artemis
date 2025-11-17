@@ -172,7 +172,7 @@ export function JobsPageLoadingState() {
             options={sinceOptions}
             current={since}
             labelTransformer={sinceOptionToLabel}
-            fallbackValue="all"
+            fallbackValue="one_week"
             triggerLabel="Post date"
           />
         </div>
@@ -256,7 +256,7 @@ export function JobsPage({
               options={sinceOptions}
               current={since}
               labelTransformer={sinceOptionToLabel}
-              fallbackValue="all"
+              fallbackValue="one_week"
               triggerLabel="Post date"
             />
           </div>
