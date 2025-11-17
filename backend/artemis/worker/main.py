@@ -325,41 +325,44 @@ async def main() -> PgQueuer:
     @pgq.schedule("create_posting_partitions", "0 12 * * *")
     async def create_partitions(schedule: Schedule) -> None:
         with tracer.start_as_current_span("artemis.worker.create_posting_partitions"):
-            last_monday = (
-                (datetime.now(UTC) - timedelta(days=datetime.now(UTC).weekday()))
-                .date()
-                .isoformat()
-            )
             next_monday = (
                 (
                     datetime.now(UTC)
+                    - timedelta(days=datetime.now(UTC).weekday() + timedelta(days=7))
+                )
+                .date()
+                .isoformat()
+            )
+            two_weeks_from_monday = (
+                (
+                    datetime.now(UTC)
                     - timedelta(days=datetime.now(UTC).weekday())
-                    + timedelta(days=7)
+                    + timedelta(days=14)
                 )
                 .date()
                 .isoformat()
             )
 
             logger.info(
-                f"creating posting partition from {last_monday} to {next_monday}"
+                f"creating posting partition from {next_monday} to {two_weeks_from_monday}"
             )
 
             async with SessionManager() as db:
                 await db.execute(
                     text(
                         f"""
-                        CREATE TABLE IF NOT EXISTS posting_true_{last_monday.replace('-', '_')}
+                        CREATE TABLE IF NOT EXISTS posting_true_{next_monday.replace('-', '_')}
                             PARTITION OF posting_true
-                            FOR VALUES FROM ('{last_monday}') TO ('{next_monday}')
+                            FOR VALUES FROM ('{next_monday}') TO ('{two_weeks_from_monday}')
                         """
                     )
                 )
                 await db.execute(
                     text(
                         f"""
-                        CREATE TABLE IF NOT EXISTS posting_false_{last_monday.replace('-', '_')}
+                        CREATE TABLE IF NOT EXISTS posting_false_{next_monday.replace('-', '_')}
                             PARTITION OF posting_false
-                            FOR VALUES FROM ('{last_monday}') TO ('{next_monday}')
+                            FOR VALUES FROM ('{next_monday}') TO ('{two_weeks_from_monday}')
                         """
                     )
                 )
