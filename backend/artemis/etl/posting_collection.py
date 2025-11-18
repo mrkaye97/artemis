@@ -12,11 +12,6 @@ from artemis.services.location import infer_location
 from artemis.services.posting_parsing.core import parse_job_title
 from artemis.services.posting_parsing.employment_type import parse_employment_type
 from artemis.services.posting_parsing.salary import parse_salary
-from artemis.services.posting_parsing.v2.parse import (
-    PostingMetadata,
-    SalaryRange,
-    parse_posting,
-)
 from artemis.services.posting_parsing.work_environment import parse_work_environment
 from artemis.services.posting_parsing.years_of_experience import (
     parse_years_of_experience,
@@ -28,14 +23,7 @@ from artemis.types.internal.crud.preferences import (
     JobTitleSynonym,
     WorkEnvironment,
 )
-from artemis.types.internal.posting_parsing import (
-    EmploymentType as EmploymentTypeParser,
-)
 from artemis.types.internal.posting_parsing import JobPosting
-from artemis.types.internal.posting_parsing import Salary as SalaryParser
-from artemis.types.internal.posting_parsing import (
-    WorkEnvironment as WorkEnvironmentParser,
-)
 from artemis.types.shared import BaseModel
 
 
@@ -65,43 +53,10 @@ async def add_metadata_to_posting(
     if not job_title_synonym_id:
         return None
 
-    should_use_llm = (
-        location.country_id == (usa.id if usa else 0)
-        and job_title_synonym_id is not None
-    )
-
-    default_metadata = PostingMetadata(
-        years_of_experience=None,
-        salary_range=SalaryRange(minimum=None, maximum=None),
-        location=None,
-        work_environment=None,
-        employment_type=None,
-    )
-
-    metadata = (
-        (await parse_posting(posting) or default_metadata)
-        if should_use_llm
-        else default_metadata
-    )
-
-    if should_use_llm and not location.city_id:
-        location = await infer_location(
-            db,
-            city__freetext=metadata.location,
-            country__freetext=posting.country,
-        )
-
-    if not location.country_id or location.country_id != usa.id:
-        return None
-
     work_environment_id = await parse_work_environment(
         title=posting.text,
         posting_html_content=posting.content__html or "",
-        work_environment=WorkEnvironmentParser(
-            work_environment=metadata.work_environment
-        )
-        if should_use_llm and metadata.work_environment
-        else posting.work_environment,
+        work_environment=posting.work_environment,
         work_environment_options=work_environment_options,
         city=posting.city,
         link_href=posting.href,
@@ -113,9 +68,7 @@ async def add_metadata_to_posting(
     employment_type_id = await parse_employment_type(
         posting_html_content=posting.content__html or "",
         title=posting.text,
-        employment_type=EmploymentTypeParser(employment_type=metadata.employment_type)
-        if should_use_llm and metadata.employment_type
-        else posting.employment_type,
+        employment_type=posting.employment_type,
         employment_type_options=employment_type_options,
     )
 
@@ -124,24 +77,14 @@ async def add_metadata_to_posting(
 
     salary = await parse_salary(
         posting_html_content=posting.content__html or "",
-        salary=SalaryParser(
-            minimum=metadata.salary_range.minimum,
-            maximum=metadata.salary_range.maximum,
-        )
-        if should_use_llm
-        and metadata.salary_range
-        and metadata.salary_range.minimum
-        and metadata.salary_range.maximum
-        else posting.salary,
+        salary=posting.salary,
         link_href=posting.href,
     )
 
     years_of_experience = await parse_years_of_experience(
         posting_html_content=posting.content__html or "",
         link_href=posting.href,
-        years_of_experience=metadata.years_of_experience
-        if should_use_llm and metadata.years_of_experience
-        else posting.years_of_experience.years_of_experience,
+        years_of_experience=posting.years_of_experience.years_of_experience,
     )
 
     return PostingCreate(
@@ -173,8 +116,6 @@ async def prepare_postings_for_ingestion(
     job_title_synonym_options = await list_job_title_synonyms(db)
     employment_type_options = await list_employment_types(db)
 
-    ## N + 1 query could be here, maybe expunge will fix it
-    # db.expunge_all()
     return [
         x
         for parsed_posting in parsed_postings
