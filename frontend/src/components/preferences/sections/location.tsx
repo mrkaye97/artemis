@@ -163,6 +163,19 @@ export default function LocationPreferences() {
               },
               headers: createAuthHeader(),
             });
+
+            cities
+              .filter((c) => c.geo_subdivision_id === option.value)
+              .forEach((c) => {
+                if (selectedCityIds.includes(c.id)) {
+                  cityDelete.mutate({
+                    params: {
+                      path: { city_id: c.id },
+                    },
+                    headers: createAuthHeader(),
+                  });
+                }
+              });
           }}
           disabled={!selectedCountryId}
         />
