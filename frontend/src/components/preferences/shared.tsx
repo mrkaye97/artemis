@@ -48,7 +48,6 @@ export function PreferenceSkeleton({
 }
 
 type PreferenceSelectorToggleProps = {
-  key: string | number;
   label: string;
   handleChange: (isSelected: boolean) => void;
   pressed: boolean;
@@ -56,7 +55,6 @@ type PreferenceSelectorToggleProps = {
 };
 
 export function PreferenceSelectorToggle({
-  key,
   label,
   handleChange,
   pressed,
@@ -64,7 +62,6 @@ export function PreferenceSelectorToggle({
 }: PreferenceSelectorToggleProps) {
   return (
     <Toggle
-      key={key}
       disabled={disabled ?? false}
       pressed={pressed}
       onPressedChange={(event) => {

@@ -61,7 +61,7 @@ export function Autocomplete({
 
   return (
     <Popover>
-      <PopoverTrigger asChild disabled={disabled}>
+      <PopoverTrigger disabled={disabled}>
         <div className="min-h-12 w-full min-w-0">
           <Button
             id="trigger"
@@ -69,6 +69,7 @@ export function Autocomplete({
             variant="outlined"
             role="combobox"
             className="min-h-12 w-full px-4 text-content-primary hover:border-2 hover:border-border-input-selected data-[selected=true]:border-2 data-[selected=true]:border-border-input-selected data-[selected=true]:bg-surface-brand-100"
+            disabled={disabled}
           >
             <div className="flex min-w-0 flex-1 flex-row items-center gap-x-2">
               <p className="artemis-body2 shrink-0">{dropdownLabel}:</p>
