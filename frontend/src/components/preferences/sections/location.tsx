@@ -108,7 +108,14 @@ export default function LocationPreferences() {
     <PreferenceContainer sectionTitle="Job Location">
       <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
         <Autocomplete
-          options={countries.map((c) => ({ label: c.name, value: c.id }))}
+          options={countries
+            .map((c) => ({ label: c.name, value: c.id }))
+            .sort((a, b) => {
+              if (selectedCountryId === a.value) return -1;
+              if (selectedCountryId === b.value) return 1;
+
+              return a.label.localeCompare(b.label);
+            })}
           selectedOptions={
             selectedCountryId
               ? [
@@ -144,7 +151,20 @@ export default function LocationPreferences() {
           }}
         />
         <Autocomplete
-          options={geoSubdivisions.map((g) => ({ label: g.name, value: g.id }))}
+          options={geoSubdivisions
+            .map((g) => ({ label: g.name, value: g.id }))
+            .sort((a, b) => {
+              if (
+                selectedGeoSubdivisionIds.includes(a.value) &&
+                selectedGeoSubdivisionIds.includes(b.value)
+              ) {
+                return a.label.localeCompare(b.label);
+              }
+              if (selectedGeoSubdivisionIds.includes(a.value)) return -1;
+              if (selectedGeoSubdivisionIds.includes(b.value)) return 1;
+
+              return a.label.localeCompare(b.label);
+            })}
           selectedOptions={selectedGeoSubdivisions}
           dropdownLabel="State"
           handleRenderOption={(option) =>
@@ -180,7 +200,20 @@ export default function LocationPreferences() {
           disabled={!selectedCountryId}
         />
         <Autocomplete
-          options={cities.map((c) => ({ label: c.name, value: c.id }))}
+          options={cities
+            .map((c) => ({ label: c.name, value: c.id }))
+            .sort((a, b) => {
+              if (
+                selectedCityIds.includes(a.value) &&
+                selectedCityIds.includes(b.value)
+              ) {
+                return a.label.localeCompare(b.label);
+              }
+              if (selectedCityIds.includes(a.value)) return -1;
+              if (selectedCityIds.includes(b.value)) return 1;
+
+              return a.label.localeCompare(b.label);
+            })}
           selectedOptions={selectedCities}
           dropdownLabel="City"
           handleRenderOption={(option) =>
