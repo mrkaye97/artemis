@@ -15,23 +15,6 @@ services:
       timeout: 10s
       retries: 5
 
-  db-init:
-    image: artemis:latest
-    env_file:
-      - backend/.env
-    depends_on:
-      db:
-        condition: service_healthy
-    restart: no
-    entrypoint:
-      [
-        "bash",
-        "-c",
-        "pgq --pg-dsn=postgresql://postgres:postgres@db:5432/artemis verify --expect present || pgq install",
-      ]
-    volumes:
-      - ./backend/artemis:/opt/backend/artemis
-
   minio:
     image: minio/minio:latest
     environment:

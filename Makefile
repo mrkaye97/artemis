@@ -60,7 +60,7 @@ setup:
 	fi
 	@echo ""
 	@echo "==> Installing backend dependencies..."
-	cd backend && poetry install
+	cd backend && poetry install --all-extras --no-root
 	@echo "✓ Backend dependencies installed"
 	@echo ""
 	@echo "==> Installing frontend dependencies..."
@@ -159,7 +159,7 @@ run:
 	echo "" && \
 	echo "Press Ctrl+C to shut down" && \
 	echo "" && \
-	(cd backend && poetry run fastapi dev --host=0.0.0.0 --port=8000 artemis/main.py) & \
+	(cd backend && poetry run pgq --pg-dsn=postgresql://postgres:postgres@localhost:5442/artemis verify --expect present || poetry run pgq --pg-dsn=postgresql://postgres:postgres@localhost:5442/artemis install && poetry run fastapi dev --host=0.0.0.0 --port=8000 artemis/main.py) & \
 	(cd frontend && pnpm dev --port 3000) & \
 	wait
 
