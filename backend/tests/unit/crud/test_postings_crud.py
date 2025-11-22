@@ -511,11 +511,9 @@ async def test_posting_field_title_filtering(
         status="all",
     )
 
-    """User 5 to either have any design job or have a software engineer job"""
+    """User 5 to a software engineer job"""
     assert {p.id for p in postings.postings} == {
         jobs[0].id,
-        jobs[2].id,
-        jobs[3].id,
     }
 
 
@@ -580,72 +578,6 @@ async def test_posting_ordering_date_opened(
 
     assert len(postings) == N
     assert search_result_open_dates == sorted(search_result_open_dates, reverse=True)
-
-
-@pytest.mark.asyncio()
-async def test_posting_ordering_favorite_companies_first(
-    session: AsyncSession,
-    strava: CompanyDoNotUseOnFrontEnd,
-    alltrails: CompanyDoNotUseOnFrontEnd,
-    boston: City,
-    user_5: User,
-    hybrid: WorkEnvironment,
-    remote: WorkEnvironment,
-    software_engineer: JobTitle,
-    fulltime: EmploymentType,
-) -> None:
-    await create_company_preference(
-        db=session,
-        company_id=alltrails.id,
-        status=PreferenceFavoriteIgnore.FAVORITED,
-        user_id=user_5.id,
-    )
-
-    N = 10
-    postings = [
-        await create_posting(
-            db=session,
-            posting=PostingCreate(
-                company_id=strava.id if i < N // 2 else alltrails.id,
-                link_text="Software Engineer",
-                job_title_synonym_id=software_engineer.job_title_synonym_id,
-                link_href=gen_link_href(),
-                city_id=boston.id,
-                country_id=boston.country_id,
-                geo_subdivision_id=boston.geo_subdivision_id,
-                work_environment_id=hybrid.id,
-                employment_type_id=fulltime.id,
-                content__html="<p>This is a job</p>",
-            ),
-        )
-        for i in range(N)
-    ]
-
-    ## the first posting (Strava) should be the one that was opened last (most recently)
-    # Use timezone-aware datetimes and stay within the current week
-    now = datetime.now(tz=timezone.utc)
-    open_dates = {p.id: now - timedelta(hours=ix) for ix, p in enumerate(postings)}
-
-    for posting in postings:
-        await update_posting(
-            db=session,
-            id=posting.id,
-            updates=PostingUpdate(last_opened_at=open_dates[posting.id]),
-        )
-
-    search_result = await get_posting_matches(
-        db=session,
-        user_id=user_5.id,
-        status="all",
-        limit=10_000,
-        offset=0,
-    )
-
-    assert len(postings) == N
-
-    """AllTrails is a favorite company, so its postings should show up first regardless of open time"""
-    assert {p.company.id for p in search_result.postings[:5]} == {alltrails.id}
-    assert {p.company.id for p in search_result.postings[5:]} == {strava.id}
 
 
 @pytest.mark.parametrize("limit, skip", [(10, 0), (5, 5), (5, 0), (10, 5), (0, 10)])

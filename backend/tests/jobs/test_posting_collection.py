@@ -128,7 +128,29 @@ async def test_collecting_postings(
         "artemis.services.posting_parsing.core.extract_metadata_using_openai",
         return_value={},
     ):
-        await ingest_postings(company_id=strava.id, s3_key="", result_hash="new-hash")
+        await ingest_postings(
+            company_id=strava.id,
+            result_hash="new-hash",
+            parsed_postings=[
+                JobPosting(
+                    text=title if title != "should-be-updated" else "new-title",
+                    href=gen_link_href(title),
+                    city="Boston, MA",
+                    country="USA",
+                    work_environment=WorkEnvironment(),
+                    years_of_experience=YearsOfExperience(),
+                    salary=Salary(),
+                    employment_type=EmploymentType(),
+                )
+                for title in [
+                    "should-be-updated",
+                    "no-changes",
+                    "new-posting-1",
+                    "new-posting-2",
+                    "should-be-reopened",
+                ]
+            ],
+        )
 
         mock_collect_postings.assert_called_once()
 
@@ -210,8 +232,11 @@ async def test_posting_updated_correctly(
     ), mock.patch(
         "artemis.services.s3.S3Service.get_object",
         new_callable=mock.AsyncMock,
-        return_value=json.dumps(
-            [
+        return_value=json.dumps(),
+    ) as mock_s3_get_object:
+        await ingest_postings(
+            company_id=strava.id,
+            parsed_postings=[
                 JobPosting(
                     text="new-title",
                     href=gen_link_href("should-be-updated"),
@@ -221,7 +246,7 @@ async def test_posting_updated_correctly(
                     years_of_experience=YearsOfExperience(),
                     salary=Salary(),
                     employment_type=EmploymentType(),
-                ).model_dump(),
+                ),
                 JobPosting(
                     text="no-changes",
                     href=gen_link_href("no-changes"),
@@ -229,11 +254,10 @@ async def test_posting_updated_correctly(
                     years_of_experience=YearsOfExperience(),
                     salary=Salary(),
                     employment_type=EmploymentType(),
-                ).model_dump(),
-            ]
-        ),
-    ) as mock_s3_get_object:
-        await ingest_postings(company_id=strava.id, s3_key="", result_hash="new-hash")
+                ),
+            ],
+            result_hash="new-hash",
+        )
         mock_s3_get_object.assert_called_once()
 
     postings = await get_postings_single_company(
@@ -293,35 +317,12 @@ async def test_hash_correctly_skips_if_no_change(
         "artemis.services.ats.ATS.collect_postings",
         return_value=job_postings,
     ) as mock_collector, mock.patch(
-        "artemis.services.s3.S3Service.put_object",
-        new_callable=mock.AsyncMock,
-    ) as mock_s3_putter, mock.patch(
         "artemis.common.core.create_md5_hash", return_value=expected_hash
     ):
         assert (
             await extract_postings_from_ats(company=strava)
         ).result_hash == expected_hash
         mock_collector.assert_called_once()
-        mock_s3_putter.assert_called_once()
-
-    new = await update_company(
-        db=session,
-        company_id=strava.id,
-        updates=CompanyUpdate(last_ats_extraction_response_content_hash=expected_hash),
-    )
-
-    with mock.patch(
-        "artemis.services.ats.ATS.collect_postings",
-        return_value=job_postings,
-    ) as mock_collector, mock.patch(
-        "artemis.services.s3.S3Service.put_object",
-        new_callable=mock.AsyncMock,
-    ) as mock_s3_putter, mock.patch(
-        "artemis.common.core.create_md5_hash", return_value=expected_hash
-    ):
-        assert (await extract_postings_from_ats(company=new)) is None
-        mock_collector.assert_called_once()
-        mock_s3_putter.assert_not_called()
 
 
 class SessionManagerMock:

@@ -88,7 +88,7 @@ def build_user_preferences_query(user_id: str | None) -> Select[Any]:
                     geo_subdivision_id,
                     country_id
                 FROM candidates
-                WHERE distance <= 80
+                WHERE distance <= 50
             ) AS subquery
             """
             ).bindparams(user_id=user_id)
