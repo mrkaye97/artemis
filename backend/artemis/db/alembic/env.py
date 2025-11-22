@@ -1,3 +1,4 @@
+import re
 from logging.config import fileConfig
 
 from alembic import context
@@ -25,21 +26,9 @@ def include_object(object, name, type_, reflected, compare_to):
     if "posting_false" in name:
         return False
 
-    if (
-        "application_posting_id_posting_is_open_posting_last_opened_fk" in name
-        and name[-4:-1] == "fk_"
-    ):
-        return False
-    if (
-        "application_posting_id_posting_is_open_posting_last_opened_fk" in name
-        and name[-5:-1] == "fkey"
-    ):
-        last_char = name[-1]
-        try:
-            int(last_char)
+    if name and "application_posting_id_posting_is_open_posting_last_open" in name:
+        if re.search(r"fk(?:ey)?\d+$", name):
             return False
-        except ValueError:
-            pass
 
     if (
         type_ == "column"
