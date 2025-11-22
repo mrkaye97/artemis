@@ -37,6 +37,7 @@ from artemis.db.models import (
 from artemis.types.internal.crud.companies import CompanyDoNotUseOnFrontEnd
 from artemis.types.internal.crud.postings import PostingCreate, PostingUpdate
 from artemis.types.internal.crud.preferences import UserPreferencesSchema
+from artemis.types.internal.crud.auth import UserRegistration
 
 
 @pytest_asyncio.fixture
@@ -50,10 +51,9 @@ async def user_1(
 ) -> User:
     user = await create_user(
         db=session,
-        first_name="foo",
-        email="foo",
-        email_frequency_days=7,
-        propelauth_user_id=str(uuid4()),
+        registration=UserRegistration(
+            first_name="foo", email="foo", password="password123"
+        ),
     )
 
     await create_job_title_preference(
@@ -81,10 +81,9 @@ async def user_2(
 ) -> User:
     user = await create_user(
         db=session,
-        first_name="bar",
-        email="bar",
-        email_frequency_days=7,
-        propelauth_user_id=str(uuid4()),
+        registration=UserRegistration(
+            first_name="bar", email="bar", password="password123"
+        ),
     )
 
     await create_country_preference(db=session, user_id=user.id, country_id=usa.id)
@@ -104,10 +103,9 @@ async def user_3(
 ) -> User:
     user = await create_user(
         db=session,
-        first_name="baz",
-        email="baz",
-        email_frequency_days=7,
-        propelauth_user_id=str(uuid4()),
+        registration=UserRegistration(
+            first_name="baz", email="baz", password="password123"
+        ),
     )
 
     await create_country_preference(db=session, user_id=user.id, country_id=usa.id)
@@ -134,10 +132,9 @@ async def user_4(
 ) -> User:
     user = await create_user(
         db=session,
-        first_name="qux",
-        email="qux",
-        email_frequency_days=7,
-        propelauth_user_id=str(uuid4()),
+        registration=UserRegistration(
+            first_name="qux", email="qux", password="password123"
+        ),
     )
 
     await create_country_preference(db=session, user_id=user.id, country_id=usa.id)
@@ -185,10 +182,9 @@ async def user_6(
 ) -> User:
     user = await create_user(
         db=session,
-        first_name="qux",
-        email="user6",
-        email_frequency_days=7,
-        propelauth_user_id=str(uuid4()),
+        registration=UserRegistration(
+            first_name="qux", email="user6", password="password123"
+        ),
     )
 
     await create_country_preference(db=session, user_id=user.id, country_id=usa.id)
@@ -237,10 +233,9 @@ async def user_5(
 ) -> User:
     user = await create_user(
         db=session,
-        first_name="qux",
-        email="qux",
-        email_frequency_days=7,
-        propelauth_user_id=str(uuid4()),
+        registration=UserRegistration(
+            first_name="qux", email="qux", password="password123"
+        ),
     )
 
     await create_country_preference(db=session, user_id=user.id, country_id=usa.id)

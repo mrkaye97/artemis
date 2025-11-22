@@ -214,14 +214,6 @@ async def seed(session: AsyncSession) -> None:
     await create_city(
         session=session,
         city="London",
-        country="United Kingdom",
-        iso2="UK",
-        iso3="GBR",
-        admin_name="London, City of",
-    )
-    await create_city(
-        session=session,
-        city="London",
         country="Canada",
         iso2="CA",
         iso3="CAN",

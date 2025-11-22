@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from artemis.crud.companies import create_company
 from artemis.types.client.response import Company
 from artemis.types.internal.crud.companies import CompanyCreate
+from artemis.db.models import ATS
 
 
 @pytest.mark.asyncio()
@@ -20,7 +21,7 @@ async def test_getting_companies_returns_correct_keys(
                 name=name,
                 ats_api_url=f"https://boards-api.greenhouse.io/v1/boards/{name}/jobs",
                 site_url=f"https://example-{name}.com",
-                ats_name="Greenhouse",
+                ats_name=ATS.GREENHOUSE,
                 board_url="https://boards.greenhouse.io/foo" + name,
                 description="foobar",
                 staging_area_id=3,

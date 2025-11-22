@@ -1,6 +1,7 @@
 import pytest
 
 from artemis.types.internal.crud.companies import CompanyCreate
+from artemis.db.models import ATS
 
 
 @pytest.mark.parametrize(
@@ -13,24 +14,11 @@ from artemis.types.internal.crud.companies import CompanyCreate
 )
 @pytest.mark.asyncio()
 async def test_company_create_validation(site_url: str) -> None:
-    with pytest.raises(
-        ValueError, match="ATS name must be one of the available ATS systems"
-    ):
-        CompanyCreate(
-            name="Foo Bar",
-            ats_api_url="https://boards-api.greenhouse.io/v1/boards/foo/jobs",
-            site_url="https://example.com",
-            ats_name="Foo Bar",
-            board_url="https://boards.greenhouse.io/foo",
-            description="foobar",
-            staging_area_id=4,
-        )
-
     company = CompanyCreate(
         name="Foo Bar",
         ats_api_url="https://boards-api.greenhouse.io/v1/boards/foo/jobs",
         site_url=site_url,
-        ats_name="Greenhouse",
+        ats_name=ATS.GREENHOUSE,
         board_url="https://boards.greenhouse.io/foo",
         description="foobar",
         staging_area_id=5,
@@ -39,7 +27,7 @@ async def test_company_create_validation(site_url: str) -> None:
     assert company.name == "Foo Bar"
     assert company.ats_api_url == "https://boards-api.greenhouse.io/v1/boards/foo/jobs"
     assert company.site_url == "https://example.com"
-    assert company.ats_name == "Greenhouse"
+    assert company.ats_name == ATS.GREENHOUSE
 
 
 @pytest.mark.asyncio()
@@ -51,7 +39,7 @@ async def test_company_create_ats_url_validation() -> None:
         CompanyCreate(
             name="Foo Bar",
             site_url="https://example.com",
-            ats_name="Greenhouse",
+            ats_name=ATS.GREENHOUSE,
             ats_api_url="https://example.com",
             board_url="https://boards.greenhouse.io/foo",
             description="foobar",
@@ -62,7 +50,7 @@ async def test_company_create_ats_url_validation() -> None:
         CompanyCreate(
             name="Foo Bar",
             site_url="https://example.com",
-            ats_name="Greenhouse",
+            ats_name=ATS.GREENHOUSE,
             ats_api_url="https://boards-api.greenhouse.io/v1/boards/strava/jobs",
             board_url="https://boards.greenhouse.io/foo",
             description="foobar",

@@ -30,6 +30,7 @@ from artemis.db.models import (
     JobField,
     JobTitle,
     JobTitleSynonym,
+    ATS,
     WorkEnvironment,
 )
 from artemis.main import app
@@ -71,6 +72,18 @@ class PostgresContainer:
             revision,
         )
 
+    def downgrade(
+        self,
+        revision: str = "base",
+        **config_items: str,
+    ) -> None:
+        command.downgrade(
+            self.create_alembic_config(
+                **config_items,
+            ),
+            revision,
+        )
+
     def check(self) -> None:
         command.check(self.create_alembic_config())
 
@@ -104,11 +117,14 @@ def database() -> Generator[PostgresContainer, None, None]:
 
     Note: We rely on migrations to create the schema, including partitioned tables.
     create_all() doesn't work properly with partitioned tables, so we don't use it.
+    We use alembic downgrade/upgrade instead of drop_all for proper cleanup.
     """
     with PostgresContainer.create(database="artemis") as postgres:
+        postgres.downgrade()
         postgres.migrate()
 
         yield postgres
+        postgres.downgrade()
 
 
 @pytest_asyncio.fixture(scope="function")
@@ -289,7 +305,7 @@ async def strava(session: AsyncSession) -> Company:
             name="Strava",
             ats_api_url="https://boards-api.greenhouse.io/v1/boards/strava/jobs",
             site_url="https://strava.com",
-            ats_name="Greenhouse",
+            ats_name=ATS.GREENHOUSE,
             favicon_s3_key="foo/bar/baz.png",
             board_url="https://boards.greenhouse.io/foo",
             description="This is Strava!",
@@ -306,7 +322,7 @@ async def alltrails(session: AsyncSession) -> Company:
             name="AllTrails",
             ats_api_url="https://boards-api.greenhouse.io/v1/boards/alltrails/jobs",
             site_url="https://alltrails.com",
-            ats_name="Greenhouse",
+            ats_name=ATS.GREENHOUSE,
             description="Opt Outside",
             favicon_s3_key="foo/bar/alltrails.png",
             board_url="https://boards.greenhouse.io/alltrails",
