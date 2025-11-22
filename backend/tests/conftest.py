@@ -15,13 +15,14 @@ from sqlalchemy.orm import Session
 from testcontainers.postgres import PostgresContainer as _PostgresContainer
 
 from artemis.common.dependencies import authenticate
-from artemis.db.database import get_db
 from artemis.crud.cities import create_city, create_country, create_geo_subdivision
 from artemis.crud.companies import create_company
 from artemis.crud.preferences.employment_type import create_employment_type
 from artemis.crud.preferences.job_title import create_job_title
 from artemis.crud.preferences.work_environment import create_work_environment
+from artemis.db.database import get_db
 from artemis.db.models import (
+    ATS,
     City,
     Company,
     Country,
@@ -30,7 +31,6 @@ from artemis.db.models import (
     JobField,
     JobTitle,
     JobTitleSynonym,
-    ATS,
     WorkEnvironment,
 )
 from artemis.main import app

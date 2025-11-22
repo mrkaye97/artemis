@@ -3,9 +3,9 @@ from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from artemis.crud.companies import create_company
+from artemis.db.models import ATS
 from artemis.types.client.response import Company
 from artemis.types.internal.crud.companies import CompanyCreate
-from artemis.db.models import ATS
 
 
 @pytest.mark.asyncio()

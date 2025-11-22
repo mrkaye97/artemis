@@ -35,10 +35,10 @@ from artemis.db.models import (
     User,
     WorkEnvironment,
 )
+from artemis.types.internal.crud.auth import UserRegistration
 from artemis.types.internal.crud.companies import CompanyDoNotUseOnFrontEnd
 from artemis.types.internal.crud.postings import PostingCreate, PostingUpdate
 from artemis.types.internal.crud.preferences import UserPreferencesSchema
-from artemis.types.internal.crud.auth import UserRegistration
 
 
 @pytest_asyncio.fixture

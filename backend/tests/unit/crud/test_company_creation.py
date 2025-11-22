@@ -1,7 +1,7 @@
 import pytest
 
-from artemis.types.internal.crud.companies import CompanyCreate
 from artemis.db.models import ATS
+from artemis.types.internal.crud.companies import CompanyCreate
 
 
 @pytest.mark.parametrize(

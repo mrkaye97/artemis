@@ -18,6 +18,29 @@ target_metadata = Base.metadata
 def include_object(object, name, type_, reflected, compare_to):
     if "pgqueuer" in name:
         return False
+
+    if "posting_true" in name:
+        return False
+
+    if "posting_false" in name:
+        return False
+
+    if (
+        "application_posting_id_posting_is_open_posting_last_opened_fk" in name
+        and name[-4:-1] == "fk_"
+    ):
+        return False
+    if (
+        "application_posting_id_posting_is_open_posting_last_opened_fk" in name
+        and name[-5:-1] == "fkey"
+    ):
+        last_char = name[-1]
+        try:
+            int(last_char)
+            return False
+        except ValueError:
+            pass
+
     if (
         type_ == "column"
         and not reflected
