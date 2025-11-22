@@ -14,6 +14,7 @@ from artemis.crud.postings import (
     update_posting,
 )
 from artemis.crud.preferences.companies import create_company_preference
+from artemis.crud.preferences.employment_type import create_employment_type_preference
 from artemis.crud.preferences.job_title import create_job_title_preference
 from artemis.crud.preferences.location import (
     create_city_preference,
@@ -45,9 +46,11 @@ async def user_1(
     session: AsyncSession,
     usa: Country,
     massachusetts: GeoSubdivision,
-    nyc: City,
+    new_york_state: GeoSubdivision,
     boston: City,
     software_engineer: JobTitle,
+    fulltime: EmploymentType,
+    hybrid: WorkEnvironment,
 ) -> User:
     user = await create_user(
         db=session,
@@ -67,17 +70,30 @@ async def user_1(
     )
 
     await create_geo_subdivision_preference(
-        db=session, user_id=user.id, geo_subdivision_id=nyc.id
+        db=session, user_id=user.id, geo_subdivision_id=new_york_state.id
     )
 
     await create_city_preference(db=session, user_id=user.id, city_id=boston.id)
+
+    await create_employment_type_preference(
+        db=session, user_id=user.id, employment_type_id=fulltime.id
+    )
+
+    await create_work_environment_preference(
+        db=session, user_id=user.id, work_environment_id=hybrid.id
+    )
 
     return user
 
 
 @pytest_asyncio.fixture
 async def user_2(
-    session: AsyncSession, usa: Country, massachusetts: GeoSubdivision, boston: City
+    session: AsyncSession,
+    usa: Country,
+    massachusetts: GeoSubdivision,
+    boston: City,
+    fulltime: EmploymentType,
+    hybrid: WorkEnvironment,
 ) -> User:
     user = await create_user(
         db=session,
@@ -94,12 +110,25 @@ async def user_2(
 
     await create_city_preference(db=session, user_id=user.id, city_id=boston.id)
 
+    await create_employment_type_preference(
+        db=session, user_id=user.id, employment_type_id=fulltime.id
+    )
+
+    await create_work_environment_preference(
+        db=session, user_id=user.id, work_environment_id=hybrid.id
+    )
+
     return user
 
 
 @pytest_asyncio.fixture
 async def user_3(
-    session: AsyncSession, usa: Country, massachusetts: GeoSubdivision
+    session: AsyncSession,
+    usa: Country,
+    massachusetts: GeoSubdivision,
+    software_engineer: JobTitle,
+    fulltime: EmploymentType,
+    hybrid: WorkEnvironment,
 ) -> User:
     user = await create_user(
         db=session,
@@ -112,6 +141,18 @@ async def user_3(
 
     await create_geo_subdivision_preference(
         db=session, user_id=user.id, geo_subdivision_id=massachusetts.id
+    )
+
+    await create_job_title_preference(
+        db=session, user_id=user.id, job_title_id=software_engineer.job_title_id
+    )
+
+    await create_employment_type_preference(
+        db=session, user_id=user.id, employment_type_id=fulltime.id
+    )
+
+    await create_work_environment_preference(
+        db=session, user_id=user.id, work_environment_id=hybrid.id
     )
 
     return user
@@ -128,7 +169,7 @@ async def user_4(
     onsite: WorkEnvironment,
     hybrid: WorkEnvironment,
     software_engineer: JobTitle,
-    design_ux: JobField,
+    fulltime: EmploymentType,
 ) -> User:
     user = await create_user(
         db=session,
@@ -163,6 +204,10 @@ async def user_4(
         db=session, user_id=user.id, job_title_id=software_engineer.job_title_id
     )
 
+    await create_employment_type_preference(
+        db=session, user_id=user.id, employment_type_id=fulltime.id
+    )
+
     return user
 
 
@@ -178,7 +223,7 @@ async def user_6(
     onsite: WorkEnvironment,
     hybrid: WorkEnvironment,
     software_engineer: JobTitle,
-    design_ux: JobField,
+    fulltime: EmploymentType,
 ) -> User:
     user = await create_user(
         db=session,
@@ -215,6 +260,10 @@ async def user_6(
         db=session, user_id=user.id, job_title_id=software_engineer.job_title_id
     )
 
+    await create_employment_type_preference(
+        db=session, user_id=user.id, employment_type_id=fulltime.id
+    )
+
     return user
 
 
@@ -222,19 +271,15 @@ async def user_6(
 async def user_5(
     session: AsyncSession,
     usa: Country,
-    massachusetts: GeoSubdivision,
-    new_york_state: GeoSubdivision,
     boston: City,
-    remote: WorkEnvironment,
-    onsite: WorkEnvironment,
     hybrid: WorkEnvironment,
     software_engineer: JobTitle,
-    design_ux: JobField,
+    fulltime: EmploymentType,
 ) -> User:
     user = await create_user(
         db=session,
         registration=UserRegistration(
-            first_name="qux", email="qux", password="password123"
+            first_name="qux", email="user5", password="password123"
         ),
     )
 
@@ -244,6 +289,14 @@ async def user_5(
 
     await create_job_title_preference(
         db=session, user_id=user.id, job_title_id=software_engineer.job_title_id
+    )
+
+    await create_employment_type_preference(
+        db=session, user_id=user.id, employment_type_id=fulltime.id
+    )
+
+    await create_work_environment_preference(
+        db=session, user_id=user.id, work_environment_id=hybrid.id
     )
 
     return user
@@ -438,6 +491,7 @@ async def test_posting_field_title_filtering(
                 country_id=boston.country_id,
                 geo_subdivision_id=boston.geo_subdivision_id,
                 work_environment_id=hybrid.id,
+                employment_type_id=fulltime.id,
                 content__html="<p>This is a job</p>",
             ),
         )
@@ -478,6 +532,7 @@ async def test_posting_ordering_date_opened(
     hybrid: WorkEnvironment,
     remote: WorkEnvironment,
     software_engineer: JobTitle,
+    fulltime: EmploymentType,
     method: str,
 ) -> None:
     N = 10
@@ -492,6 +547,7 @@ async def test_posting_ordering_date_opened(
                 country_id=boston.country_id,
                 geo_subdivision_id=boston.geo_subdivision_id,
                 work_environment_id=hybrid.id,
+                employment_type_id=fulltime.id,
                 content__html="<p>This is a job</p>",
             ),
         )
@@ -536,6 +592,7 @@ async def test_posting_ordering_favorite_companies_first(
     hybrid: WorkEnvironment,
     remote: WorkEnvironment,
     software_engineer: JobTitle,
+    fulltime: EmploymentType,
 ) -> None:
     await create_company_preference(
         db=session,
@@ -557,6 +614,7 @@ async def test_posting_ordering_favorite_companies_first(
                 country_id=boston.country_id,
                 geo_subdivision_id=boston.geo_subdivision_id,
                 work_environment_id=hybrid.id,
+                employment_type_id=fulltime.id,
                 content__html="<p>This is a job</p>",
             ),
         )
@@ -599,6 +657,7 @@ async def test_get_postings_single_company(
     boston: City,
     hybrid: WorkEnvironment,
     software_engineer: JobTitle,
+    fulltime: EmploymentType,
     limit: int,
     skip: int,
 ) -> None:
@@ -615,6 +674,7 @@ async def test_get_postings_single_company(
                 country_id=boston.country_id,
                 geo_subdivision_id=boston.geo_subdivision_id,
                 work_environment_id=hybrid.id,
+                employment_type_id=fulltime.id,
                 content__html="<p>This is a job</p>",
             ),
         )

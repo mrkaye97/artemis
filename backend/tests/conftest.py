@@ -14,8 +14,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.orm import Session
 from testcontainers.postgres import PostgresContainer as _PostgresContainer
 
-from artemis.common.dependencies import Session as SessionDependency
-from artemis.common.dependencies import User
+from artemis.common.dependencies import authenticate
+from artemis.db.database import get_db
 from artemis.crud.cities import create_city, create_country, create_geo_subdivision
 from artemis.crud.companies import create_company
 from artemis.crud.preferences.employment_type import create_employment_type
@@ -161,13 +161,13 @@ async def client(session: AsyncSession) -> AsyncGenerator[TestClient, None]:
     async def override_get_db() -> AsyncGenerator[Session, None]:
         yield session
 
-    app.dependency_overrides[SessionDependency] = override_get_db
-    app.dependency_overrides[User] = None
+    app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[authenticate] = lambda: None
 
     yield AsyncClient(transport=ASGITransport(app=app), base_url="http://test")
 
-    del app.dependency_overrides[SessionDependency]
-    del app.dependency_overrides[User]
+    del app.dependency_overrides[get_db]
+    del app.dependency_overrides[authenticate]
 
 
 @pytest_asyncio.fixture()

@@ -53,6 +53,9 @@ async def seed(
     strava: Company,
     boston: City,
     session: AsyncSession,
+    fulltime,
+    hybrid,
+    software_engineer,
 ):
     for title in [
         "should-be-deleted",
@@ -72,6 +75,9 @@ async def seed(
                 country_id=boston.country_id,
                 geo_subdivision_id=boston.geo_subdivision_id,
                 is_open=title != "should-be-reopened",
+                work_environment_id=hybrid.id,
+                employment_type_id=fulltime.id,
+                job_title_synonym_id=software_engineer.job_title_synonym_id,
             ),
         )
 
