@@ -1,3 +1,7 @@
+import os
+
+os.environ["ENV"] = "TEST"
+
 from types import TracebackType
 from typing import Any, AsyncGenerator, Generator, Type
 

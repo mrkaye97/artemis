@@ -51,39 +51,26 @@ async def create_city(
     admin_name: str | None = None,
     population: int | None = None,
 ) -> City:
-    existing_countries = await read_all_countries(db=session)
-    existing_geo_subdivisions = await read_all_geo_subdivisions(db=session)
-
-    if country not in [c.name for c in existing_countries]:
+    existing_country = await read_country_by_name(db=session, name=country)
+    if existing_country:
+        db_country = existing_country
+    else:
         db_country = await create_country(
             session=session, name=country, iso2=iso2, iso3=iso3
         )
-    else:
-        db_country = await read_country_by_name(db=session, name=country)
 
     geo_subdivision_id = None
-    if (
-        admin_name not in [s.name for s in existing_geo_subdivisions]
-        and admin_name is not None
-    ):
-        _country = await read_country_by_name(db=session, name=country)
-
-        geo_subdivision_id = (
-            await create_geo_subdivision(
-                session=session, name=admin_name, country_id=_country.id
-            )
-        ).id
-
-    elif (
-        admin_name in [s.name for s in existing_geo_subdivisions]
-        and admin_name is not None
-    ):
-        subdivision = await read_geo_subdivision_by_country_and_name(
+    if admin_name is not None:
+        existing_subdiv = await read_geo_subdivision_by_country_and_name(
             db=session, country=country, name=admin_name
         )
-
-        if subdivision:
-            geo_subdivision_id = subdivision.id
+        if existing_subdiv:
+            geo_subdivision_id = existing_subdiv.id
+        else:
+            new_subdiv = await create_geo_subdivision(
+                session=session, name=admin_name, country_id=db_country.id
+            )
+            geo_subdivision_id = new_subdiv.id
 
     return await _create_city(
         db=session,
