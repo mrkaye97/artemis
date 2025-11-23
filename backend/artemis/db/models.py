@@ -6,7 +6,7 @@ from enum import Enum
 from typing import Any
 from uuid import UUID as PythonUUID
 
-from sqlalchemy import DDL, BigInteger, CheckConstraint
+from sqlalchemy import DDL, BigInteger, CheckConstraint, Computed
 from sqlalchemy import Enum as EnumColumn
 from sqlalchemy import (
     ForeignKey,
@@ -17,9 +17,8 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     event,
-    Computed,
 )
-from sqlalchemy.dialects.postgresql import UUID, TSVECTOR
+from sqlalchemy.dialects.postgresql import TSVECTOR, UUID
 from sqlalchemy.engine import Connection
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func

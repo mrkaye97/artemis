@@ -230,6 +230,22 @@ async def _get_interacted_postings(
     return postings, count
 
 
+def keywords_to_tsquery(keywords: list[str]) -> str | None:
+    if not keywords:
+        return None
+
+    cleaned = [
+        kw.strip().replace("'", "''").replace("&", "").replace("|", "").replace("!", "")
+        for kw in keywords
+        if kw.strip()
+    ]
+
+    if not cleaned:
+        return None
+
+    return " | ".join(cleaned)
+
+
 @with_query_name_otel_attr
 async def _get_matched_postings(
     db: AsyncSession,
@@ -275,23 +291,12 @@ async def _get_matched_postings(
                 )
             )
             AND (
-                :favorited_keywords :: TEXT[] IS NULL
-                OR EXISTS (
-                    SELECT 1
-                    FROM UNNEST(:favorited_keywords :: TEXT[]) AS kw
-                    WHERE
-                        link_text ILIKE '%' || kw || '%'
-                        OR content__text ILIKE '%' || kw || '%'
-                )
+                :favorited_keywords_tsquery :: TEXT IS NULL
+                OR content_search_vector @@ to_tsquery('english', :favorited_keywords_tsquery)
             )
             AND (
-                :excluded_keywords :: TEXT[] IS NULL
-                OR NOT EXISTS (
-                    SELECT 1 FROM UNNEST(:excluded_keywords :: TEXT[]) AS kw
-                    WHERE
-                        link_text ILIKE '%' || kw || '%'
-                        OR content__text ILIKE '%' || kw || '%'
-                )
+                :excluded_keywords_tsquery :: TEXT IS NULL
+                OR NOT (content_search_vector @@ to_tsquery('english', :excluded_keywords_tsquery))
             )
             AND (
                 id NOT IN (SELECT UNNEST(:excluded_posting_ids :: UUID[]))
@@ -374,6 +379,10 @@ async def _get_matched_postings(
         "excluded_keywords": [word for word in user_preferences.penalize_words]
         if user_preferences.penalize_words
         else None,
+        "favorited_keywords_tsquery": keywords_to_tsquery(user_preferences.boost_words),
+        "excluded_keywords_tsquery": keywords_to_tsquery(
+            user_preferences.penalize_words
+        ),
     }
 
     (pq, cq) = await gather_max_concurrency(
