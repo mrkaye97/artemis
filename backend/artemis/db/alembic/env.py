@@ -56,7 +56,8 @@ def run_migrations_offline() -> None:
 
 def run_migrations_online() -> None:
     engine = create_engine(
-        config.get_main_option("sqlalchemy.url") or settings.database_url
+        config.get_main_option("sqlalchemy.url")
+        or settings.database_url.get_secret_value()
     )
 
     with engine.connect() as connection:

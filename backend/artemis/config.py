@@ -11,7 +11,9 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_access_token_expire_minutes: int = 60 * 24 * 7 * 52  ## 1 year
 
-    database_url: str = "postgres://user:password@host:port/dbname"
+    database_url: SecretStr = SecretStr(
+        "postgresql://postgres:postgres@localhost:5442/artemis"
+    )
 
     openai_api_key: SecretStr = SecretStr("your-api-key-change-this-in-production")
 

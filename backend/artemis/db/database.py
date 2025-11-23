@@ -19,7 +19,7 @@ from artemis.config import settings
 from artemis.db.sqlinstrumentor import SQLAlchemyInstrumentor
 from artemis.telemetry.tracing import provider
 
-driver, url = settings.database_url.split("://")
+driver, url = settings.database_url.get_secret_value().split("://")
 engine = create_async_engine(
     driver + "+asyncpg://" + url,
     pool_size=120,

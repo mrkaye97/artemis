@@ -274,7 +274,7 @@ async def fetch_company_ids_with_working_atses(db: AsyncSession) -> Sequence[UUI
 
 
 async def create_pgqueuer() -> tuple[PgQueuer, Queries]:
-    conn = await asyncpg.connect(settings.database_url)
+    conn = await asyncpg.connect(settings.database_url.get_secret_value())
     driver = AsyncpgDriver(conn)
     pgq = PgQueuer(driver)
     q = Queries(driver)
