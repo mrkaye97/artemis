@@ -11,9 +11,9 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_access_token_expire_minutes: int = 60 * 24 * 7 * 52  ## 1 year
 
-    database_url: str
+    database_url: str = "set-a-database-url-in-env"
 
-    openai_api_key: str
+    openai_api_key: str = ""
 
     s3_bucket: str = ""
     cdn_root_url: str = ""
