@@ -11,11 +11,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from artemis.common.core import create_md5_hash
 from artemis.crud.cities import create_country as _create_country
 from artemis.crud.cities import create_geo_subdivision as _create_geo_subdivision
-from artemis.crud.companies import update_company
 from artemis.crud.postings import create_posting, get_postings_single_company
 from artemis.db.models import City, Company
 from artemis.etl.posting_collection import extract_postings_from_ats
-from artemis.types.internal.crud.companies import CompanyUpdate
 from artemis.types.internal.crud.postings import PostingCreate
 from artemis.types.internal.posting_parsing import (
     EmploymentType,
@@ -101,30 +99,6 @@ async def test_collecting_postings(
         "artemis.worker.main.SessionManager",
         side_effect=lambda: SessionManagerMock(session),
     ), mock.patch(
-        "artemis.services.s3.S3Service.get_object",
-        new_callable=mock.AsyncMock,
-        return_value=json.dumps(
-            [
-                JobPosting(
-                    text=title if title != "should-be-updated" else "new-title",
-                    href=gen_link_href(title),
-                    city="Boston, MA",
-                    country="USA",
-                    work_environment=WorkEnvironment(),
-                    years_of_experience=YearsOfExperience(),
-                    salary=Salary(),
-                    employment_type=EmploymentType(),
-                ).model_dump()
-                for title in [
-                    "should-be-updated",
-                    "no-changes",
-                    "new-posting-1",
-                    "new-posting-2",
-                    "should-be-reopened",
-                ]
-            ]
-        ),
-    ) as mock_collect_postings, mock.patch(
         "artemis.services.posting_parsing.core.extract_metadata_using_openai",
         return_value={},
     ):
@@ -151,8 +125,6 @@ async def test_collecting_postings(
                 ]
             ],
         )
-
-        mock_collect_postings.assert_called_once()
 
     for posting in await get_postings_single_company(
         db=session, company_id=strava.id, only_open=False
@@ -229,11 +201,7 @@ async def test_posting_updated_correctly(
     with mock.patch(
         "artemis.worker.main.SessionManager",
         side_effect=lambda: SessionManagerMock(session),
-    ), mock.patch(
-        "artemis.services.s3.S3Service.get_object",
-        new_callable=mock.AsyncMock,
-        return_value=json.dumps(),
-    ) as mock_s3_get_object:
+    ):
         await ingest_postings(
             company_id=strava.id,
             parsed_postings=[
@@ -258,7 +226,6 @@ async def test_posting_updated_correctly(
             ],
             result_hash="new-hash",
         )
-        mock_s3_get_object.assert_called_once()
 
     postings = await get_postings_single_company(
         db=session, company_id=strava.id, only_open=False

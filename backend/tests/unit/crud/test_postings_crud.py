@@ -13,7 +13,6 @@ from artemis.crud.postings import (
     get_single_company_postings,
     update_posting,
 )
-from artemis.crud.preferences.companies import create_company_preference
 from artemis.crud.preferences.employment_type import create_employment_type_preference
 from artemis.crud.preferences.job_title import create_job_title_preference
 from artemis.crud.preferences.location import (
@@ -28,10 +27,8 @@ from artemis.db.models import (
     Country,
     EmploymentType,
     GeoSubdivision,
-    JobField,
     JobTitle,
     Posting,
-    PreferenceFavoriteIgnore,
     User,
     WorkEnvironment,
 )
@@ -53,7 +50,7 @@ async def user_1(
     hybrid: WorkEnvironment,
 ) -> User:
     user = await create_user(
-        db=session,
+        session,
         registration=UserRegistration(
             first_name="foo", email="foo", password="password123"
         ),
@@ -96,7 +93,7 @@ async def user_2(
     hybrid: WorkEnvironment,
 ) -> User:
     user = await create_user(
-        db=session,
+        session,
         registration=UserRegistration(
             first_name="bar", email="bar", password="password123"
         ),
@@ -131,7 +128,7 @@ async def user_3(
     hybrid: WorkEnvironment,
 ) -> User:
     user = await create_user(
-        db=session,
+        session,
         registration=UserRegistration(
             first_name="baz", email="baz", password="password123"
         ),
@@ -172,7 +169,7 @@ async def user_4(
     fulltime: EmploymentType,
 ) -> User:
     user = await create_user(
-        db=session,
+        session,
         registration=UserRegistration(
             first_name="qux", email="qux", password="password123"
         ),
@@ -226,7 +223,7 @@ async def user_6(
     fulltime: EmploymentType,
 ) -> User:
     user = await create_user(
-        db=session,
+        session,
         registration=UserRegistration(
             first_name="qux", email="user6", password="password123"
         ),
@@ -277,7 +274,7 @@ async def user_5(
     fulltime: EmploymentType,
 ) -> User:
     user = await create_user(
-        db=session,
+        session,
         registration=UserRegistration(
             first_name="qux", email="user5", password="password123"
         ),
@@ -363,7 +360,7 @@ async def test_location_filters(
     software_engineer: JobTitle,
     fulltime: EmploymentType,
 ) -> None:
-    jobs = [
+    jobs: list[Posting] = [
         await create_posting(
             db=session,
             posting=PostingCreate(
@@ -389,6 +386,10 @@ async def test_location_filters(
         offset=0,
         status="all",
     )
+
+    import asyncio
+
+    await asyncio.sleep(300)
 
     """User 1 wants to be either in New York (state) or Boston
     Since we look for cities within 50km of Boston, we should also see Cambridge,

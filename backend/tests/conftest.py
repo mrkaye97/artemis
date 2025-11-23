@@ -1,7 +1,3 @@
-import os
-
-os.environ["ENV"] = "TEST"
-
 from types import TracebackType
 from typing import Any, AsyncGenerator, Generator, Type
 
@@ -50,7 +46,7 @@ class PostgresContainer:
     def create(cls, database: str) -> "PostgresContainer":
         name = "postgres"
         container = _PostgresContainer(
-            image="pgvector/pgvector:pg14", dbname=database, username="postgres"
+            image="postgres:18", dbname=database, username="postgres"
         )
 
         return cls(name=name, container=container)

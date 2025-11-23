@@ -190,13 +190,16 @@ async def update_existing_postings(
             settings.env != "PROD"
             and posting_to_update.text != existing_posting.link_text
         ):
-            to_update = (
-                await prepare_postings_for_ingestion(
-                    db,
-                    parsed_postings=[posting_to_update],
-                    company_id=company_id,
-                )
-            )[0]
+            to_update_ls = await prepare_postings_for_ingestion(
+                db,
+                parsed_postings=[posting_to_update],
+                company_id=company_id,
+            )
+
+            if not to_update_ls:
+                continue
+
+            to_update = to_update_ls[0]
 
             ## For logging purposes, we want to remove the content__html field
             new_values = to_update.model_dump()

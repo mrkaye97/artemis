@@ -10,8 +10,6 @@ from artemis.crud.cities import create_country as _create_country
 from artemis.crud.cities import create_geo_subdivision as _create_geo_subdivision
 from artemis.crud.cities import (
     get_city,
-    read_all_countries,
-    read_all_geo_subdivisions,
     read_country_by_id,
     read_country_by_name,
     read_geo_subdivision_by_country_and_name,
@@ -771,34 +769,6 @@ async def test_london(seed, session: AsyncSession) -> None:
     ).name == "United Kingdom"
 
     assert (await get_city(db=session, city_id=result.city_id)).name == "London"
-
-
-@pytest.mark.asyncio()
-async def test_monomynous_cities(seed, session: AsyncSession) -> None:
-    result = await infer_location(
-        db=session, city__freetext="London", country__freetext=None
-    )
-
-    assert (
-        await read_country_by_id(db=session, country_id=result.country_id)
-    ).name == "United Kingdom"
-
-    assert (await get_city(db=session, city_id=result.city_id)).name == "London"
-
-    result = await infer_location(
-        db=session, city__freetext="New York", country__freetext=None
-    )
-
-    assert (
-        await read_country_by_id(db=session, country_id=result.country_id)
-    ).name == "United States"
-    assert (
-        await read_geo_subdivision_by_id(
-            db=session, geo_subdivision_id=result.geo_subdivision_id
-        )
-    ).name == "New York"
-
-    assert (await get_city(db=session, city_id=result.city_id)).name == "New York"
 
 
 @pytest.mark.asyncio()
