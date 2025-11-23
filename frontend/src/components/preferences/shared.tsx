@@ -1,11 +1,9 @@
 import { Toggle } from "components/ui/toggle";
 import { Skeleton } from "components/ui/skeleton";
-import { ReactNode, useState } from "react";
-import { Checkbox } from "components/ui/checkbox";
+import { ReactNode } from "react";
 import { Button } from "components/ui/button";
 import { EyeOff, Heart, X } from "lucide-react";
 import { UserPreferenceStatusEnum } from "hooks/api/preferences";
-import { ToggleGroup, ToggleGroupItem } from "components/ui/toggle-group";
 import { cn } from "utils";
 
 type PreferenceContainerProps = {
@@ -71,32 +69,6 @@ export function PreferenceSelectorToggle({
     >
       {label}
     </Toggle>
-  );
-}
-
-type CheckboxWithTextProps = {
-  text: string;
-  handleChange: (isSelected: boolean) => void;
-  isChecked: boolean;
-};
-
-export function CheckboxWithText({
-  text,
-  handleChange,
-  isChecked,
-}: CheckboxWithTextProps) {
-  return (
-    <div className="m-0 flex flex-row items-center gap-x-2 p-0">
-      <Checkbox
-        checked={isChecked}
-        onCheckedChange={(checked) => {
-          if (typeof checked !== "boolean") return;
-
-          handleChange(checked);
-        }}
-      />
-      <p>{text}</p>
-    </div>
   );
 }
 
@@ -214,56 +186,5 @@ export function NoStatuses({
 }) {
   return (
     <p className="artemis-body2 text-content-secondary">{`No ${status.toLowerCase()} ${label.toLowerCase()}`}</p>
-  );
-}
-
-type ToggleGroupExampleProps<T> = {
-  options: T[];
-  defaultSelection: T;
-  onValueChange: (value: T) => void;
-  disabled?: boolean;
-};
-
-export function ToggleOptionButtons<T extends string>({
-  options,
-  defaultSelection,
-  onValueChange,
-  disabled,
-}: ToggleGroupExampleProps<T>) {
-  const [selected, setSelected] = useState<T>(defaultSelection);
-
-  return (
-    <ToggleGroup
-      type="single"
-      value={selected}
-      onValueChange={(value) => {
-        setSelected(value as T);
-        onValueChange(value as T);
-      }}
-      className="flex gap-x-0"
-      disabled={disabled || false}
-    >
-      {options.map((option, index) => (
-        <ToggleGroupItem
-          key={option}
-          value={option}
-          className={cn([
-            "px-4",
-            "py-2",
-            "h-full",
-            selected === option
-              ? "border-2 border-brand-primary bg-surface-brand-100"
-              : "bg-background border border-gray-500",
-            index === 0
-              ? "rounded-l-lg rounded-r-none"
-              : index === options.length - 1
-                ? "rounded-l-none rounded-r-lg"
-                : "",
-          ])}
-        >
-          {option}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
   );
 }

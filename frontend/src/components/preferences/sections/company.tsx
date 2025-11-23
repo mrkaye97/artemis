@@ -12,7 +12,6 @@ import {
 } from "hooks/api/preferences";
 import { components } from "types/schema";
 import { CompanyFavicon } from "components/jobs/postingCard";
-import { Link } from "@tanstack/react-router";
 import { Popover, PopoverContent, PopoverTrigger } from "components/ui/popover";
 import { useDebounce } from "@uidotdev/usehooks";
 import { Button } from "components/ui/button";
@@ -73,7 +72,6 @@ const CompanyPreferenceAutocompleteOption = React.memo(
         status={status}
       >
         <CompanyLinkArea
-          id={id}
           name={name}
           favicon_external_key={favicon_external_key}
         />
@@ -82,14 +80,15 @@ const CompanyPreferenceAutocompleteOption = React.memo(
   },
 );
 
-function CompanyLinkArea({ name, id, favicon_external_key }: Company) {
+function CompanyLinkArea({
+  name,
+  favicon_external_key,
+}: Pick<Company, "name" | "favicon_external_key">) {
   return (
-    <Link to="/companies/$company" params={{ company: id }}>
-      <div className="flex flex-row items-center justify-start gap-x-2 px-1">
-        <CompanyFavicon faviconKey={favicon_external_key} />
-        <p>{name}</p>
-      </div>
-    </Link>
+    <div className="flex flex-row items-center justify-start gap-x-2 px-1">
+      <CompanyFavicon faviconKey={favicon_external_key} />
+      <p>{name}</p>
+    </div>
   );
 }
 
@@ -233,7 +232,6 @@ export default function CompanyPreferences() {
                 >
                   <CompanyLinkArea
                     name={companyPreference.company_name}
-                    id={companyPreference.company_id}
                     favicon_external_key={
                       companyPreference.favicon_external_key
                     }
@@ -280,7 +278,6 @@ export default function CompanyPreferences() {
                 >
                   <CompanyLinkArea
                     name={companyPreference.company_name}
-                    id={companyPreference.company_id}
                     favicon_external_key={
                       companyPreference.favicon_external_key
                     }

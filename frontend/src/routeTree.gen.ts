@@ -13,7 +13,6 @@ import { Route as SignupRouteImport } from './routes/signup'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as PostingsPostingRouteImport } from './routes/postings.$posting'
-import { Route as CompaniesCompanyRouteImport } from './routes/companies.$company'
 import { Route as CompaniesCompanyJobsRouteImport } from './routes/companies_.$company_.jobs'
 
 const SignupRoute = SignupRouteImport.update({
@@ -36,11 +35,6 @@ const PostingsPostingRoute = PostingsPostingRouteImport.update({
   path: '/postings/$posting',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CompaniesCompanyRoute = CompaniesCompanyRouteImport.update({
-  id: '/companies/$company',
-  path: '/companies/$company',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const CompaniesCompanyJobsRoute = CompaniesCompanyJobsRouteImport.update({
   id: '/companies_/$company_/jobs',
   path: '/companies/$company/jobs',
@@ -51,7 +45,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
-  '/companies/$company': typeof CompaniesCompanyRoute
   '/postings/$posting': typeof PostingsPostingRoute
   '/companies/$company/jobs': typeof CompaniesCompanyJobsRoute
 }
@@ -59,7 +52,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
-  '/companies/$company': typeof CompaniesCompanyRoute
   '/postings/$posting': typeof PostingsPostingRoute
   '/companies/$company/jobs': typeof CompaniesCompanyJobsRoute
 }
@@ -68,7 +60,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
-  '/companies/$company': typeof CompaniesCompanyRoute
   '/postings/$posting': typeof PostingsPostingRoute
   '/companies_/$company_/jobs': typeof CompaniesCompanyJobsRoute
 }
@@ -78,7 +69,6 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/signup'
-    | '/companies/$company'
     | '/postings/$posting'
     | '/companies/$company/jobs'
   fileRoutesByTo: FileRoutesByTo
@@ -86,7 +76,6 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/signup'
-    | '/companies/$company'
     | '/postings/$posting'
     | '/companies/$company/jobs'
   id:
@@ -94,7 +83,6 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/signup'
-    | '/companies/$company'
     | '/postings/$posting'
     | '/companies_/$company_/jobs'
   fileRoutesById: FileRoutesById
@@ -103,7 +91,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LoginRoute: typeof LoginRoute
   SignupRoute: typeof SignupRoute
-  CompaniesCompanyRoute: typeof CompaniesCompanyRoute
   PostingsPostingRoute: typeof PostingsPostingRoute
   CompaniesCompanyJobsRoute: typeof CompaniesCompanyJobsRoute
 }
@@ -138,13 +125,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PostingsPostingRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/companies/$company': {
-      id: '/companies/$company'
-      path: '/companies/$company'
-      fullPath: '/companies/$company'
-      preLoaderRoute: typeof CompaniesCompanyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/companies_/$company_/jobs': {
       id: '/companies_/$company_/jobs'
       path: '/companies/$company/jobs'
@@ -159,7 +139,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LoginRoute: LoginRoute,
   SignupRoute: SignupRoute,
-  CompaniesCompanyRoute: CompaniesCompanyRoute,
   PostingsPostingRoute: PostingsPostingRoute,
   CompaniesCompanyJobsRoute: CompaniesCompanyJobsRoute,
 }

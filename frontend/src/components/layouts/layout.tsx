@@ -1,7 +1,7 @@
 import { ReactNode, useState, createContext, useContext } from "react";
 import { Navbar } from "components/navbar";
 
-export type LayoutProps = {
+type LayoutProps = {
   children: ReactNode;
 };
 

@@ -49,12 +49,7 @@ type IconButtonProps = {
   disabled?: boolean;
 };
 
-export function IconButton({
-  icon,
-  onClick,
-  title,
-  disabled,
-}: IconButtonProps) {
+function IconButton({ icon, onClick, title, disabled }: IconButtonProps) {
   const buttonElement = (
     <Button
       variant="outlined"
@@ -370,7 +365,7 @@ function showPoof(selectedStatus: InteractionStatus, targetStatus: Status) {
   return case1 || case2 || case3;
 }
 
-export interface InfiniteResponse {
+interface InfiniteResponse {
   pages: (PostingResponse | undefined)[];
   pageParams: number[];
 }

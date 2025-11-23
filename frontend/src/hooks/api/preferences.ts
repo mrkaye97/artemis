@@ -734,11 +734,7 @@ export function useKeywordPreferences() {
 export type UserPreferenceStatusEnum =
   components["schemas"]["PreferenceFavoriteIgnore"];
 
-export const jobFieldPreferenceQueryKey = ["get_field_preferences"];
-export const jobTitlePreferenceQueryKey = ["get_title_preferences"];
-export const freeTextJobTitlePreferenceQueryKey = [
-  "get_free_text_title_preferences",
-];
+const jobTitlePreferenceQueryKey = ["get_title_preferences"];
 
 type TemporaryTitlePreference = {
   user_id: string | null | undefined;

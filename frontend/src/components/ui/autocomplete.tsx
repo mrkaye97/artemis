@@ -19,7 +19,7 @@ export type AutocompleteOption = {
   label: string;
 };
 
-export type AutocompleteProps = {
+type AutocompleteProps = {
   options: AutocompleteOption[];
   selectedOptions: AutocompleteOption[];
   dropdownLabel: string;

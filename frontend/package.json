@@ -86,9 +86,6 @@
     "eslint-plugin-sonarjs": "^1.0.4",
     "eslint-plugin-tailwindcss": "^3.17.5",
     "eslint-plugin-unused-imports": "^4.1.4",
-    "gray-matter": "^4.0.3",
-    "heroicons": "^2.1.5",
-    "highlight.js": "^11.10.0",
     "input-otp": "^1.4.1",
     "jwt-decode": "^4.0.0",
     "lodash": "^4.17.21",
@@ -101,7 +98,6 @@
     "react": "18.2.0",
     "react-day-picker": "^8.10.1",
     "react-dom": "18.2.0",
-    "react-ga4": "^2.1.0",
     "react-hook-form": "^7.53.2",
     "react-infinite-scroll-component": "^6.1.0",
     "react-lottie": "^1.2.10",
@@ -121,7 +117,6 @@
     "vaul": "^0.9.9",
     "vite": "^6.0.1",
     "wait-on": "^7.2.0",
-    "web-vitals": "^2.1.4",
     "zod": "^3.23.8"
   },
   "devDependencies": {

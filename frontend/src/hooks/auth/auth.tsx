@@ -4,7 +4,6 @@ import { jwtDecode } from "jwt-decode";
 import { useNavigate, useLocation } from "@tanstack/react-router";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
-export type AccessToken = string;
 type DecodedToken =
   | {
       isAuthenticated: boolean;
@@ -55,7 +54,7 @@ const parseJWT = (token: string | null): DecodedToken => {
   }
 };
 
-export function useAuthInner() {
+function useAuthInner() {
   const [isLoading, setIsLoading] = useState(true);
   const [token, setToken] = useState<string | null>(null);
   const [_localStorage, _setLocalStorage] = useState<Storage>();
@@ -196,9 +195,7 @@ export function useAuthInner() {
   };
 }
 
-export const AuthContext = createContext<ReturnType<
-  typeof useAuthInner
-> | null>(null);
+const AuthContext = createContext<ReturnType<typeof useAuthInner> | null>(null);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const auth = useAuthInner();

@@ -17,7 +17,7 @@ type PostingProp = { posting: Posting };
 
 type DetailViewProps = PostingProp;
 
-export function CompanyMetadataLine({
+function CompanyMetadataLine({
   value,
   icon: Icon,
   href,
@@ -54,10 +54,7 @@ type CompanyPreferenceButtonsProps = Pick<
   "id" | "name"
 >;
 
-export function CompanyPreferenceButtons({
-  id,
-  name,
-}: CompanyPreferenceButtonsProps) {
+function CompanyPreferenceButtons({ id, name }: CompanyPreferenceButtonsProps) {
   const [status, setStatus] = useState<UserPreferenceStatusEnum | null>(null);
   const navigate = useNavigate();
   const { createAuthHeader, isAuthenticated } = useAuth();
