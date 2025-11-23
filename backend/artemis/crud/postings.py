@@ -245,7 +245,7 @@ async def _get_matched_postings(
             WHERE
                 p.is_open = true
                 AND p.country_id = :country_id
-                AND p.job_title_synonym_id = ANY(:synonym_ids)
+                AND (COALESCE(array_length(:synonym_ids :: UUID[], 1), 0) = 0 OR p.job_title_synonym_id = ANY(:synonym_ids))
                 AND p.employment_type_id = ANY(:employment_type_ids)
                 AND p.work_environment_id = ANY(:work_environment_ids)
                 AND NOT p.company_id = ANY(:excluded_company_ids)
@@ -344,12 +344,11 @@ async def _get_matched_postings(
             if loc.city_lat_long_coords
         ],
         "preferred_geo_subdivision_ids": [
-            str(loc.geo_subdivision_id) for loc in user_preferences.location
+            str(loc.geo_subdivision_id)
+            for loc in user_preferences.location
+            if loc.city_lat_long_coords is None
         ],
-        "has_no_city_preferences": len(
-            [loc for loc in user_preferences.location if loc.city_lat_long_coords]
-        )
-        == 0,
+        "has_no_city_preferences": len(user_preferences.location) == 0,
         "wants_remote": user_preferences.wants_remote,
         "excluded_posting_ids": [
             str(app.posting_id)

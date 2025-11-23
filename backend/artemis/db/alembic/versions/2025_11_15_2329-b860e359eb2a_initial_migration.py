@@ -656,7 +656,6 @@ def upgrade() -> None:
             .date()
             .isoformat()
         )
-        print(f"Last Monday: {last_monday}, This Sunday: {next_monday}")
 
         op.execute(
             f"""

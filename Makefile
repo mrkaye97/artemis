@@ -104,7 +104,7 @@ check:
 lint: fmt check
 
 test:
-	ENV=TEST cd backend && poetry run python3 -m pytest --disable-warnings --log-disable=artemis --log-cli-level=ERROR -s -vv
+	ENV=TEST cd backend && poetry run python3 -m pytest --disable-warnings --log-disable=artemis --log-cli-level=ERROR -s -vv $(if $(k),-k $(k),)
 
 clean:
 	find backend -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
