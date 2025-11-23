@@ -4,6 +4,7 @@ from uuid import UUID
 from pydantic import Field, field_validator
 
 from artemis.db.models import ApplicationStatus, PreferenceFavoriteIgnore
+from artemis.types.internal.crud.users import User
 from artemis.types.shared import BaseModel
 
 
@@ -179,3 +180,21 @@ class GeoSubdivisionPreference(BasePreference):
 
 class CityPreference(BasePreference):
     city_id: UUID
+
+
+class AllPreferences(BaseModel):
+    user: User
+    keywords: list[KeywordPreference]
+    companies: list[CompanyPreference]
+    employment_types: list[EmploymentTypePreference]
+    job_titles: list[JobTitlePreference]
+    work_environments: list[WorkEnvironmentPreference]
+    countries: list[CountryPreference]
+    subdivisions: list[GeoSubdivisionPreference]
+    cities: list[CityPreference]
+
+    all_employment_types: list[EmploymentType]
+    all_job_titles: list[JobTitle]
+    all_job_fields: list[JobField]
+    all_work_environments: list[WorkEnvironment]
+    all_countries: list[Country]

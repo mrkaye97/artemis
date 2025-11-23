@@ -2,8 +2,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "common/api/api";
 import { components, paths } from "types/schema";
 import { useAuth } from "hooks/auth/auth";
+import { useEffect, useRef } from "react";
 
 const userPreferencesEndpoint = "/api/preferences/user";
+const allPreferencesEndpoint = "/api/preferences";
+export const allPreferencesQueryKey = "get_all_preferences";
+
+const PREFERENCES_STALE_TIME = 5 * 60 * 1000; // 5 minutes
 
 export const useUserPreferences = () => {
   const queryClient = useQueryClient();
@@ -19,6 +24,7 @@ export const useUserPreferences = () => {
       retry: 3,
       queryKey: ["get", userPreferencesEndpoint],
       enabled: isAuthenticated,
+      staleTime: PREFERENCES_STALE_TIME,
     },
   );
 
@@ -46,6 +52,8 @@ export const useWorkEnvironments = () => {
     {
       retry: 3,
       enabled: !isLoading && isAuthenticated,
+      staleTime: PREFERENCES_STALE_TIME,
+      queryKey: ["get", "/api/work-environments"],
     },
   );
 };
@@ -65,6 +73,7 @@ export const useWorkEnvironmentPreferences = () => {
       retry: 3,
       queryKey: ["get", workEnvironmentRoute],
       enabled: !isLoading && isAuthenticated,
+      staleTime: PREFERENCES_STALE_TIME,
     },
   );
 
@@ -110,6 +119,7 @@ export const useEmploymentTypePreferences = () => {
       retry: 3,
       queryKey: ["get", employmentTypeRoute],
       enabled: isAuthenticated,
+      staleTime: PREFERENCES_STALE_TIME,
     },
   );
 
@@ -141,15 +151,42 @@ export const useEmploymentTypePreferences = () => {
 };
 
 export const useJobFields = () => {
-  return apiClient.useQuery("get", "/api/fields", {}, { retry: 3 });
+  return apiClient.useQuery(
+    "get",
+    "/api/fields",
+    {},
+    {
+      retry: 3,
+      staleTime: PREFERENCES_STALE_TIME,
+      queryKey: ["get", "/api/fields"],
+    },
+  );
 };
 
 export const useEmploymentTypes = () => {
-  return apiClient.useQuery("get", "/api/employment-types", {}, { retry: 3 });
+  return apiClient.useQuery(
+    "get",
+    "/api/employment-types",
+    {},
+    {
+      retry: 3,
+      staleTime: PREFERENCES_STALE_TIME,
+      queryKey: ["get", "/api/employment-types"],
+    },
+  );
 };
 
 export const useJobTitles = () => {
-  return apiClient.useQuery("get", "/api/titles", {}, { retry: 3 });
+  return apiClient.useQuery(
+    "get",
+    "/api/titles",
+    {},
+    {
+      retry: 3,
+      staleTime: PREFERENCES_STALE_TIME,
+      queryKey: ["get", "/api/titles"],
+    },
+  );
 };
 
 type GetCompaniesParams = NonNullable<
@@ -200,6 +237,7 @@ export function useCompanyPreferences() {
       retry: 3,
       enabled: isAuthenticated && !isLoading,
       queryKey: [companyPreferenceQueryKey],
+      staleTime: PREFERENCES_STALE_TIME,
     },
   );
 
@@ -294,7 +332,16 @@ export function useCities({ country_id, geo_subdivision_ids }: GetCitiesBody) {
 }
 
 export function useCountries() {
-  return apiClient.useQuery("get", "/api/countries", {}, { retry: 3 });
+  return apiClient.useQuery(
+    "get",
+    "/api/countries",
+    {},
+    {
+      retry: 3,
+      staleTime: PREFERENCES_STALE_TIME,
+      queryKey: ["get", "/api/countries"],
+    },
+  );
 }
 
 type GetGeoSubdivisionsParams =
@@ -356,7 +403,12 @@ export function useLocationPreferences() {
     {
       headers: createAuthHeader(),
     },
-    { retry: 3, enabled: isAuthenticated, queryKey: [countryQueryKey] },
+    {
+      retry: 3,
+      enabled: isAuthenticated,
+      queryKey: [countryQueryKey],
+      staleTime: PREFERENCES_STALE_TIME,
+    },
   );
 
   const geoSubdivisionQuery = apiClient.useQuery(
@@ -365,7 +417,12 @@ export function useLocationPreferences() {
     {
       headers: createAuthHeader(),
     },
-    { retry: 3, enabled: isAuthenticated, queryKey: [geoSubdivisionQueryKey] },
+    {
+      retry: 3,
+      enabled: isAuthenticated,
+      queryKey: [geoSubdivisionQueryKey],
+      staleTime: PREFERENCES_STALE_TIME,
+    },
   );
 
   const cityQuery = apiClient.useQuery(
@@ -374,7 +431,12 @@ export function useLocationPreferences() {
     {
       headers: createAuthHeader(),
     },
-    { retry: 3, enabled: isAuthenticated, queryKey: [cityQueryKey] },
+    {
+      retry: 3,
+      enabled: isAuthenticated,
+      queryKey: [cityQueryKey],
+      staleTime: PREFERENCES_STALE_TIME,
+    },
   );
 
   const countryCreate = apiClient.useMutation(
@@ -649,6 +711,7 @@ export function useKeywordPreferences() {
       retry: 3,
       enabled: isAuthenticated,
       queryKey: [queryKey],
+      staleTime: PREFERENCES_STALE_TIME,
     },
   );
 
@@ -757,6 +820,7 @@ export function useTitlePreferences() {
       retry: 3,
       enabled: isAuthenticated,
       queryKey: [jobTitlePreferenceQueryKey],
+      staleTime: PREFERENCES_STALE_TIME,
     },
   );
 
@@ -830,4 +894,84 @@ export function useTitlePreferences() {
   );
 
   return { ...query, createMutation, deleteMutation };
+}
+
+type AllPreferencesData = components["schemas"]["AllPreferences"];
+
+function seedPreferenceCaches(
+  queryClient: ReturnType<typeof useQueryClient>,
+  data: AllPreferencesData,
+) {
+  queryClient.setQueryData(["get", userPreferencesEndpoint], data.user);
+
+  queryClient.setQueryData(["get_keyword_preferences"], data.keywords);
+  queryClient.setQueryData(["get_company_preferences"], data.companies);
+  queryClient.setQueryData(
+    ["get", "/api/preferences/employment-type"],
+    data.employment_types,
+  );
+  queryClient.setQueryData([jobTitlePreferenceQueryKey], data.job_titles);
+  queryClient.setQueryData(
+    ["get", "/api/preferences/work-environment"],
+    data.work_environments,
+  );
+  queryClient.setQueryData(["get_country_preferences"], data.countries);
+  queryClient.setQueryData(
+    ["get_geo_subdivision_preferences"],
+    data.subdivisions,
+  );
+  queryClient.setQueryData(["get_city_preferences"], data.cities);
+
+  queryClient.setQueryData(
+    ["get", "/api/employment-types"],
+    data.all_employment_types,
+  );
+  queryClient.setQueryData(["get", "/api/titles"], data.all_job_titles);
+  queryClient.setQueryData(["get", "/api/fields"], data.all_job_fields);
+  queryClient.setQueryData(
+    ["get", "/api/work-environments"],
+    data.all_work_environments,
+  );
+  queryClient.setQueryData(["get", "/api/countries"], data.all_countries);
+}
+
+export function useAllPreferences() {
+  const queryClient = useQueryClient();
+  const {
+    createAuthHeader,
+    isAuthenticated,
+    isLoading: isAuthLoading,
+  } = useAuth();
+
+  const hasSeedCacheRef = useRef(false);
+
+  const query = apiClient.useQuery(
+    "get",
+    allPreferencesEndpoint,
+    {
+      headers: createAuthHeader(),
+    },
+    {
+      retry: 3,
+      enabled: isAuthenticated && !isAuthLoading,
+      queryKey: [allPreferencesQueryKey],
+      staleTime: 5 * 60 * 1000, // 5 minutes
+    },
+  );
+
+  if (query.data && !hasSeedCacheRef.current) {
+    seedPreferenceCaches(queryClient, query.data);
+    hasSeedCacheRef.current = true;
+  }
+
+  useEffect(() => {
+    if (!query.data) {
+      hasSeedCacheRef.current = false;
+    }
+  }, [query.data]);
+
+  return {
+    ...query,
+    isCacheSeeded: query.isSuccess && hasSeedCacheRef.current,
+  };
 }

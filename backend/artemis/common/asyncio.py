@@ -102,8 +102,12 @@ class AsyncLRUCache(Generic[T]):
 
 def acache(
     maxsize: int = 2048,
-) -> Callable[[Callable[P, Awaitable[T]]], Callable[P, Awaitable[T]]]:
-    def decorator(func: Callable[P, Awaitable[T]]) -> Callable[P, Awaitable[T]]:
+) -> Callable[
+    [Callable[P, Coroutine[None, None, T]]], Callable[P, Coroutine[None, None, T]]
+]:
+    def decorator(
+        func: Callable[P, Coroutine[None, None, T]]
+    ) -> Callable[P, Coroutine[None, None, T]]:
         cache = AsyncLRUCache[T](maxsize)
 
         @wraps(func)

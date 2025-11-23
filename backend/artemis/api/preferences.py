@@ -2,6 +2,7 @@ from uuid import UUID
 
 from fastapi import APIRouter
 
+from artemis.common.asyncio import gather_max_concurrency
 from artemis.common.dependencies import Session
 from artemis.common.dependencies import User as UserDependency
 from artemis.crud import users as u
@@ -61,6 +62,7 @@ from artemis.types.client.request import (
     WorkEnvironmentPreferencePost,
 )
 from artemis.types.client.response import (
+    AllPreferences,
     City,
     CityPreference,
     CompanyPreference,
@@ -81,6 +83,60 @@ from artemis.types.client.response import (
 )
 
 router = APIRouter(prefix="/api")
+
+
+@router.get("/preferences")
+async def get_all_preferences(
+    user: UserDependency,
+    db: Session,
+) -> AllPreferences:
+    (
+        keywords,
+        companies,
+        employment_type_prefs,
+        job_title_prefs,
+        work_environment_prefs,
+        country_prefs,
+        subdivision_prefs,
+        city_prefs,
+        all_employment_types,
+        all_job_titles,
+        all_job_fields,
+        all_work_environments,
+        all_countries,
+    ) = await gather_max_concurrency(
+        get_user_keyword_preferences(db, user_id=user.id),
+        get_all_company_preferences_for_user(db, user_id=user.id),
+        get_employment_type_preferences_for_user(db, user_id=user.id),
+        get_job_title_preferences_for_user(db, user_id=user.id),
+        get_work_environment_preferences_for_user(db, user_id=user.id),
+        get_user_country_preferences(db, user_id=user.id),
+        get_user_geo_subdivision_preferences(db, user_id=user.id),
+        get_user_city_preferences(db, user_id=user.id),
+        list_employment_types(db),
+        list_job_titles(db),
+        list_job_fields(db),
+        list_work_environments(db),
+        list_countries(db),
+        max_concurrency=5,
+    )
+
+    return AllPreferences(
+        user=user,
+        keywords=keywords,
+        companies=companies,
+        employment_types=employment_type_prefs,
+        job_titles=job_title_prefs,
+        work_environments=work_environment_prefs,
+        countries=country_prefs,
+        subdivisions=subdivision_prefs,
+        cities=city_prefs,
+        all_employment_types=all_employment_types,
+        all_job_titles=all_job_titles,
+        all_job_fields=all_job_fields,
+        all_work_environments=all_work_environments,
+        all_countries=all_countries,
+    )
 
 
 @router.get("/preferences/keywords")

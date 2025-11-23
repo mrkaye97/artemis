@@ -13,6 +13,8 @@ import LocationPreferences from "components/preferences/sections/location";
 import CompanyPreferences from "components/preferences/sections/company";
 import { KeywordPreferences } from "components/preferences/sections/keyword";
 import { Drawer, DrawerContent, DrawerTitle } from "components/ui/drawer";
+import { useAllPreferences } from "hooks/api/preferences";
+import { Skeleton } from "components/ui/skeleton";
 
 export default function PreferencesDrawer({
   isOpen,
@@ -23,6 +25,9 @@ export default function PreferencesDrawer({
 }) {
   const queryClient = useQueryClient();
   const { pathname } = useLocation();
+
+  const { isCacheSeeded: preferencesLoaded, isLoading: preferencesLoading } =
+    useAllPreferences();
 
   const handleOpenChange = useCallback(
     (_isOpen: boolean) => {
@@ -69,23 +74,43 @@ export default function PreferencesDrawer({
                 maxHeight: "calc(100vh - 80px)",
               }}
             >
-              <FieldAndTitlePreferences />
-              <Separator orientation="horizontal" />
-              <div data-vaul-no-drag>
-                <YearsOfExperiencePreferences />
-              </div>
-              <Separator orientation="horizontal" />
-              <WorkEnvironmentPreferences />
-              <Separator orientation="horizontal" />
-              <LocationPreferences />
-              <Separator orientation="horizontal" />
-              <EmploymentTypePreferences />
-              <Separator orientation="horizontal" />
-              <SalaryPreferences />
-              <Separator orientation="horizontal" />
-              <KeywordPreferences />
-              <Separator orientation="horizontal" />
-              <CompanyPreferences />
+              {preferencesLoading && (
+                <div className="flex flex-col gap-y-6">
+                  {Array(8)
+                    .fill(0)
+                    .map((_, i) => (
+                      <div key={i} className="flex flex-col gap-y-3">
+                        <Skeleton className="h-5 w-32" />
+                        <div className="grid grid-cols-3 gap-2">
+                          <Skeleton className="h-8 w-full rounded" />
+                          <Skeleton className="h-8 w-full rounded" />
+                          <Skeleton className="h-8 w-full rounded" />
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              )}
+              {preferencesLoaded && (
+                <>
+                  <FieldAndTitlePreferences />
+                  <Separator orientation="horizontal" />
+                  <div data-vaul-no-drag>
+                    <YearsOfExperiencePreferences />
+                  </div>
+                  <Separator orientation="horizontal" />
+                  <WorkEnvironmentPreferences />
+                  <Separator orientation="horizontal" />
+                  <LocationPreferences />
+                  <Separator orientation="horizontal" />
+                  <EmploymentTypePreferences />
+                  <Separator orientation="horizontal" />
+                  <SalaryPreferences />
+                  <Separator orientation="horizontal" />
+                  <KeywordPreferences />
+                  <Separator orientation="horizontal" />
+                  <CompanyPreferences />
+                </>
+              )}
             </div>
           </div>
         </div>
