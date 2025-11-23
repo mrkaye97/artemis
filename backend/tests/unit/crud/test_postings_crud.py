@@ -387,10 +387,6 @@ async def test_location_filters(
         status="all",
     )
 
-    import asyncio
-
-    await asyncio.sleep(300)
-
     """User 1 wants to be either in New York (state) or Boston
     Since we look for cities within 50km of Boston, we should also see Cambridge,
     but not Worcester or Deerfield
