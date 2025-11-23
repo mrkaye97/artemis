@@ -623,7 +623,7 @@ export interface components {
     RawCompanyToIngest: {
       /** Name */
       name: string;
-      ats: components["schemas"]["ATS"];
+      ats_name: components["schemas"]["ATS"];
       /** Site Url */
       site_url: string;
       /** Ats Api Url */
@@ -656,7 +656,7 @@ export interface components {
       /** First Name */
       first_name: string | null;
       /** Preferences  Minimum Salary */
-      preferences__minimum_salary: number | null;
+      preferences__minimum_salary: number;
       /**
        * Created At
        * Format: date-time
