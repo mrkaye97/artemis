@@ -10,8 +10,8 @@ class S3Service:
     async def create_client(self) -> BaseClient:
         return aioboto3.Session().client(
             "s3",
-            aws_access_key_id=settings.aws_access_key_id,
-            aws_secret_access_key=settings.aws_secret_access_key,
+            aws_access_key_id=settings.aws_access_key_id.get_secret_value(),
+            aws_secret_access_key=settings.aws_secret_access_key.get_secret_value(),
             region_name=settings.aws_default_region,
             endpoint_url=settings.aws_endpoint_url,
         )

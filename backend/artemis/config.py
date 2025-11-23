@@ -11,15 +11,19 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_access_token_expire_minutes: int = 60 * 24 * 7 * 52  ## 1 year
 
-    database_url: str = "set-a-database-url-in-env"
+    database_url: str = "postgres://user:password@host:port/dbname"
 
-    openai_api_key: str = ""
+    openai_api_key: SecretStr = SecretStr("your-api-key-change-this-in-production")
 
     s3_bucket: str = ""
     cdn_root_url: str = ""
 
-    aws_access_key_id: str = ""
-    aws_secret_access_key: str = ""
+    aws_access_key_id: SecretStr = SecretStr(
+        "your-access-key-change-this-in-production"
+    )
+    aws_secret_access_key: SecretStr = SecretStr(
+        "your-secret-key-change-this-in-production"
+    )
     aws_endpoint_url: str | None = None
     aws_default_region: str = "us-east-1"
 

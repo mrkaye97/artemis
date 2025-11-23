@@ -26,7 +26,9 @@ from artemis.types.internal.crud.companies import (
 from artemis.types.internal.posting_parsing import JobPosting
 from artemis.worker.main import ingest_postings
 
-openai_client = instructor.patch(AsyncOpenAI(api_key=settings.openai_api_key))
+openai_client = instructor.patch(
+    AsyncOpenAI(api_key=settings.openai_api_key.get_secret_value())
+)
 
 
 def _format_posting(html: str, index: int) -> str:

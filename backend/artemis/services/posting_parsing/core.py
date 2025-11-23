@@ -13,7 +13,9 @@ from artemis.common.core import deduplicate_list
 from artemis.config import settings
 from artemis.types.internal.crud.preferences import JobTitleSynonym
 
-client = instructor.patch(AsyncOpenAI(api_key=settings.openai_api_key))
+client = instructor.patch(
+    AsyncOpenAI(api_key=settings.openai_api_key.get_secret_value())
+)
 
 NUMBER_TO_DIGIT_MAP = {
     "zero": 0,
