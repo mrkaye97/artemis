@@ -213,9 +213,7 @@ export function NoStatuses({
   label: string;
 }) {
   return (
-    <div className="border-surface-tertiary rounded-xl border bg-surface-secondary p-4 md:w-[440px]">
-      <p className="artemis-body2 text-center text-content-secondary">{`You don't have any ${status.toLowerCase()} ${label.toLowerCase()}`}</p>
-    </div>
+    <p className="artemis-body2 text-content-secondary">{`No ${status.toLowerCase()} ${label.toLowerCase()}`}</p>
   );
 }
 

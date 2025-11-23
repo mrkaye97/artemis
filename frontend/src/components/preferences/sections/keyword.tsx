@@ -69,42 +69,46 @@ export function KeywordPreferences() {
 
   return (
     <PreferenceContainer sectionTitle="Keywords">
-      <div className="flex h-12 w-full flex-row items-center gap-x-2 md:w-[440px]">
-        <div className="h-full flex-1">
-          <Input
-            placeholder="Enter a keyword"
-            value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                handleAddKeyword("FAVORITED");
-              }
-            }}
-            startAdornment={
-              <div className="pl-3">
-                <Search className="size-6" />
-              </div>
+      <div className="h-12 md:w-[440px]">
+        <Input
+          placeholder="Enter a keyword"
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              handleAddKeyword("FAVORITED");
             }
-            className="h-full border-brand-600 bg-transparent px-3 py-2.5"
-            inputClassName="placeholder:text-white"
-          />
-        </div>
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => handleAddKeyword("FAVORITED")}
-          disabled={!keyword.trim()}
-        >
-          <Heart className="size-6" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => handleAddKeyword("EXCLUDED")}
-          disabled={!keyword.trim()}
-        >
-          <EyeOff className="size-6" />
-        </Button>
+          }}
+          startAdornment={
+            <div className="pl-3">
+              <Search className="size-6" />
+            </div>
+          }
+          endAdornment={
+            keyword.trim() && (
+              <div className="flex flex-row items-center gap-x-1 pr-2">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-8"
+                  onClick={() => handleAddKeyword("FAVORITED")}
+                >
+                  <Heart className="size-5" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-8"
+                  onClick={() => handleAddKeyword("EXCLUDED")}
+                >
+                  <EyeOff className="size-5" />
+                </Button>
+              </div>
+            )
+          }
+          className="h-full w-full border-brand-500/50 bg-transparent px-3 py-2.5"
+          inputClassName="placeholder:text-white"
+        />
       </div>
 
       <div className="container flex flex-col gap-y-2 p-0">
@@ -119,7 +123,7 @@ export function KeywordPreferences() {
             {favoriteKeywords.map((keywordPreference) => (
               <div
                 key={keywordPreference.keyword}
-                className="flex size-full flex-row items-center justify-center rounded-2xl border-2 border-brand-primary bg-surface-brand-50 px-2 py-1"
+                className="rounded-lg border border-brand-500/30 bg-brand-900/20 px-3 py-2 shadow-sm"
               >
                 <FavoriteExcludeAutocompleteOption
                   key={keywordPreference.keyword}
@@ -162,7 +166,7 @@ export function KeywordPreferences() {
             {excludedKeywords.map((keywordPreference) => (
               <div
                 key={keywordPreference.keyword}
-                className="rounded-2xl border border-black px-2 py-1"
+                className="rounded-lg border border-neutralGray-700 bg-neutralGray-800/50 px-3 py-2 shadow-sm"
               >
                 <FavoriteExcludeAutocompleteOption
                   key={keywordPreference.keyword}
