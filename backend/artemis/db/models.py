@@ -17,8 +17,9 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     event,
+    Computed,
 )
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import UUID, TSVECTOR
 from sqlalchemy.engine import Connection
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
@@ -275,6 +276,11 @@ class Posting(Base, ArtemisColumnsMixin):
             "company_id",
             "last_opened_at",
         ),
+        Index(
+            "ix_posting_content_search",
+            "content_search_vector",
+            postgresql_using="gin",
+        ),
         PrimaryKeyConstraint("id", "is_open", "last_opened_at", name="posting_pk"),
         UniqueConstraint("link_href", "company_id", "is_open", "last_opened_at"),
         {"postgresql_partition_by": "LIST (is_open)"},
@@ -357,6 +363,23 @@ class Posting(Base, ArtemisColumnsMixin):
     last_closed_at: Mapped[datetime | None] = mapped_column()
 
     raw_content_hash: Mapped[str | None] = mapped_column(String(128))
+
+    content_search_vector: Mapped[TSVECTOR] = mapped_column(
+        TSVECTOR,
+        Computed(
+            """
+            setweight(
+                to_tsvector('english', clean_text_for_search(coalesce(link_text, ''))),
+                'A'
+            ) ||
+            setweight(
+                to_tsvector('english', clean_text_for_search(coalesce(content__text, ''))),
+                'B'
+            )
+            """,
+            persisted=True,
+        ),
+    )
 
     company = relationship("Company", back_populates="posting")
     city = relationship("City", back_populates="posting")
