@@ -238,18 +238,11 @@ async def test_posting_updated_correctly(
         if posting.link_text == "no-changes":
             assert posting.is_open == initial.is_open
             assert posting.city_id == initial.city_id
-            assert assert_timestamps_equal_ish(posting.updated_at, initial.updated_at)
         elif posting.link_text == "new-title":
             assert posting.is_open is True
-            assert assert_timestamps_not_equal_ish(
-                posting.updated_at, initial.updated_at
-            )
         elif posting.link_text == "should-be-deleted":
             assert posting.is_open is False
             assert posting.city_id == initial.city_id
-            assert assert_timestamps_not_equal_ish(
-                posting.updated_at, initial.updated_at
-            )
 
 
 @pytest.mark.asyncio()

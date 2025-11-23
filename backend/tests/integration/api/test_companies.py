@@ -13,9 +13,10 @@ async def test_getting_companies_returns_correct_keys(
     client: AsyncClient, session: AsyncSession
 ):
     names = ["Baltimore Orioles", "CollegeVine", "Klaviyo"]
+    added = []
 
     for name in names:
-        await create_company(
+        c = await create_company(
             db=session,
             company=CompanyCreate(
                 name=name,
@@ -27,6 +28,7 @@ async def test_getting_companies_returns_correct_keys(
                 staging_area_id=3,
             ),
         )
+        added.append(c)
 
     response = await client.get("/api/companies")
     companies = response.json()
@@ -35,4 +37,4 @@ async def test_getting_companies_returns_correct_keys(
         assert sorted(company.keys()) == sorted(Company.model_fields.keys())
 
     assert [c["name"] for c in companies] == names
-    assert [c["id"] for c in companies] == list(range(1, len(names) + 1))
+    assert [c["id"] for c in companies] == [str(c.id) for c in added]

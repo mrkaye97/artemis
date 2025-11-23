@@ -27,7 +27,7 @@ def include_object(object, name, type_, reflected, compare_to):
         return False
 
     if name and "application_posting_id_posting_is_open_posting_last_open" in name:
-        if re.search(r"fk(?:ey)?\d+$", name):
+        if re.search(r"(?:fk(?:ey)?|f)[_]?\d+$", name):
             return False
 
     if (
