@@ -21,24 +21,23 @@ jobs:
     defaults:
       run:
         working-directory: ./frontend
-    env:
-      DOTENVENC_PASS: "${{ secrets.DOTENVENC_PASS }}"
     steps:
       - uses: actions/checkout@v3
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
       - name: Set up Node 20
         uses: actions/setup-node@v3
         with:
           node-version: 20
-      - uses: actions/cache@v4
-        name: Create cache
-        with:
-          path: frontend/yarn.lock
-          key: yarn-lock-test-${{ hashFiles('**/yarn.lock') }}
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
       - name: Install dependencies
-        run: yarn install
+        run: pnpm install --frozen-lockfile
       - name: Prettier
-        run: npx prettier . --check
+        run: pnpm exec prettier . --check
       - name: Lint
-        run: yarn run lint
+        run: pnpm run lint
       - name: Compile TS
-        run: npx tsc
+        run: pnpm exec tsc
