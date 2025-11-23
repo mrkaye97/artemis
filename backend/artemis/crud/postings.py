@@ -271,14 +271,18 @@ async def _get_matched_postings(
                 OR EXISTS (
                     SELECT 1
                     FROM UNNEST(:favorited_keywords :: TEXT[]) AS kw
-                    WHERE link_text ILIKE '%' || kw || '%'
+                    WHERE
+                        link_text ILIKE '%' || kw || '%'
+                        OR content__text ILIKE '%' || kw || '%'
                 )
             )
             AND (
                 :excluded_keywords :: TEXT[] IS NULL
                 OR NOT EXISTS (
                     SELECT 1 FROM UNNEST(:excluded_keywords :: TEXT[]) AS kw
-                    WHERE link_text ILIKE '%' || kw || '%'
+                    WHERE
+                        link_text ILIKE '%' || kw || '%'
+                        OR content__text ILIKE '%' || kw || '%'
                 )
             )
             AND (
