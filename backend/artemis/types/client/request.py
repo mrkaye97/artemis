@@ -62,8 +62,3 @@ class CountryPreferencePost(BaseModel):
 
 class GeoSubdivisionPreferencePost(BaseModel):
     geo_subdivision_id: UUID
-
-
-class CityGet(BaseModel):
-    country_id: UUID | None = None
-    geo_subdivision_ids: list[UUID] | None = None

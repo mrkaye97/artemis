@@ -109,7 +109,7 @@ export interface paths {
   };
   "/api/cities": {
     /** Read Cities */
-    post: operations["read_cities_api_cities_post"];
+    get: operations["read_cities_api_cities_get"];
   };
   "/api/countries": {
     /** Read Countries */
@@ -297,13 +297,6 @@ export interface components {
       geo_subdivision_id: string | null;
       /** Country Iso2 */
       country_iso2: string | null;
-    };
-    /** CityGet */
-    CityGet: {
-      /** Country Id */
-      country_id?: string | null;
-      /** Geo Subdivision Ids */
-      geo_subdivision_ids?: string[] | null;
     };
     /** CityPreference */
     CityPreference: {
@@ -1299,10 +1292,15 @@ export interface operations {
     };
   };
   /** Read Cities */
-  read_cities_api_cities_post: {
-    requestBody: {
+  read_cities_api_cities_get: {
+    parameters: {
+      query?: {
+        country_id?: string | null;
+      };
+    };
+    requestBody?: {
       content: {
-        "application/json": components["schemas"]["CityGet"];
+        "application/json": string[] | null;
       };
     };
     responses: {

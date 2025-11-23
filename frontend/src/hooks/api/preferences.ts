@@ -309,18 +309,24 @@ export function useCompanyPreferences() {
   };
 }
 
-type GetCitiesBody =
-  paths["/api/cities"]["post"]["requestBody"]["content"]["application/json"];
 const useCitiesQueryKeyBase = "get_cities";
 
-export function useCities({ country_id, geo_subdivision_ids }: GetCitiesBody) {
+export function useCities({
+  country_id,
+  geo_subdivision_ids,
+}: {
+  country_id: string | undefined;
+  geo_subdivision_ids: string[] | undefined;
+}) {
   return apiClient.useQuery(
-    "post",
+    "get",
     "/api/cities",
     {
-      body: {
-        country_id,
-        geo_subdivision_ids,
+      params: {
+        query: {
+          country_id,
+          geo_subdivision_ids,
+        },
       },
     },
     {

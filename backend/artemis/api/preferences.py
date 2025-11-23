@@ -50,7 +50,6 @@ from artemis.crud.preferences.work_environment import (
     list_work_environments,
 )
 from artemis.types.client.request import (
-    CityGet,
     CityPreferencePost,
     CompanyPreferencePost,
     CountryPreferencePost,
@@ -388,15 +387,16 @@ async def delete_user_work_environment_preference(
     return True
 
 
-@router.post("/cities")
+@router.get("/cities")
 async def read_cities(
-    body: CityGet,
     db: Session,
+    country_id: UUID | None = None,
+    geo_subdivision_ids: list[UUID] | None = None,
 ) -> list[City]:
     return await list_cities(
         db,
-        country_id=body.country_id,
-        geo_subdivision_ids=body.geo_subdivision_ids,
+        country_id=country_id,
+        geo_subdivision_ids=geo_subdivision_ids,
     )
 
 
