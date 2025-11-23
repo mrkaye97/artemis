@@ -30,7 +30,7 @@ class ErrorBoundaryComponent extends React.Component<
           <ErrorPage
             statusCode={500}
             buttonText="Back to your search"
-            errorText="An unexpected break is a great opportunity to remember how awesome you are"
+            errorText="We've been notified and are on it!"
             onButtonClick={() => window.location.reload()}
           />
         )

@@ -239,7 +239,13 @@ async def _get_matched_postings(
     since: datetime = datetime(1970, 1, 1, tzinfo=timezone.utc),
     only_favorite_companies: bool = False,
 ) -> tuple[list[models.Posting], int]:
-    base = """
+    favorite_company_filter = (
+        "AND p.company_id = ANY(:favorite_company_ids)"
+        if only_favorite_companies
+        else ""
+    )
+
+    base = f"""
         WITH candidates AS MATERIALIZED (
             SELECT *
             FROM posting p
@@ -251,13 +257,9 @@ async def _get_matched_postings(
                 AND p.work_environment_id = ANY(:work_environment_ids)
                 AND NOT p.company_id = ANY(:excluded_company_ids)
                 AND p.last_opened_at >= :since
+                {favorite_company_filter}
         )
     """
-
-    if only_favorite_companies:
-        base += """
-            AND p.company_id = ANY(:favorite_company_ids)
-        """
 
     additional_conditions = """
         WHERE
