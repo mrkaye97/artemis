@@ -69,7 +69,13 @@ export function useAuthInner() {
 
     _setLocalStorage(ls);
 
-    if (!lt && pathname !== "/signup" && pathname !== "/login") {
+    if (
+      !lt &&
+      pathname !== "/signup" &&
+      pathname !== "/login" &&
+      !pathname.startsWith("/postings/") &&
+      !pathname.startsWith("/companies/")
+    ) {
       navigate({ to: "/login" });
       setIsLoading(false);
       return;
@@ -170,6 +176,10 @@ export function useAuthInner() {
   };
 
   const createAuthHeader = () => {
+    if (!token) {
+      return {};
+    }
+
     return {
       Authorization: `Bearer ${token}`,
     };

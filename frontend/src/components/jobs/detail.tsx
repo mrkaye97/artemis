@@ -60,7 +60,7 @@ export function CompanyPreferenceButtons({
 }: CompanyPreferenceButtonsProps) {
   const [status, setStatus] = useState<UserPreferenceStatusEnum | null>(null);
   const navigate = useNavigate();
-  const { createAuthHeader } = useAuth();
+  const { createAuthHeader, isAuthenticated } = useAuth();
 
   const {
     data: _companyPreferences,
@@ -121,6 +121,7 @@ export function CompanyPreferenceButtons({
             targetStatus: "FAVORITED",
           })
         }
+        disabled={!isAuthenticated}
       >
         {status === "FAVORITED" ? (
           <Heart className="size-6 text-accent-lime" fill="currentColor" />
@@ -137,6 +138,7 @@ export function CompanyPreferenceButtons({
             targetStatus: "EXCLUDED",
           })
         }
+        disabled={!isAuthenticated}
       >
         <EyeOff
           className={

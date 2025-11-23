@@ -2,7 +2,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, HTTPException
 
-from artemis.common.dependencies import Session, User
+from artemis.common.dependencies import MaybeUser, Session, User
 from artemis.crud import companies as c
 from artemis.services.company_ingestion import ingest_company
 from artemis.types.client.response import Company
@@ -25,7 +25,7 @@ async def list_companies(
 @router.get("/companies/{id}")
 async def get_company(
     id: UUID,
-    _: User,
+    user: MaybeUser,
     db: Session,
 ) -> Company:
     db_company = await c.get_company(db, id=id)

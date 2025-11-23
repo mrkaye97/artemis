@@ -1,10 +1,11 @@
 from datetime import datetime
-from typing import Optional, Protocol, cast
+from typing import Protocol, cast
 from uuid import UUID
 
 from sqlalchemy import Select, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from artemis.crud.preferences.companies import get_company_preference
 from artemis.db import models
 from artemis.db.models import ATS
 from artemis.types.client.response import Company
@@ -52,14 +53,24 @@ def build_company_query() -> Select[tuple[CompanyQueryResult]]:
 
 def validate_company(
     db_company: CompanyQueryResult,
+    preference: models.PreferenceFavoriteIgnore | None = None,
 ) -> Company:
+    is_favorite = (
+        preference is not None
+        and preference == models.PreferenceFavoriteIgnore.FAVORITED
+    )
+    is_ignored = (
+        preference is not None
+        and preference == models.PreferenceFavoriteIgnore.EXCLUDED
+    )
+
     return Company(
         id=db_company.id,
         name=db_company.name,
         site_url=db_company.site_url,
         description=db_company.description,
-        is_favorite=None,
-        is_ignored=None,
+        is_favorite=is_favorite,
+        is_ignored=is_ignored,
         favicon_external_key=db_company.favicon_external_key,
     )
 
@@ -102,7 +113,9 @@ async def list_companies_for_backend_use_only(
     return [validate_backend_only_company(q) for q in query_result]
 
 
-async def get_company(db: AsyncSession, id: UUID) -> Optional[Company]:
+async def get_company(
+    db: AsyncSession, id: UUID, user_id: UUID | None = None
+) -> Company | None:
     base = build_company_query()
 
     query = base.filter(models.Company.id == id)
@@ -112,7 +125,12 @@ async def get_company(db: AsyncSession, id: UUID) -> Optional[Company]:
     if not db_company:
         return None
 
-    return validate_company(db_company)
+    if not user_id:
+        return validate_company(db_company)
+
+    preference = await get_company_preference(db, user_id=user_id, company_id=id)
+
+    return validate_company(db_company, preference.status if preference else None)
 
 
 async def get_company_by_ats_api_url(

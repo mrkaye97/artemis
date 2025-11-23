@@ -99,9 +99,11 @@ check:
 	@echo "Running mypy..."
 	cd backend && poetry run mypy . --strict
 	@echo "Running ruff..."
-	cd backend && poetry run ruff check .
+	cd backend && poetry run ruff . --fix
 
-lint: fmt check
+lint-backend: fmt check
+
+lint: lint-backend frontend-lint
 
 test:
 	ENV=TEST cd backend && poetry run python3 -m pytest --disable-warnings --log-disable=artemis --log-cli-level=ERROR -s -vv $(if $(k),-k $(k),)
@@ -142,7 +144,7 @@ frontend-fmt:
 	cd frontend && npx --yes prettier . --write
 
 frontend-check:
-	cd frontend && pnpm run lint
+	cd frontend && pnpm run lint && pnpm exec tsc
 
 frontend-lint: frontend-fmt frontend-check
 

@@ -1,4 +1,5 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { useLocation } from "@tanstack/react-router";
 import { apiClient, fetchClient } from "common/api/api";
 import { useCleanPostingData } from "common/api/postings";
 import { useAuth } from "hooks/auth/auth";
@@ -26,6 +27,8 @@ export function useInfinitePostings({
   enabled: boolean;
 }) {
   const { createAuthHeader, isAuthenticated } = useAuth();
+  const header = isAuthenticated ? createAuthHeader() : undefined;
+  const { pathname } = useLocation();
 
   const queryResult = useInfiniteQuery({
     queryKey: [infinitePostingsQueryKey, { ...body }],
@@ -37,7 +40,7 @@ export function useInfinitePostings({
             skip: pageParam,
           },
         },
-        headers: createAuthHeader(),
+        headers: header,
       });
 
       return response.data;
@@ -53,7 +56,7 @@ export function useInfinitePostings({
         ? allPages.length * body.limit
         : undefined;
     },
-    enabled: enabled && isAuthenticated,
+    enabled: enabled && (isAuthenticated || pathname.startsWith("/companies/")),
   });
 
   const { postings, postingCount } = useCleanPostingData(queryResult.data);
@@ -68,7 +71,8 @@ export function useInfinitePostings({
 }
 
 export function usePosting(postingId: string) {
-  const { createAuthHeader } = useAuth();
+  const { createAuthHeader, isAuthenticated } = useAuth();
+  const header = isAuthenticated ? createAuthHeader() : undefined;
 
   const { data, isLoading, isError } = apiClient.useQuery(
     "get",
@@ -79,7 +83,7 @@ export function usePosting(postingId: string) {
           id: postingId,
         },
       },
-      headers: createAuthHeader(),
+      headers: header,
     },
   );
 

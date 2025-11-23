@@ -1,4 +1,4 @@
-import { Settings, LogOut } from "lucide-react";
+import { Settings, LogOut, LogIn } from "lucide-react";
 import PreferencesDrawer from "./preferences/drawer";
 import { Button } from "components/ui/button";
 import { Link } from "@tanstack/react-router";
@@ -7,7 +7,7 @@ import { usePreferencesDrawer } from "components/layouts/layout";
 import { SiGithub } from "@icons-pack/react-simple-icons";
 
 export function Navbar() {
-  const { logout } = useAuth();
+  const { logout, isAuthenticated } = useAuth();
   const { isOpen: isPreferencesOpen, setIsOpen: setIsPreferencesOpen } =
     usePreferencesDrawer();
 
@@ -51,15 +51,28 @@ export function Navbar() {
             <SiGithub className="size-4" />
           </Button>
         </a>
-        <Button
-          size="icon"
-          variant="ghost"
-          onClick={logout}
-          className="size-8 text-content-primary hover:text-accent-sage"
-          aria-label="Log out"
-        >
-          <LogOut className="size-4" />
-        </Button>
+        {isAuthenticated ? (
+          <Button
+            size="icon"
+            variant="ghost"
+            onClick={logout}
+            className="size-8 text-content-primary hover:text-accent-sage"
+            aria-label="Log out"
+          >
+            <LogOut className="size-4" />
+          </Button>
+        ) : (
+          <Link to="/login">
+            <Button
+              size="icon"
+              variant="ghost"
+              className="size-8 text-content-primary hover:text-accent-sage"
+              aria-label="Log In"
+            >
+              <LogIn className="size-4" />
+            </Button>
+          </Link>
+        )}
       </div>
     </div>
   );

@@ -487,7 +487,7 @@ async def get_posting_matches(
 
 
 async def populate_posting_metadata(
-    db: AsyncSession, user_id: UUID, postings: list[models.Posting]
+    db: AsyncSession, user_id: UUID | None, postings: list[models.Posting]
 ) -> list[PostingWithCompany]:
     work_environment_id_to_name = {
         w.id: w.name for w in await list_work_environments(db)
@@ -514,8 +514,12 @@ async def populate_posting_metadata(
         c.id: c
         for c in await get_companies(db=db, ids=[p.company_id for p in postings])
     }
-    posting_to_app_status = await list_application_status_by_posting_id(
-        db, user_id, [p.id for p in postings]
+    posting_to_app_status = (
+        await list_application_status_by_posting_id(
+            db, user_id, [p.id for p in postings]
+        )
+        if user_id
+        else {}
     )
 
     return [
@@ -550,20 +554,28 @@ async def populate_posting_metadata(
             last_closed_at=p.last_closed_at,
             last_opened_at=p.last_opened_at,
             company=company_id_to_company[p.company_id],
-            is_saved_posting=posting_to_app_status.get(p.id) == ApplicationStatus.SAVED,
-            is_applied_posting=posting_to_app_status.get(p.id)
-            in [
-                ApplicationStatus.APPLIED,
-                ApplicationStatus.INTERVIEWING,
-                ApplicationStatus.GHOSTED,
-                ApplicationStatus.OFFER_ACCEPTED,
-                ApplicationStatus.OFFER_DECLINED,
-                ApplicationStatus.OFFER_RECEIVED,
-                ApplicationStatus.WITHDREW,
-                ApplicationStatus.REJECTED,
-            ],
-            is_ignored_posting=posting_to_app_status.get(p.id)
-            == ApplicationStatus.EXCLUDED,
+            is_saved_posting=(
+                posting_to_app_status.get(p.id) == ApplicationStatus.SAVED
+            )
+            or False,
+            is_applied_posting=(
+                posting_to_app_status.get(p.id)
+                in [
+                    ApplicationStatus.APPLIED,
+                    ApplicationStatus.INTERVIEWING,
+                    ApplicationStatus.GHOSTED,
+                    ApplicationStatus.OFFER_ACCEPTED,
+                    ApplicationStatus.OFFER_DECLINED,
+                    ApplicationStatus.OFFER_RECEIVED,
+                    ApplicationStatus.WITHDREW,
+                    ApplicationStatus.REJECTED,
+                ]
+            )
+            or False,
+            is_ignored_posting=(
+                posting_to_app_status.get(p.id) == ApplicationStatus.EXCLUDED
+            )
+            or False,
         )
         for p in postings
     ]
@@ -571,7 +583,7 @@ async def populate_posting_metadata(
 
 async def get_single_company_postings(
     db: AsyncSession,
-    user_id: UUID,
+    user_id: UUID | None,
     company_id: UUID | None,
     limit: int,
     offset: int,

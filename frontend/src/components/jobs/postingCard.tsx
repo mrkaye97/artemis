@@ -46,17 +46,26 @@ type IconButtonProps = {
   icon: React.ReactNode;
   onClick: React.MouseEventHandler<HTMLButtonElement>;
   title?: string;
+  disabled?: boolean;
 };
 
-export function IconButton({ icon, onClick, title }: IconButtonProps) {
-  // Create the button element that will be used with or without tooltip
+export function IconButton({
+  icon,
+  onClick,
+  title,
+  disabled,
+}: IconButtonProps) {
   const buttonElement = (
-    <Button variant="outlined" onClick={onClick} className="px-3">
+    <Button
+      variant="outlined"
+      onClick={onClick}
+      className="px-3"
+      disabled={disabled}
+    >
       {icon}
     </Button>
   );
 
-  // If there's a title, wrap the button in a tooltip
   if (title) {
     return (
       <TooltipProvider delayDuration={1000}>
@@ -70,7 +79,6 @@ export function IconButton({ icon, onClick, title }: IconButtonProps) {
     );
   }
 
-  // Otherwise just return the button
   return buttonElement;
 }
 
@@ -128,7 +136,7 @@ function InteractionButtons({
   view: PostingView;
 }) {
   const { createMutation, deleteMutation } = useApplications();
-  const { createAuthHeader } = useAuth();
+  const { createAuthHeader, isAuthenticated } = useAuth();
 
   return (
     <div className="flex flex-row items-center gap-x-2">
@@ -150,6 +158,7 @@ function InteractionButtons({
               headers: createAuthHeader(),
             });
           }}
+          disabled={!isAuthenticated}
         />
       ) : (
         <IconButton
@@ -168,6 +177,7 @@ function InteractionButtons({
               headers: createAuthHeader(),
             });
           }}
+          disabled={!isAuthenticated}
         />
       )}
       {status === "saved" ? (
@@ -189,6 +199,7 @@ function InteractionButtons({
               headers: createAuthHeader(),
             });
           }}
+          disabled={!isAuthenticated}
         />
       ) : (
         <IconButton
@@ -206,6 +217,7 @@ function InteractionButtons({
               headers: createAuthHeader(),
             });
           }}
+          disabled={!isAuthenticated}
         />
       )}
       <a href={posting.link_href} target={"_blank"} rel={"noopener noreferrer"}>

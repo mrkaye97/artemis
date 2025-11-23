@@ -4,7 +4,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, HTTPException
 
-from artemis.common.dependencies import Session, User
+from artemis.common.dependencies import MaybeUser, Session
 from artemis.crud import companies as c
 from artemis.crud import postings as p
 from artemis.types.client.request import PostingPostedAtFilterOption
@@ -40,7 +40,7 @@ def match_posting_posted_at_filter_option(
     responses={404: {"model": CustomResponseMessage}},
 )
 async def list_postings(
-    user: User,
+    user: MaybeUser,
     db: Session,
     query_type: Literal["single_company", "matched"],
     since: PostingPostedAtFilterOption,
@@ -50,6 +50,7 @@ async def list_postings(
     company_id: UUID | None = None,
 ) -> PostingResponse:
     since_ts = match_posting_posted_at_filter_option(since)
+    user_id = user.id if user else None
 
     match query_type:
         case "matched":
@@ -59,9 +60,15 @@ async def list_postings(
                     detail="company_id should not be provided for matched query_type",
                 )
 
+            if not user_id:
+                raise HTTPException(
+                    status_code=401,
+                    detail="Authentication required for matched postings",
+                )
+
             return await p.get_posting_matches(
                 db,
-                user_id=user.id,
+                user_id=user_id,
                 limit=limit,
                 offset=skip,
                 status=include,
@@ -76,7 +83,7 @@ async def list_postings(
 
             return await p.get_single_company_postings(
                 db,
-                user_id=user.id,
+                user_id=user_id,
                 limit=limit,
                 offset=skip,
                 company_id=company_id,
@@ -86,17 +93,18 @@ async def list_postings(
 
 @router.get("/postings/{id}")
 async def get_posting(
-    user: User,
+    user: MaybeUser,
     db: Session,
     id: UUID,
 ) -> PostingResponse:
     posting = await p.get_unvalidated_posting(db, posting_id=id)
     company = await c.get_company(db, posting.company_id)
+    user_id = user.id if user else None
 
     if not company:
         raise Exception("Company not found")
 
-    pwc = await p.populate_posting_metadata(db, user.id, postings=[posting])
+    pwc = await p.populate_posting_metadata(db, user_id, postings=[posting])
 
     if not pwc:
         raise Exception("Posting not found after metadata population")
