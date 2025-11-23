@@ -51,10 +51,6 @@ jobs:
         run: poetry run mypy . --strict
   test:
     runs-on: ubuntu-latest
-    env:
-      PROPELAUTH_API_KEY: "${{ secrets.PROPELAUTH_API_KEY }}"
-      PROPELAUTH_AUTH_URL: "${{ secrets.PROPELAUTH_AUTH_URL }}"
-      DOTENVENC_PASS: "${{ secrets.DOTENVENC_PASS }}"
     defaults:
       run:
         working-directory: ./backend
@@ -82,25 +78,12 @@ jobs:
         uses: actions/setup-node@v3
         with:
           node-version: 20
-      - name: Install CLI
-        working-directory: ./cli
-        run: pip install .
-      - name: Set Env Vars
-        run: |
-          env_vars=$(zcli config read --env test --add-mask)
-          for i in $env_vars; do
-              i=$(echo $i | sed 's/=.*//g')=$(echo ${i#*=} | base64 -di | base64 -di)
-              echo ::add-mask::${i#*=}
-              printf '%s\n' "$i" >> $GITHUB_ENV
-          done
-      - name: Diff Config
-        run: zcli config diff
       - name: Install punkt
         run: poetry run python -c "import nltk; nltk.download('punkt'); nltk.download('punkt_tab')"
       - name: Run tests
         run: |
           # source .venv/bin/activate
-          zcli test
+          make test
       - name: Check TypeScript Schema
         working-directory: .
-        run: zcli openapi check-hash
+        run: make openapi-check
