@@ -36,10 +36,7 @@ export interface paths {
     post: operations["run_posting_ingestion_job_api_postings_ingest_post"];
   };
   "/api/preferences": {
-    /**
-     * Get All Preferences
-     * @description Get all user preferences and reference data in a single request.
-     */
+    /** Get All Preferences */
     get: operations["get_all_preferences_api_preferences_get"];
   };
   "/api/preferences/keywords": {
@@ -185,77 +182,35 @@ export interface components {
      * @enum {string}
      */
     ATS: "ASHBY" | "GREENHOUSE" | "LEVER";
-    /**
-     * AllPreferences
-     * @description Combined response containing all user preferences and reference data.
-     */
+    /** AllPreferences */
     AllPreferences: {
-      user?: components["schemas"]["User"] | null;
-      /**
-       * Keywords
-       * @default []
-       */
-      keywords?: components["schemas"]["KeywordPreference"][];
-      /**
-       * Companies
-       * @default []
-       */
-      companies?: components["schemas"]["CompanyPreference"][];
-      /**
-       * Employment Types
-       * @default []
-       */
-      employment_types?: components["schemas"]["EmploymentTypePreference"][];
-      /**
-       * Job Titles
-       * @default []
-       */
-      job_titles?: components["schemas"]["JobTitlePreference"][];
-      /**
-       * Work Environments
-       * @default []
-       */
-      work_environments?: components["schemas"]["WorkEnvironmentPreference"][];
-      /**
-       * Countries
-       * @default []
-       */
-      countries?: components["schemas"]["CountryPreference"][];
-      /**
-       * Subdivisions
-       * @default []
-       */
-      subdivisions?: components["schemas"]["GeoSubdivisionPreference"][];
-      /**
-       * Cities
-       * @default []
-       */
-      cities?: components["schemas"]["CityPreference"][];
-      /**
-       * All Employment Types
-       * @default []
-       */
-      all_employment_types?: components["schemas"]["EmploymentType"][];
-      /**
-       * All Job Titles
-       * @default []
-       */
-      all_job_titles?: components["schemas"]["JobTitle"][];
-      /**
-       * All Job Fields
-       * @default []
-       */
-      all_job_fields?: components["schemas"]["JobField"][];
-      /**
-       * All Work Environments
-       * @default []
-       */
-      all_work_environments?: components["schemas"]["WorkEnvironment"][];
-      /**
-       * All Countries
-       * @default []
-       */
-      all_countries?: components["schemas"]["Country"][];
+      user: components["schemas"]["User"];
+      /** Keywords */
+      keywords: components["schemas"]["KeywordPreference"][];
+      /** Companies */
+      companies: components["schemas"]["CompanyPreference"][];
+      /** Employment Types */
+      employment_types: components["schemas"]["EmploymentTypePreference"][];
+      /** Job Titles */
+      job_titles: components["schemas"]["JobTitlePreference"][];
+      /** Work Environments */
+      work_environments: components["schemas"]["WorkEnvironmentPreference"][];
+      /** Countries */
+      countries: components["schemas"]["CountryPreference"][];
+      /** Subdivisions */
+      subdivisions: components["schemas"]["GeoSubdivisionPreference"][];
+      /** Cities */
+      cities: components["schemas"]["CityPreference"][];
+      /** All Employment Types */
+      all_employment_types: components["schemas"]["EmploymentType"][];
+      /** All Job Titles */
+      all_job_titles: components["schemas"]["JobTitle"][];
+      /** All Job Fields */
+      all_job_fields: components["schemas"]["JobField"][];
+      /** All Work Environments */
+      all_work_environments: components["schemas"]["WorkEnvironment"][];
+      /** All Countries */
+      all_countries: components["schemas"]["Country"][];
     };
     /** Application */
     Application: {
@@ -974,10 +929,7 @@ export interface operations {
       };
     };
   };
-  /**
-   * Get All Preferences
-   * @description Get all user preferences and reference data in a single request.
-   */
+  /** Get All Preferences */
   get_all_preferences_api_preferences_get: {
     responses: {
       /** @description Successful Response */
