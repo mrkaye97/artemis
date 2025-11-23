@@ -81,6 +81,7 @@ jobs:
       - name: Install punkt
         run: poetry run python -c "import nltk; nltk.download('punkt'); nltk.download('punkt_tab')"
       - name: Run tests
+        working-directory: .
         run: |
           # source .venv/bin/activate
           make test
