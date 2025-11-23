@@ -13,6 +13,7 @@ class PostingMatchStatus(str, Enum):
     APPLIED = "applied"
     EXCLUDED = "excluded"
     ALL = "all"
+    FAVORITE_COMPANIES = "favorite_companies"
 
 
 class Posting(BaseModel):

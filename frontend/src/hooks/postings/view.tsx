@@ -1,7 +1,11 @@
 import { useLocation, useSearch } from "@tanstack/react-router";
 import { components } from "types/schema";
 
-export type InteractionStatus = "saved" | "excluded" | "all";
+export type InteractionStatus =
+  | "saved"
+  | "excluded"
+  | "all"
+  | "favorite_companies";
 export type SinceOption = components["schemas"]["PostingPostedAtFilterOption"];
 
 export type PostingView = "list" | "detail";
@@ -30,6 +34,7 @@ export const interactionStatusOptions: InteractionStatus[] = [
   "all",
   "saved",
   "excluded",
+  "favorite_companies",
 ];
 
 function isSinceOption(value: string): value is SinceOption {
@@ -81,6 +86,8 @@ export function interactionStatusToLabel(status: InteractionStatus) {
       return "Saved";
     case "excluded":
       return "Excluded";
+    case "favorite_companies":
+      return "Favorite Companies";
   }
 }
 

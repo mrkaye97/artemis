@@ -524,7 +524,7 @@ export interface components {
      * PostingMatchStatus
      * @enum {string}
      */
-    PostingMatchStatus: "saved" | "applied" | "excluded" | "all";
+    PostingMatchStatus: "saved" | "applied" | "excluded" | "all" | "favorite_companies";
     /**
      * PostingPostedAtFilterOption
      * @enum {string}

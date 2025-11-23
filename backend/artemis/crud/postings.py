@@ -237,6 +237,7 @@ async def _get_matched_postings(
     limit: int,
     offset: int,
     since: datetime = datetime(1970, 1, 1, tzinfo=timezone.utc),
+    only_favorite_companies: bool = False,
 ) -> tuple[list[models.Posting], int]:
     base = """
         WITH candidates AS MATERIALIZED (
@@ -252,6 +253,11 @@ async def _get_matched_postings(
                 AND p.last_opened_at >= :since
         )
     """
+
+    if only_favorite_companies:
+        base += """
+            AND p.company_id = ANY(:favorite_company_ids)
+        """
 
     additional_conditions = """
         WHERE
@@ -338,6 +344,7 @@ async def _get_matched_postings(
         "synonym_ids": [str(s) for s in user_preferences.title_synonyms],
         "employment_type_ids": [str(e) for e in user_preferences.employment_types],
         "work_environment_ids": [str(w) for w in user_preferences.work_environments],
+        "favorite_company_ids": [str(c) for c in user_preferences.favorite_companies],
         "excluded_company_ids": [str(c) for c in user_preferences.excluded_companies],
         "min_salary_preference": user_preferences.minimum_salary or 0,
         "min_years_of_experience_preference": user_preferences.minimum_years_of_experience,
@@ -404,6 +411,16 @@ async def get_posting_matches(
     since: datetime = datetime(1970, 1, 1, tzinfo=timezone.utc),
 ) -> PostingResponse:
     match status:
+        case PostingMatchStatus.FAVORITE_COMPANIES:
+            prefs = await get_cached_user_preferences(db, user_id)
+            postings, count = await _get_matched_postings(
+                db,
+                user_preferences=prefs,
+                limit=limit,
+                offset=offset,
+                since=since,
+                only_favorite_companies=True,
+            )
         case PostingMatchStatus.ALL:
             prefs = await get_cached_user_preferences(db, user_id)
             postings, count = await _get_matched_postings(
@@ -412,6 +429,7 @@ async def get_posting_matches(
                 limit=limit,
                 offset=offset,
                 since=since,
+                only_favorite_companies=False,
             )
         case PostingMatchStatus.SAVED:
             postings, count = await _get_interacted_postings(
