@@ -296,18 +296,6 @@ async def backfill_companies(
             ats_name IN ('Greenhouse', 'Lever', 'Ashby')
             AND NOT site_url = ANY(:existing_site_urls)
             AND NOT ats_is_incorrect
-            AND id IN (
-                SELECT DISTINCT company_id
-                FROM postings
-                WHERE
-                    is_open
-                    AND last_opened_at >= (NOW() - INTERVAL '90 days')
-                    AND country_id = (
-                        SELECT id
-                        FROM countries
-                        WHERE iso2 = 'US'
-                    )
-            )
             AND company_industry_id NOT IN (
                 7,  -- Cannabis
                 11, -- Crypto / Blockchain
