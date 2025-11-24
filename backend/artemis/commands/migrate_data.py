@@ -75,7 +75,7 @@ async def backfill_cities(db: AsyncConnection) -> None:
         await db.execute(
             text(
                 """
-                SELECT ci.name, ci.latitude, ci.longitude, c.iso2, s.name, c.population
+                SELECT ci.name, ci.latitude, ci.longitude, c.iso2, s.name, ci.population
                 FROM cities ci
                 LEFT JOIN geo_subdivisions s ON ci.geo_subdivision_id = s.id
                 JOIN countries c ON ci.country_id = c.id
@@ -115,6 +115,7 @@ async def backfill_cities(db: AsyncConnection) -> None:
         longitudes = [row[2] for row in cities]
         country_iso2s = [row[3] for row in cities]
         subdivision_names = [row[4] for row in cities]
+        populations = [row[5] for row in cities]
 
         await local_db.execute(
             query,
@@ -124,6 +125,7 @@ async def backfill_cities(db: AsyncConnection) -> None:
                 "longitude": longitudes,
                 "country_iso2s": country_iso2s,
                 "subdivision_names": subdivision_names,
+                "populations": populations,
             },
         )
         await local_db.commit()
@@ -272,11 +274,27 @@ async def backfill_companies(
         f"Starting company backfill with limit={limit}, offset={offset}, max_concurrency={max_concurrency}"
     )
 
+    async with database.SessionManager() as local_db:
+        existing_site_urls = (
+            (
+                await local_db.execute(
+                    text(
+                        """
+                        SELECT site_url FROM company
+                        """
+                    )
+                )
+            )
+            .scalars()
+            .all()
+        )
+
     query = """
         SELECT name, UPPER(ats_name) AS ats, site_url, ats_api_url, board_url, description
         FROM companies
         WHERE
             ats_name IN ('Greenhouse', 'Lever', 'Ashby')
+            AND NOT site_url = ANY(:existing_site_urls)
             AND NOT ats_is_incorrect
             AND id IN (
                 SELECT DISTINCT company_id
@@ -288,15 +306,6 @@ async def backfill_companies(
                         SELECT id
                         FROM countries
                         WHERE iso2 = 'US'
-                    )
-                    AND (
-                        city_id IN (
-                            SELECT c.id
-                            FROM cities c
-                            JOIN geo_subdivisions s ON c.geo_subdivision_id = s.id
-                            WHERE s.name IN ('Massachusetts', 'California', 'New York', 'Washington', 'Vermont', 'Maine', 'Montana')
-                        )
-                        OR work_environment_id = 3 -- Remote
                     )
             )
             AND company_industry_id NOT IN (
