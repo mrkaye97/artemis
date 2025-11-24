@@ -331,7 +331,7 @@ async def backfill_companies(
     if limit is not None:
         query += " LIMIT :limit"
 
-    params = {"offset": offset}
+    params = {"offset": offset, "existing_site_urls": existing_site_urls}
     if limit is not None:
         params["limit"] = limit
 
