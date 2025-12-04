@@ -26,7 +26,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ArrowUpDown } from "lucide-react";
 
 export const Route = createFileRoute("/applications")({
@@ -72,20 +72,22 @@ function Applications() {
     orderByDirection,
   });
 
-  const handleSort = (column: OrderByColumn) => {
-    if (orderByColumn === column) {
-      // Toggle direction or clear
-      if (orderByDirection === "asc") {
-        setOrderByDirection("desc");
+  const handleSort = useCallback(
+    (column: OrderByColumn) => {
+      if (orderByColumn === column) {
+        if (orderByDirection === "asc") {
+          setOrderByDirection("desc");
+        } else {
+          setOrderByColumn(undefined);
+          setOrderByDirection(undefined);
+        }
       } else {
-        setOrderByColumn(undefined);
-        setOrderByDirection(undefined);
+        setOrderByColumn(column);
+        setOrderByDirection("asc");
       }
-    } else {
-      setOrderByColumn(column);
-      setOrderByDirection("asc");
-    }
-  };
+    },
+    [orderByColumn, orderByDirection],
+  );
 
   const columns = useMemo<ColumnDef<ApplicationPostingTuple>[]>(
     () => [
@@ -202,7 +204,7 @@ function Applications() {
         cell: (info) => reformatDate(info.getValue() as string),
       },
     ],
-    [createMutation, orderByColumn, orderByDirection, handleSort],
+    [createMutation, handleSort],
   );
 
   const table = useReactTable({
