@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from artemis.db import models
 from artemis.types.internal.crud.applications import Application
+from artemis.types.internal.crud.postings import Posting
 
 
 async def list_application_status_by_posting_id(
@@ -43,18 +44,25 @@ async def list_applications(
 async def create_application(
     db: AsyncSession,
     user_id: UUID,
-    posting_id: UUID,
+    posting: Posting,
     status: models.ApplicationStatus,
 ) -> None:
     await db.execute(
         insert(models.Application)
         .values(
             user_id=user_id,
-            posting_id=posting_id,
+            posting_id=posting.id,
             status=status,
+            posting_is_open=posting.is_open,
+            posting_last_opened_at=posting.last_opened_at,
         )
         .on_conflict_do_update(
-            index_elements=["user_id", "posting_id"],
+            index_elements=[
+                "user_id",
+                "posting_id",
+                "posting_is_open",
+                "posting_last_opened_at",
+            ],
             set_=dict(status=status),
         )
     )

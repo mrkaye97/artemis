@@ -67,14 +67,15 @@ def validate_maybe_posting(posting: models.Posting | None) -> Posting | None:
 
 
 @with_query_name_otel_attr
-async def get_posting(db: AsyncSession, posting_id: UUID) -> Posting:
-    return validate_posting(
-        (
-            await db.execute(
-                select(models.Posting).filter(models.Posting.id == posting_id)
-            )
-        ).scalar_one()
-    )
+async def get_posting(db: AsyncSession, posting_id: UUID) -> Posting | None:
+    posting = (
+        await db.execute(select(models.Posting).filter(models.Posting.id == posting_id))
+    ).scalar()
+
+    if not posting:
+        return None
+
+    return validate_posting(posting)
 
 
 @with_query_name_otel_attr
@@ -171,7 +172,7 @@ async def update_posting(
     db: AsyncSession,
     id: UUID,
     updates: PostingUpdate,
-) -> Posting:
+) -> Posting | None:
     await db.execute(
         update(models.Posting)
         .where(models.Posting.id == id)

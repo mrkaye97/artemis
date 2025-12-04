@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 
 from artemis.common.dependencies import Session, User
 from artemis.crud.applications import (
@@ -8,6 +8,7 @@ from artemis.crud.applications import (
     delete_application,
     list_applications,
 )
+from artemis.crud.postings import get_posting
 from artemis.types.client.request import ApplicationPost
 from artemis.types.client.response import Application
 
@@ -31,10 +32,15 @@ async def post__application(
     db: Session,
     user: User,
 ) -> bool:
+    posting = await get_posting(db, application.posting_id)
+
+    if not posting:
+        raise HTTPException(status_code=404, detail="Posting does not exist")
+
     await create_application(
         db,
         user_id=user.id,
-        posting_id=application.posting_id,
+        posting=posting,
         status=application.status,
     )
 
