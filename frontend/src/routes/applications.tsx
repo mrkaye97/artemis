@@ -5,7 +5,6 @@ import { reformatDate } from "common/dates/dateMunging";
 import {
   useReactTable,
   getCoreRowModel,
-  getPaginationRowModel,
   ColumnDef,
   flexRender,
 } from "@tanstack/react-table";
@@ -259,16 +258,25 @@ function Applications() {
     [handleSort, createMutation, createAuthHeader, updatingPostingId],
   );
 
+  const paginatedData = useMemo(() => {
+    const allData = applications.data ?? [];
+    const start = pagination.pageIndex * pagination.pageSize;
+    const end = start + pagination.pageSize;
+    return allData.slice(start, end);
+  }, [applications.data, pagination.pageIndex, pagination.pageSize]);
+
   const table = useReactTable({
-    data: applications.data ?? [],
+    data: paginatedData,
     columns,
     getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
     onPaginationChange: setPagination,
     state: {
       pagination,
     },
     manualPagination: true,
+    pageCount: Math.ceil(
+      (applications.data?.length ?? 0) / pagination.pageSize,
+    ),
   });
 
   return (
