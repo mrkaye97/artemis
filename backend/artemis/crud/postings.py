@@ -619,7 +619,9 @@ async def get_single_company_postings(
 
 
 def order_by_column_to_sqlalchemy_column(
-    order_by_column: Literal["created_at", "updated_at", "company", "applied_at"],
+    order_by_column: Literal[
+        "created_at", "updated_at", "company", "status"
+    ] = "updated_at",
 ) -> InstrumentedAttribute[Any]:
     match order_by_column:
         case "created_at":
@@ -628,8 +630,8 @@ def order_by_column_to_sqlalchemy_column(
             return models.Application.updated_at
         case "company":
             return models.Company.name
-        case "applied_at":
-            return models.Application.created_at
+        case "status":
+            return models.Application.status
         case _:
             raise Exception("Unsupported order by column")
 
@@ -639,13 +641,14 @@ async def list_applications_with_posting_details(
     user_id: UUID,
     statuses: list[models.ApplicationStatus] | None = None,
     order_by_column: Literal[
-        "created_at", "updated_at", "company", "applied_at"
+        "created_at", "updated_at", "company", "status"
     ] = "updated_at",
     order_by_direction: Literal["asc", "desc"] = "desc",
 ) -> list[ApplicationPostingTuple]:
     base = (
         select(models.Application, models.Posting)
-        .join(models.Posting)
+        .join(models.Posting, models.Application.posting_id == models.Posting.id)
+        .join(models.Company, models.Posting.company_id == models.Company.id)
         .filter(
             models.Application.user_id == user_id,
         )

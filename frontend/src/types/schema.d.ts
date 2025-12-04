@@ -1569,7 +1569,7 @@ export interface operations {
   get__applications_api_applications_get: {
     parameters: {
       query?: {
-        order_by_column?: "created_at" | "updated_at" | "company" | "applied_at";
+        order_by_column?: "created_at" | "updated_at" | "company" | "status";
         order_by_direction?: "asc" | "desc";
       };
     };

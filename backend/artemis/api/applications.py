@@ -19,7 +19,7 @@ async def get__applications(
     user: User,
     statuses: list[ApplicationStatus] | None = None,
     order_by_column: Literal[
-        "created_at", "updated_at", "company", "applied_at"
+        "created_at", "updated_at", "company", "status"
     ] = "updated_at",
     order_by_direction: Literal["asc", "desc"] = "desc",
 ) -> list[ApplicationPostingTuple]:
@@ -27,6 +27,8 @@ async def get__applications(
         db,
         user_id=user.id,
         statuses=statuses,
+        order_by_column=order_by_column,
+        order_by_direction=order_by_direction,
     )
 
 

@@ -2,8 +2,17 @@ import { apiClient } from "common/api/api";
 import { useAuth } from "../auth/auth";
 import { useQueryClient } from "@tanstack/react-query";
 import { infinitePostingsQueryKey } from "./postings";
+import { components } from "types/schema";
 
-export function useApplications() {
+type ApplicationStatus = components["schemas"]["ApplicationStatus"];
+type OrderByColumn = "created_at" | "updated_at" | "company" | "applied_at";
+type OrderByDirection = "asc" | "desc";
+
+export function useApplications(params?: {
+  statusFilter?: ApplicationStatus[];
+  orderByColumn?: OrderByColumn;
+  orderByDirection?: OrderByDirection;
+}) {
   const queryClient = useQueryClient();
   const { isAuthenticated, createAuthHeader } = useAuth();
 
@@ -12,8 +21,12 @@ export function useApplications() {
     "/api/applications",
     {
       params: {
-        query: {},
+        query: {
+          order_by_column: params?.orderByColumn,
+          order_by_direction: params?.orderByDirection,
+        },
       },
+      body: params?.statusFilter || null,
       headers: createAuthHeader(),
     },
     {
