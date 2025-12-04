@@ -575,7 +575,18 @@ async def populate_posting_metadata(
             last_opened_at=p.last_opened_at,
             company=company_id_to_company[p.company_id],
             is_saved_posting=(
-                posting_to_app_status.get(p.id) == ApplicationStatus.SAVED
+                posting_to_app_status.get(p.id)
+                in [
+                    ApplicationStatus.SAVED,
+                    ApplicationStatus.APPLIED,
+                    ApplicationStatus.INTERVIEWING,
+                    ApplicationStatus.GHOSTED,
+                    ApplicationStatus.OFFER_ACCEPTED,
+                    ApplicationStatus.OFFER_DECLINED,
+                    ApplicationStatus.OFFER_RECEIVED,
+                    ApplicationStatus.WITHDREW,
+                    ApplicationStatus.REJECTED,
+                ]
             )
             or False,
             is_applied_posting=(

@@ -66,6 +66,9 @@ function Applications() {
   const [orderByDirection, setOrderByDirection] = useState<
     OrderByDirection | undefined
   >();
+  const [updatingPostingId, setUpdatingPostingId] = useState<string | null>(
+    null,
+  );
 
   const { applications, createMutation } = useApplications({
     statusFilter,
@@ -169,22 +172,39 @@ function Applications() {
         cell: (info) => {
           const currentStatus = info.getValue() as ApplicationStatus;
           const postingId = info.row.original.application.posting_id;
+          const isUpdating = updatingPostingId === postingId;
 
           return (
             <Select
               value={currentStatus}
+              disabled={isUpdating}
               onValueChange={(newStatus: ApplicationStatus) => {
-                createMutation.mutate({
-                  body: {
-                    posting_id: postingId,
-                    status: newStatus,
+                setUpdatingPostingId(postingId);
+                createMutation.mutate(
+                  {
+                    body: {
+                      posting_id: postingId,
+                      status: newStatus,
+                    },
+                    headers: createAuthHeader(),
                   },
-                  headers: createAuthHeader(),
-                });
+                  {
+                    onSettled: () => {
+                      setUpdatingPostingId(null);
+                    },
+                  },
+                );
               }}
             >
               <SelectTrigger className="w-[180px]">
-                <SelectValue />
+                {isUpdating ? (
+                  <div className="flex items-center gap-2">
+                    <div className="size-4 animate-spin rounded-full border-2 border-brand-600 border-t-brand-300" />
+                    <SelectValue />
+                  </div>
+                ) : (
+                  <SelectValue />
+                )}
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
@@ -236,7 +256,7 @@ function Applications() {
         cell: (info) => reformatDate(info.getValue() as string),
       },
     ],
-    [handleSort, createMutation, createAuthHeader],
+    [handleSort, createMutation, createAuthHeader, updatingPostingId],
   );
 
   const table = useReactTable({
