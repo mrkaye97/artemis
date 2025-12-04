@@ -4,7 +4,7 @@ type StatusCode = 404 | 500;
 
 type ErrorPageProps = {
   statusCode: StatusCode;
-  errorText: string;
+  errorText?: string;
   buttonText: string;
   onButtonClick: () => void;
 };
@@ -33,7 +33,7 @@ export default function ErrorPage({
         <p className="text-2xl font-semibold text-brand-primary md:text-5xl">
           {statusToMessage(statusCode)}
         </p>
-        <p className="artemis-h4 text-center">{errorText}</p>
+        {errorText && <p className="artemis-h4 text-center">{errorText}</p>}
         <Button onClick={onButtonClick} className="mt-2">
           {buttonText}
         </Button>

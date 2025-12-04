@@ -48,7 +48,6 @@ async def authenticate(db: Session, token: str = Depends(oauth2_scheme)) -> User
 async def maybe_authenticate(
     db: Session, token: str | None = Depends(oauth2_scheme_optional)
 ) -> UserSchema | None:
-    print(token)
     if token is None:
         return None
 

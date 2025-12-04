@@ -22,4 +22,11 @@ export const Route = createRootRoute({
       </ErrorBoundary>
     </AuthProvider>
   ),
+  notFoundComponent: () => (
+    <ErrorPage
+      statusCode={404}
+      buttonText="Back to your search"
+      onButtonClick={() => window.location.reload()}
+    />
+  ),
 });

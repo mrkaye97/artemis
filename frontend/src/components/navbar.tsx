@@ -28,15 +28,6 @@ export function Navbar() {
           isOpen={isPreferencesOpen}
           setIsOpen={setIsPreferencesOpen}
         />
-        <Button
-          size="icon"
-          variant="ghost"
-          onClick={() => setIsPreferencesOpen(true)}
-          className="size-8 text-content-primary hover:text-accent-sage"
-          aria-label="Open preferences"
-        >
-          <Settings className="size-4" />
-        </Button>
         <a
           href="https://github.com/mrkaye97/artemis"
           target="_blank"
@@ -51,6 +42,15 @@ export function Navbar() {
             <SiGithub className="size-4" />
           </Button>
         </a>
+        <Button
+          size="icon"
+          variant="ghost"
+          onClick={() => setIsPreferencesOpen(true)}
+          className="size-8 text-content-primary hover:text-accent-sage"
+          aria-label="Open preferences"
+        >
+          <Settings className="size-4" />
+        </Button>
         {isAuthenticated ? (
           <Button
             size="icon"
