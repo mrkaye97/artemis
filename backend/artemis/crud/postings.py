@@ -674,6 +674,7 @@ async def list_applications_with_posting_details(
         .join(models.Company, models.Posting.company_id == models.Company.id)
         .filter(
             models.Application.user_id == user_id,
+            models.Application.status != ApplicationStatus.EXCLUDED,
         )
     )
 
