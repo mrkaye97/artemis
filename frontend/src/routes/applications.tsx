@@ -116,7 +116,7 @@ function Applications() {
           <Link
             to="/postings/$posting"
             params={{ posting: info.row.original.application.posting_id }}
-            className="text-brand-200 hover:text-brand-100 hover:underline"
+            className="text-content-primary hover:text-brand-100 hover:underline"
           >
             {info.getValue() as string}
           </Link>
@@ -146,7 +146,7 @@ function Applications() {
               href={info.row.original.posting.company.site_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-brand-200 hover:text-brand-100 hover:underline"
+              className="text-content-primary hover:text-brand-100 hover:underline"
             >
               <span>{val}</span>
             </a>
@@ -273,7 +273,7 @@ function Applications() {
 
   return (
     <div className="flex h-full w-full flex-col">
-      <div className="flex w-full items-center justify-between border-b border-brand-600/30 bg-brand-900 pb-4">
+      <div className="flex w-full flex-col items-start justify-between gap-2 border-b border-brand-600/30 bg-brand-900 pb-4 lg:flex-row lg:items-end">
         <p className="text-lg font-medium text-content-primary lg:text-xl lg:font-semibold">
           Applications
         </p>
@@ -288,12 +288,15 @@ function Applications() {
             }
           }}
         >
-          <SelectTrigger className="w-[200px]">
-            <SelectValue placeholder="Filter by status" />
+          <SelectTrigger
+            label="Status"
+            className="flex h-12 w-full min-w-[200px] lg:w-[260px]"
+          >
+            <SelectValue placeholder={statusFilter || "All"} />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              <SelectItem value="all">All Statuses</SelectItem>
+              <SelectItem value="all">All</SelectItem>
               {APPLICATION_STATUSES.map((status) => (
                 <SelectItem key={status} value={status}>
                   {status}
