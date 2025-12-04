@@ -556,7 +556,7 @@ export interface components {
      * OrderByColumn
      * @enum {string}
      */
-    OrderByColumn: "created_at" | "updated_at" | "company" | "status";
+    OrderByColumn: "created_at" | "updated_at" | "company" | "status" | "job_title";
     /**
      * OrderByDirection
      * @enum {string}

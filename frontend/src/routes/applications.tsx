@@ -96,8 +96,19 @@ function Applications() {
       {
         accessorFn: (row) => row.posting.link_text,
         id: "job_title",
-        header: "Job Title",
         size: 400,
+        header: () => {
+          return (
+            <Button
+              variant="ghost"
+              onClick={() => handleSort("job_title")}
+              className="px-0 hover:bg-transparent"
+            >
+              Job Title
+              <ArrowUpDown className="ml-2 size-4" />
+            </Button>
+          );
+        },
         cell: (info) => (
           <Link
             to="/postings/$posting"

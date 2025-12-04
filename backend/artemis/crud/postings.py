@@ -50,6 +50,7 @@ class OrderByColumn(str, Enum):
     UPDATED_AT = "updated_at"
     COMPANY = "company"
     STATUS = "status"
+    JOB_TITLE = "job_title"
 
 
 def validate_posting(posting: models.Posting) -> Posting:
@@ -635,14 +636,16 @@ def order_by_column_to_sqlalchemy_column(
     order_by_column: OrderByColumn,
 ) -> InstrumentedAttribute[Any]:
     match order_by_column:
-        case "created_at":
+        case OrderByColumn.CREATED_AT:
             return models.Application.created_at
-        case "updated_at":
+        case OrderByColumn.UPDATED_AT:
             return models.Application.updated_at
-        case "company":
+        case OrderByColumn.COMPANY:
             return models.Company.name
-        case "status":
+        case OrderByColumn.STATUS:
             return models.Application.status
+        case OrderByColumn.JOB_TITLE:
+            return models.Posting.link_text
         case _:
             raise Exception("Unsupported order by column")
 
