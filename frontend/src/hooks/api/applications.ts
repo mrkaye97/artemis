@@ -43,6 +43,9 @@ export function useApplications(params?: {
       await queryClient.invalidateQueries({
         queryKey: ["get", "/api/postings/{id}"],
       });
+      await queryClient.invalidateQueries({
+        queryKey: ["get", "/api/applications"],
+      });
     },
   });
 
@@ -57,6 +60,9 @@ export function useApplications(params?: {
         });
         await queryClient.invalidateQueries({
           queryKey: ["get", "/api/postings/{id}"],
+        });
+        await queryClient.invalidateQueries({
+          queryKey: ["get", "/api/applications"],
         });
       },
     },

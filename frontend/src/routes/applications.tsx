@@ -67,6 +67,12 @@ function Applications() {
     OrderByDirection | undefined
   >();
 
+  console.log("Applications render", {
+    orderByColumn,
+    orderByDirection,
+    statusFilter,
+  });
+
   const { applications, createMutation } = useApplications({
     statusFilter,
     orderByColumn,
@@ -76,6 +82,7 @@ function Applications() {
 
   const handleSort = useCallback(
     (column: OrderByColumn) => {
+      console.log("handleSort called", { column, orderByColumn, orderByDirection });
       if (orderByColumn === column) {
         if (orderByDirection === "asc") {
           setOrderByDirection("desc");
@@ -90,6 +97,8 @@ function Applications() {
     },
     [orderByColumn, orderByDirection],
   );
+
+  console.log("handleSort reference:", handleSort);
 
   const columns = useMemo<ColumnDef<ApplicationPostingTuple>[]>(
     () => [
@@ -225,7 +234,7 @@ function Applications() {
         cell: (info) => reformatDate(info.getValue() as string),
       },
     ],
-    [createMutation, handleSort, createAuthHeader],
+    [handleSort],
   );
 
   const table = useReactTable({
@@ -241,8 +250,10 @@ function Applications() {
 
   return (
     <div className="flex h-full w-full flex-col">
-      <div className="flex items-center justify-between pb-4">
-        <h1 className="artemis-h2 text-brand-300">Applications</h1>
+      <div className="flex w-full items-center justify-between border-b border-brand-600/30 bg-brand-900 pb-4">
+        <p className="text-lg font-medium text-content-primary lg:text-xl lg:font-semibold">
+          Applications
+        </p>
 
         <Select
           value={statusFilter?.[0] || "all"}
@@ -270,7 +281,7 @@ function Applications() {
         </Select>
       </div>
 
-      <div className="flex flex-1 flex-col overflow-hidden rounded-lg border border-brand-700 bg-surface-50 shadow-card">
+      <div className="mt-4 flex max-h-[calc(100vh-200px)] flex-col overflow-hidden rounded-lg border border-brand-700 bg-surface-50 p-4 shadow-card">
         <div className="flex-1 overflow-auto">
           <Table>
             <TableHeader className="sticky top-0 z-10 border-b border-brand-700 bg-brand-800">
