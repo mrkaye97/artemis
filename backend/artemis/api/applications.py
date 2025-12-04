@@ -21,14 +21,14 @@ router = APIRouter(prefix="/api")
 async def get__applications(
     db: Session,
     user: User,
-    statuses: list[ApplicationStatus] | None = None,
+    status: ApplicationStatus | None = None,
     order_by_column: OrderByColumn = OrderByColumn.UPDATED_AT,
     order_by_direction: OrderByDirection = OrderByDirection.DESC,
 ) -> list[ApplicationPostingTuple]:
     return await list_applications_with_posting_details(
         db,
         user_id=user.id,
-        statuses=statuses,
+        statuses=[status] if status else None,
         order_by_column=order_by_column,
         order_by_direction=order_by_direction,
     )

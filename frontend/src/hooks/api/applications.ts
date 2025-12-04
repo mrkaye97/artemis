@@ -9,7 +9,7 @@ import { OrderByColumn, OrderByDirection } from "@/routes/applications";
 type ApplicationStatus = components["schemas"]["ApplicationStatus"];
 
 export function useApplications(params?: {
-  statusFilter?: ApplicationStatus[];
+  statusFilter?: ApplicationStatus | null;
   orderByColumn?: OrderByColumn;
   orderByDirection?: OrderByDirection;
 }) {
@@ -20,17 +20,17 @@ export function useApplications(params?: {
     () => ({
       params: {
         query: {
+          status: params?.statusFilter,
           order_by_column: params?.orderByColumn,
           order_by_direction: params?.orderByDirection,
         },
       },
-      body: params?.statusFilter || null,
       headers: createAuthHeader(),
     }),
     [
+      params?.statusFilter,
       params?.orderByColumn,
       params?.orderByDirection,
-      params?.statusFilter,
       createAuthHeader,
     ],
   );

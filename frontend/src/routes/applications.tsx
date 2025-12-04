@@ -58,7 +58,7 @@ function Applications() {
     pageSize: 10,
   });
   const [statusFilter, setStatusFilter] = useState<
-    ApplicationStatus[] | undefined
+    ApplicationStatus | null | undefined
   >();
   const [orderByColumn, setOrderByColumn] = useState<
     OrderByColumn | undefined
@@ -279,12 +279,12 @@ function Applications() {
         </p>
 
         <Select
-          value={statusFilter?.[0] || "all"}
+          value={statusFilter || "all"}
           onValueChange={(value) => {
             if (value === "all") {
               setStatusFilter(undefined);
             } else {
-              setStatusFilter([value as ApplicationStatus]);
+              setStatusFilter(value as ApplicationStatus);
             }
           }}
         >

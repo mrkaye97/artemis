@@ -1579,13 +1579,9 @@ export interface operations {
   get__applications_api_applications_get: {
     parameters: {
       query?: {
+        status?: components["schemas"]["ApplicationStatus"] | null;
         order_by_column?: components["schemas"]["OrderByColumn"];
         order_by_direction?: components["schemas"]["OrderByDirection"];
-      };
-    };
-    requestBody?: {
-      content: {
-        "application/json": components["schemas"]["ApplicationStatus"][] | null;
       };
     };
     responses: {
