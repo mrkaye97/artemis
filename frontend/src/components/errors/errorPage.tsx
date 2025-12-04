@@ -27,18 +27,24 @@ export default function ErrorPage({
   onButtonClick,
 }: ErrorPageProps) {
   return (
-    <div className="flex h-dvh w-full flex-col items-center justify-between">
-      <div className="min-h-48 w-full pb-12 md:min-h-72 md:pb-48" />
-      <div className="flex size-full flex-col items-center justify-center gap-y-6">
-        <p className="text-2xl font-semibold text-brand-primary md:text-5xl">
+    <div className="flex min-h-[calc(100vh-56px)] w-full flex-col items-center justify-start px-4 pt-32">
+      <div className="flex max-w-md flex-col items-center gap-1 text-center">
+        <span className="text-7xl font-semibold leading-none text-brand-600 md:text-8xl">
+          {statusCode}
+        </span>
+
+        <h1 className="artemis-h3 text-brand-300">
           {statusToMessage(statusCode)}
-        </p>
-        {errorText && <p className="artemis-h4 text-center">{errorText}</p>}
+        </h1>
+
+        {errorText && (
+          <p className="artemis-body2 max-w-sm text-brand-500">{errorText}</p>
+        )}
+
         <Button onClick={onButtonClick} className="mt-2">
           {buttonText}
         </Button>
       </div>
-      <div className="min-h-48 w-full pt-12 md:min-h-72 md:pt-48" />
     </div>
   );
 }

@@ -7,7 +7,6 @@ import { useEffect } from "react";
 import { JobsPage, JobsPageLoadingState } from "components/jobs/jobPage";
 import { usePostingView } from "hooks/postings/view";
 import { useQueryClient } from "@tanstack/react-query";
-import Layout from "components/layouts/layout";
 
 function Jobs() {
   const queryClient = useQueryClient();
@@ -59,14 +58,6 @@ function Jobs() {
   );
 }
 
-function IndexPage() {
-  return (
-    <Layout>
-      <Jobs />
-    </Layout>
-  );
-}
-
 export const Route = createFileRoute("/")({
-  component: IndexPage,
+  component: Jobs,
 });

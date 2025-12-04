@@ -18,13 +18,18 @@ function LoginPage() {
     <div className="flex min-h-screen flex-col items-center justify-center px-4 py-12">
       <LoginForm
         onSubmit={async (e) => {
-          setIsError(false);
-          const email = e.currentTarget.email.value as string;
-          const password = e.currentTarget.password.value as string;
+          try {
+            setIsError(false);
+            const email = e.currentTarget.email.value as string;
+            const password = e.currentTarget.password.value as string;
 
-          const result = await login(email, password);
+            const result = await login(email, password);
 
-          if (!result) {
+            if (!result) {
+              setIsError(true);
+            }
+          } catch (error) {
+            console.error("Login error:", error);
             setIsError(true);
           }
         }}

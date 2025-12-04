@@ -1,5 +1,4 @@
 import { FormEvent, useCallback } from "react";
-import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 import { Button } from "./ui/button";
 import {
   Card,
@@ -98,28 +97,27 @@ export function LoginForm({
               </Button>
             </div>
           </form>
+          {hasError && (
+            <div className="mt-4 rounded-md border border-red-800 bg-red-950/30 px-3 py-2">
+              <p className="artemis-body2 text-red-400">
+                Invalid email or password. Please try again.
+              </p>
+            </div>
+          )}
           {formType === "login" ? (
             <Link to="/signup">
-              <div className="mt-4 text-center text-sm">
-                Don&apos;t have an account?{" "}
+              <div className="mt-4 flex w-full flex-row items-center justify-center gap-x-2 text-center text-sm">
+                <p>Don&apos;t have an account?</p>
                 <p className="underline underline-offset-4">Sign up</p>
               </div>
             </Link>
           ) : (
             <Link to="/login">
               <div className="mt-4 text-center text-sm">
-                Already have an account?{" "}
+                Already have an account?
                 <p className="underline underline-offset-4">Log in</p>
               </div>
             </Link>
-          )}{" "}
-          {hasError && (
-            <div className="mt-4">
-              <Alert variant="destructive">
-                <AlertTitle>Login failed</AlertTitle>
-                <AlertDescription>Invalid email or password</AlertDescription>
-              </Alert>
-            </div>
           )}
         </CardContent>
       </Card>

@@ -1,9 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { usePosting } from "hooks/api/postings";
 import { JobDetailPageUI } from "components/jobs/pages/detail";
-import Layout from "components/layouts/layout";
 
-function Jobs() {
+function PostingDetail() {
   const { posting } = Route.useParams();
 
   const { isLoading, data } = usePosting(posting);
@@ -24,14 +23,6 @@ function Jobs() {
   );
 }
 
-function PostingPage() {
-  return (
-    <Layout>
-      <Jobs />
-    </Layout>
-  );
-}
-
 export const Route = createFileRoute("/postings/$posting")({
-  component: PostingPage,
+  component: PostingDetail,
 });

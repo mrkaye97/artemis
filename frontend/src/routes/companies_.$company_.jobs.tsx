@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useInfinitePostings } from "hooks/api/postings";
 import { JobsPage } from "components/jobs/jobPage";
 import { usePostingView } from "hooks/postings/view";
-import Layout from "components/layouts/layout";
 
 function Jobs() {
   const { company } = Route.useParams();
@@ -44,14 +43,6 @@ function Jobs() {
   );
 }
 
-function CompanyJobsPage() {
-  return (
-    <Layout>
-      <Jobs />
-    </Layout>
-  );
-}
-
 export const Route = createFileRoute("/companies_/$company_/jobs")({
-  component: CompanyJobsPage,
+  component: Jobs,
 });

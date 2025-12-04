@@ -1,10 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { LoginForm } from "components/loginForm";
 import { useAuth } from "hooks/auth/auth";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 function SignupPage() {
   const { isAuthenticated, signup } = useAuth();
+  const [isError, setIsError] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -17,13 +18,24 @@ function SignupPage() {
     <div className="flex min-h-screen flex-col items-center justify-center px-4 py-12">
       <LoginForm
         onSubmit={async (e) => {
-          const email = e.currentTarget.email.value as string;
-          const password = e.currentTarget.password.value as string;
-          const firstName = e.currentTarget.firstName.value as string;
+          try {
+            setIsError(false);
+            const email = e.currentTarget.email.value as string;
+            const password = e.currentTarget.password.value as string;
+            const firstName = e.currentTarget.firstName.value as string;
 
-          await signup(email, password, firstName);
+            const result = await signup(email, password, firstName);
+
+            if (!result) {
+              setIsError(true);
+            }
+          } catch (error) {
+            console.error("Signup error:", error);
+            setIsError(true);
+          }
         }}
         formType="signup"
+        hasError={isError}
       />
     </div>
   );

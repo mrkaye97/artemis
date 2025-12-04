@@ -90,8 +90,12 @@ function useAuthInner() {
 
   const queryClient = useQueryClient();
 
-  const loginMutation = apiClient.useMutation("post", "/api/login");
-  const signupMutation = apiClient.useMutation("post", "/api/register");
+  const loginMutation = apiClient.useMutation("post", "/api/login", {
+    throwOnError: false,
+  });
+  const signupMutation = apiClient.useMutation("post", "/api/register", {
+    throwOnError: false,
+  });
 
   const setAuthMetadata = async ({ tk }: { tk: string }) => {
     _localStorage?.setItem("artemis_auth_token", tk);

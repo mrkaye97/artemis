@@ -85,6 +85,9 @@ export function usePosting(postingId: string) {
       },
       headers: header,
     },
+    {
+      throwOnError: true,
+    },
   );
 
   return { data, isLoading, isError };
