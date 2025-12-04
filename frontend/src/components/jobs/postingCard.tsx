@@ -7,6 +7,7 @@ import {
   Bookmark,
   ArchiveX,
   Building2,
+  LoaderCircle,
 } from "lucide-react";
 import { Button } from "components/ui/button";
 import createLocationText from "common/location/postingLocation";
@@ -47,17 +48,24 @@ type IconButtonProps = {
   onClick: React.MouseEventHandler<HTMLButtonElement>;
   title?: string;
   disabled?: boolean;
+  isLoading?: boolean;
 };
 
-function IconButton({ icon, onClick, title, disabled }: IconButtonProps) {
+function IconButton({
+  icon,
+  onClick,
+  title,
+  disabled,
+  isLoading,
+}: IconButtonProps) {
   const buttonElement = (
     <Button
       variant="outlined"
       onClick={onClick}
       className="px-3"
-      disabled={disabled}
+      disabled={disabled || isLoading}
     >
-      {icon}
+      {isLoading ? <LoaderCircle className="size-6 animate-spin" /> : icon}
     </Button>
   );
 
@@ -132,47 +140,66 @@ function InteractionButtons({
 }) {
   const { createMutation, deleteMutation } = useApplications();
   const { createAuthHeader, isAuthenticated } = useAuth();
+  const [pendingAction, setPendingAction] = useState<"exclude" | "save" | null>(
+    null,
+  );
+
+  const isPending = pendingAction !== null;
 
   return (
     <div className="flex flex-row items-center gap-x-2">
       {status === "excluded" ? (
         <IconButton
           icon={<ArchiveX className="text-coral size-6" fill="currentColor" />}
-          onClick={async (event) => {
+          onClick={(event) => {
             event.stopPropagation();
             event.preventDefault();
 
-            onStatusClick(null);
+            setPendingAction("exclude");
 
-            deleteMutation.mutateAsync({
-              params: {
-                path: {
-                  posting_id: posting.id,
+            deleteMutation.mutate(
+              {
+                params: {
+                  path: {
+                    posting_id: posting.id,
+                  },
                 },
+                headers: createAuthHeader(),
               },
-              headers: createAuthHeader(),
-            });
+              {
+                onSuccess: () => onStatusClick(null),
+                onSettled: () => setPendingAction(null),
+              },
+            );
           }}
-          disabled={!isAuthenticated}
+          disabled={!isAuthenticated || isPending}
+          isLoading={pendingAction === "exclude"}
         />
       ) : (
         <IconButton
           icon={<ArchiveX className="size-6 text-content-secondary" />}
-          onClick={async (event) => {
+          onClick={(event) => {
             event.stopPropagation();
             event.preventDefault();
 
-            onStatusClick("excluded");
+            setPendingAction("exclude");
 
-            createMutation.mutateAsync({
-              body: {
-                posting_id: posting.id,
-                status: "Excluded",
+            createMutation.mutate(
+              {
+                body: {
+                  posting_id: posting.id,
+                  status: "Excluded",
+                },
+                headers: createAuthHeader(),
               },
-              headers: createAuthHeader(),
-            });
+              {
+                onSuccess: () => onStatusClick("excluded"),
+                onSettled: () => setPendingAction(null),
+              },
+            );
           }}
-          disabled={!isAuthenticated}
+          disabled={!isAuthenticated || isPending}
+          isLoading={pendingAction === "exclude"}
         />
       )}
       {status === "saved" ? (
@@ -180,39 +207,55 @@ function InteractionButtons({
           icon={
             <Bookmark className="size-6 text-accent-lime" fill="currentColor" />
           }
-          onClick={async (event) => {
+          onClick={(event) => {
             event.stopPropagation();
             event.preventDefault();
-            onStatusClick(null);
 
-            deleteMutation.mutateAsync({
-              params: {
-                path: {
-                  posting_id: posting.id,
+            setPendingAction("save");
+
+            deleteMutation.mutate(
+              {
+                params: {
+                  path: {
+                    posting_id: posting.id,
+                  },
                 },
+                headers: createAuthHeader(),
               },
-              headers: createAuthHeader(),
-            });
+              {
+                onSuccess: () => onStatusClick(null),
+                onSettled: () => setPendingAction(null),
+              },
+            );
           }}
-          disabled={!isAuthenticated}
+          disabled={!isAuthenticated || isPending}
+          isLoading={pendingAction === "save"}
         />
       ) : (
         <IconButton
           icon={<Bookmark className="size-6 text-content-secondary" />}
-          onClick={async (event) => {
+          onClick={(event) => {
             event.stopPropagation();
             event.preventDefault();
 
-            onStatusClick("saved");
-            createMutation.mutateAsync({
-              body: {
-                posting_id: posting.id,
-                status: "Saved",
+            setPendingAction("save");
+
+            createMutation.mutate(
+              {
+                body: {
+                  posting_id: posting.id,
+                  status: "Saved",
+                },
+                headers: createAuthHeader(),
               },
-              headers: createAuthHeader(),
-            });
+              {
+                onSuccess: () => onStatusClick("saved"),
+                onSettled: () => setPendingAction(null),
+              },
+            );
           }}
-          disabled={!isAuthenticated}
+          disabled={!isAuthenticated || isPending}
+          isLoading={pendingAction === "save"}
         />
       )}
       <a href={posting.link_href} target={"_blank"} rel={"noopener noreferrer"}>
