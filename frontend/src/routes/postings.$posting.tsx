@@ -7,17 +7,13 @@ function PostingDetail() {
 
   const { isLoading, data } = usePosting(posting);
 
-  if (!data) {
-    return null;
-  }
-
-  const postings = data.postings;
+  const postings = data?.postings || [];
 
   return (
     <JobDetailPageUI
       postings={postings}
       isLoading={isLoading}
-      isFetched={true}
+      isFetched={!isLoading && !!data}
       fetchNextPage={() => {}}
     />
   );
