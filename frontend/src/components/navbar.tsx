@@ -1,4 +1,4 @@
-import { Settings, LogOut, LogIn } from "lucide-react";
+import { Settings, LogOut, LogIn, ClipboardList } from "lucide-react";
 import PreferencesDrawer from "./preferences/drawer";
 import { Button } from "components/ui/button";
 import { Link } from "@tanstack/react-router";
@@ -51,6 +51,16 @@ export function Navbar() {
         >
           <Settings className="size-4" />
         </Button>
+        <Link to="/applications">
+          <Button
+            size="icon"
+            variant="ghost"
+            className="size-8 text-content-primary hover:text-accent-sage"
+            aria-label="Applications"
+          >
+            <ClipboardList className="size-4" />
+          </Button>
+        </Link>
         {isAuthenticated ? (
           <Button
             size="icon"
