@@ -245,6 +245,11 @@ export interface components {
       posting_id: string;
       status: components["schemas"]["ApplicationStatus"];
     };
+    /** ApplicationPostingTuple */
+    ApplicationPostingTuple: {
+      application: components["schemas"]["Application"];
+      posting: components["schemas"]["PostingWithCompany"];
+    };
     /**
      * ApplicationStatus
      * @enum {string}
@@ -1562,11 +1567,22 @@ export interface operations {
   };
   /** Get  Applications */
   get__applications_api_applications_get: {
+    requestBody?: {
+      content: {
+        "application/json": components["schemas"]["ApplicationStatus"][] | null;
+      };
+    };
     responses: {
       /** @description Successful Response */
       200: {
         content: {
-          "application/json": components["schemas"]["Application"][];
+          "application/json": components["schemas"]["ApplicationPostingTuple"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };

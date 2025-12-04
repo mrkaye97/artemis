@@ -23,6 +23,10 @@ from artemis.crud.preferences.work_environment import list_work_environments
 from artemis.db import models
 from artemis.db.database import with_query_name_otel_attr
 from artemis.db.models import ApplicationStatus
+from artemis.types.internal.crud.applications import (
+    Application,
+    ApplicationPostingTuple,
+)
 from artemis.types.internal.crud.postings import (
     Posting,
     PostingCreate,
@@ -611,3 +615,39 @@ async def get_single_company_postings(
     populated = await populate_posting_metadata(db, user_id=user_id, postings=postings)
 
     return PostingResponse(postings=populated, total=len(populated))
+
+
+async def list_applications_with_posting_details(
+    db: AsyncSession,
+    user_id: UUID,
+    statuses: list[models.ApplicationStatus] | None = None,
+) -> list[ApplicationPostingTuple]:
+    base = (
+        select(models.Application, models.Posting)
+        .join(models.Posting)
+        .filter(
+            models.Application.user_id == user_id,
+        )
+    )
+
+    if statuses:
+        base = base.filter(models.Application.status.in_(statuses))
+
+    tuples = (await db.execute(base)).all()
+    applications = [app.t[0] for app in tuples]
+    db_postings = [app.t[1] for app in tuples]
+    postings = await populate_posting_metadata(db, user_id, db_postings)
+
+    return [
+        ApplicationPostingTuple(
+            application=Application(
+                posting_id=application.posting_id,
+                user_id=user_id,
+                status=application.status,
+                created_at=application.created_at,
+                updated_at=application.updated_at,
+            ),
+            posting=posting,
+        )
+        for (application, posting) in zip(applications, postings)
+    ]

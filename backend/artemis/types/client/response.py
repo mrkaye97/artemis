@@ -1,4 +1,7 @@
 from artemis.types.internal.crud.applications import Application as Application
+from artemis.types.internal.crud.applications import (
+    ApplicationPostingTuple as ApplicationPostingTuple,
+)
 from artemis.types.internal.crud.companies import Company as Company
 from artemis.types.internal.crud.postings import PostingResponse as PostingResponse
 from artemis.types.internal.crud.preferences import AllPreferences as AllPreferences

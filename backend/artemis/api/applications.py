@@ -3,14 +3,11 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException
 
 from artemis.common.dependencies import Session, User
-from artemis.crud.applications import (
-    create_application,
-    delete_application,
-    list_applications,
-)
-from artemis.crud.postings import get_posting
+from artemis.crud.applications import create_application, delete_application
+from artemis.crud.postings import get_posting, list_applications_with_posting_details
+from artemis.db.models import ApplicationStatus
 from artemis.types.client.request import ApplicationPost
-from artemis.types.client.response import Application
+from artemis.types.client.response import ApplicationPostingTuple
 
 router = APIRouter(prefix="/api")
 
@@ -19,10 +16,12 @@ router = APIRouter(prefix="/api")
 async def get__applications(
     db: Session,
     user: User,
-) -> list[Application]:
-    return await list_applications(
+    statuses: list[ApplicationStatus] | None = None,
+) -> list[ApplicationPostingTuple]:
+    return await list_applications_with_posting_details(
         db,
-        user.id,
+        user_id=user.id,
+        statuses=statuses,
     )
 
 
