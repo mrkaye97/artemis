@@ -36,8 +36,8 @@ export const Route = createFileRoute("/applications")({
 
 type ApplicationPostingTuple = components["schemas"]["ApplicationPostingTuple"];
 type ApplicationStatus = components["schemas"]["ApplicationStatus"];
-type OrderByColumn = "created_at" | "updated_at" | "company" | "status";
-type OrderByDirection = "asc" | "desc";
+export type OrderByColumn = components["schemas"]["OrderByColumn"];
+export type OrderByDirection = components["schemas"]["OrderByDirection"];
 
 const APPLICATION_STATUSES: ApplicationStatus[] = [
   "Excluded",
@@ -67,12 +67,6 @@ function Applications() {
     OrderByDirection | undefined
   >();
 
-  console.log("Applications render", {
-    orderByColumn,
-    orderByDirection,
-    statusFilter,
-  });
-
   const { applications, createMutation } = useApplications({
     statusFilter,
     orderByColumn,
@@ -82,7 +76,6 @@ function Applications() {
 
   const handleSort = useCallback(
     (column: OrderByColumn) => {
-      console.log("handleSort called", { column, orderByColumn, orderByDirection });
       if (orderByColumn === column) {
         if (orderByDirection === "asc") {
           setOrderByDirection("desc");
@@ -97,8 +90,6 @@ function Applications() {
     },
     [orderByColumn, orderByDirection],
   );
-
-  console.log("handleSort reference:", handleSort);
 
   const columns = useMemo<ColumnDef<ApplicationPostingTuple>[]>(
     () => [
@@ -234,7 +225,7 @@ function Applications() {
         cell: (info) => reformatDate(info.getValue() as string),
       },
     ],
-    [handleSort],
+    [handleSort, createMutation, createAuthHeader],
   );
 
   const table = useReactTable({
@@ -246,6 +237,7 @@ function Applications() {
     state: {
       pagination,
     },
+    manualPagination: true,
   });
 
   return (

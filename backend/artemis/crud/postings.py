@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
-from typing import Any, Literal, cast
+from enum import Enum
+from typing import Any, cast
 from uuid import UUID
 
 from asyncpg.exceptions import UniqueViolationError
@@ -37,6 +38,18 @@ from artemis.types.internal.crud.postings import (
     PostingWithCompany,
 )
 from artemis.types.internal.crud.preferences import UserPreferencesSchema
+
+
+class OrderByDirection(str, Enum):
+    ASC = "asc"
+    DESC = "desc"
+
+
+class OrderByColumn(str, Enum):
+    CREATED_AT = "created_at"
+    UPDATED_AT = "updated_at"
+    COMPANY = "company"
+    STATUS = "status"
 
 
 def validate_posting(posting: models.Posting) -> Posting:
@@ -619,9 +632,7 @@ async def get_single_company_postings(
 
 
 def order_by_column_to_sqlalchemy_column(
-    order_by_column: Literal[
-        "created_at", "updated_at", "company", "status"
-    ] = "updated_at",
+    order_by_column: OrderByColumn,
 ) -> InstrumentedAttribute[Any]:
     match order_by_column:
         case "created_at":
@@ -640,10 +651,8 @@ async def list_applications_with_posting_details(
     db: AsyncSession,
     user_id: UUID,
     statuses: list[models.ApplicationStatus] | None = None,
-    order_by_column: Literal[
-        "created_at", "updated_at", "company", "status"
-    ] = "updated_at",
-    order_by_direction: Literal["asc", "desc"] = "desc",
+    order_by_column: OrderByColumn = OrderByColumn.UPDATED_AT,
+    order_by_direction: OrderByDirection = OrderByDirection.DESC,
 ) -> list[ApplicationPostingTuple]:
     base = (
         select(models.Application, models.Posting)

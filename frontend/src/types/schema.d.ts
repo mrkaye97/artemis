@@ -553,6 +553,16 @@ export interface components {
       status: components["schemas"]["PreferenceFavoriteIgnore"];
     };
     /**
+     * OrderByColumn
+     * @enum {string}
+     */
+    OrderByColumn: "created_at" | "updated_at" | "company" | "status";
+    /**
+     * OrderByDirection
+     * @enum {string}
+     */
+    OrderByDirection: "asc" | "desc";
+    /**
      * PostingMatchStatus
      * @enum {string}
      */
@@ -1569,8 +1579,8 @@ export interface operations {
   get__applications_api_applications_get: {
     parameters: {
       query?: {
-        order_by_column?: "created_at" | "updated_at" | "company" | "status";
-        order_by_direction?: "asc" | "desc";
+        order_by_column?: components["schemas"]["OrderByColumn"];
+        order_by_direction?: components["schemas"]["OrderByDirection"];
       };
     };
     requestBody?: {

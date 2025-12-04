@@ -1,11 +1,15 @@
-from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException
 
 from artemis.common.dependencies import Session, User
 from artemis.crud.applications import create_application, delete_application
-from artemis.crud.postings import get_posting, list_applications_with_posting_details
+from artemis.crud.postings import (
+    OrderByColumn,
+    OrderByDirection,
+    get_posting,
+    list_applications_with_posting_details,
+)
 from artemis.db.models import ApplicationStatus
 from artemis.types.client.request import ApplicationPost
 from artemis.types.client.response import ApplicationPostingTuple
@@ -18,10 +22,8 @@ async def get__applications(
     db: Session,
     user: User,
     statuses: list[ApplicationStatus] | None = None,
-    order_by_column: Literal[
-        "created_at", "updated_at", "company", "status"
-    ] = "updated_at",
-    order_by_direction: Literal["asc", "desc"] = "desc",
+    order_by_column: OrderByColumn = OrderByColumn.UPDATED_AT,
+    order_by_direction: OrderByDirection = OrderByDirection.DESC,
 ) -> list[ApplicationPostingTuple]:
     return await list_applications_with_posting_details(
         db,
