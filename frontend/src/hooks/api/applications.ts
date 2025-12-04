@@ -5,7 +5,7 @@ import { infinitePostingsQueryKey } from "./postings";
 import { components } from "types/schema";
 
 type ApplicationStatus = components["schemas"]["ApplicationStatus"];
-type OrderByColumn = "created_at" | "updated_at" | "company" | "applied_at";
+type OrderByColumn = "created_at" | "updated_at" | "company" | "status";
 type OrderByDirection = "asc" | "desc";
 
 export function useApplications(params?: {
