@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from typing import Any, cast
+from typing import Any, Literal, cast
 from uuid import UUID
 
 from asyncpg.exceptions import UniqueViolationError
@@ -7,6 +7,7 @@ from bs4 import BeautifulSoup
 from sqlalchemy import Result, func, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import InstrumentedAttribute
 
 from artemis.common.asyncio import gather_max_concurrency
 from artemis.common.core import remove_non_alphas
@@ -617,10 +618,30 @@ async def get_single_company_postings(
     return PostingResponse(postings=populated, total=len(populated))
 
 
+def order_by_column_to_sqlalchemy_column(
+    order_by_column: Literal["created_at", "updated_at", "company", "applied_at"],
+) -> InstrumentedAttribute[Any]:
+    match order_by_column:
+        case "created_at":
+            return models.Application.created_at
+        case "updated_at":
+            return models.Application.updated_at
+        case "company":
+            return models.Company.name
+        case "applied_at":
+            return models.Application.created_at
+        case _:
+            raise Exception("Unsupported order by column")
+
+
 async def list_applications_with_posting_details(
     db: AsyncSession,
     user_id: UUID,
     statuses: list[models.ApplicationStatus] | None = None,
+    order_by_column: Literal[
+        "created_at", "updated_at", "company", "applied_at"
+    ] = "updated_at",
+    order_by_direction: Literal["asc", "desc"] = "desc",
 ) -> list[ApplicationPostingTuple]:
     base = (
         select(models.Application, models.Posting)
@@ -632,6 +653,12 @@ async def list_applications_with_posting_details(
 
     if statuses:
         base = base.filter(models.Application.status.in_(statuses))
+
+    order_by = order_by_column_to_sqlalchemy_column(order_by_column)
+    if order_by_direction == "desc":
+        base = base.order_by(order_by.desc())
+    else:
+        base = base.order_by(order_by.asc())
 
     tuples = (await db.execute(base)).all()
     applications = [app.t[0] for app in tuples]

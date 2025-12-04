@@ -1,3 +1,4 @@
+from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException
@@ -17,6 +18,10 @@ async def get__applications(
     db: Session,
     user: User,
     statuses: list[ApplicationStatus] | None = None,
+    order_by_column: Literal[
+        "created_at", "updated_at", "company", "applied_at"
+    ] = "updated_at",
+    order_by_direction: Literal["asc", "desc"] = "desc",
 ) -> list[ApplicationPostingTuple]:
     return await list_applications_with_posting_details(
         db,

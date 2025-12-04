@@ -1567,6 +1567,12 @@ export interface operations {
   };
   /** Get  Applications */
   get__applications_api_applications_get: {
+    parameters: {
+      query?: {
+        order_by_column?: "created_at" | "updated_at" | "company" | "applied_at";
+        order_by_direction?: "asc" | "desc";
+      };
+    };
     requestBody?: {
       content: {
         "application/json": components["schemas"]["ApplicationStatus"][] | null;
