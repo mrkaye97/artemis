@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/table";
 import { useCallback, useMemo, useState } from "react";
 import { ArrowUpDown } from "lucide-react";
+import { useAuth } from "@/hooks/auth/auth";
 
 export const Route = createFileRoute("/applications")({
   component: Applications,
@@ -71,6 +72,7 @@ function Applications() {
     orderByColumn,
     orderByDirection,
   });
+  const { createAuthHeader } = useAuth();
 
   const handleSort = useCallback(
     (column: OrderByColumn) => {
@@ -150,6 +152,7 @@ function Applications() {
                     posting_id: postingId,
                     status: newStatus,
                   },
+                  headers: createAuthHeader(),
                 });
               }}
             >
