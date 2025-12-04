@@ -97,11 +97,12 @@ function Applications() {
         accessorFn: (row) => row.posting.link_text,
         id: "job_title",
         header: "Job Title",
+        size: 400,
         cell: (info) => (
           <Link
             to="/postings/$posting"
             params={{ posting: info.row.original.application.posting_id }}
-            className="text-brand-300 hover:text-brand-200 hover:underline"
+            className="text-brand-200 hover:text-brand-100 hover:underline"
           >
             {info.getValue() as string}
           </Link>
@@ -110,6 +111,7 @@ function Applications() {
       {
         accessorFn: (row) => row.posting.company.name,
         id: "company",
+        size: 200,
         header: () => {
           return (
             <Button
@@ -122,11 +124,25 @@ function Applications() {
             </Button>
           );
         },
-        cell: (info) => info.getValue(),
+        cell: (info) => {
+          const val = info.getValue() as string;
+
+          return (
+            <a
+              href={info.row.original.posting.company.site_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-brand-200 hover:text-brand-100 hover:underline"
+            >
+              <span>{val}</span>
+            </a>
+          );
+        },
       },
       {
         accessorFn: (row) => row.application.status,
         id: "status",
+        size: 200,
         header: () => {
           return (
             <Button
@@ -175,6 +191,7 @@ function Applications() {
       {
         accessorFn: (row) => row.application.created_at,
         id: "created_at",
+        size: 150,
         header: () => {
           return (
             <Button
@@ -192,6 +209,7 @@ function Applications() {
       {
         accessorFn: (row) => row.application.updated_at,
         id: "updated_at",
+        size: 150,
         header: () => {
           return (
             <Button
@@ -207,7 +225,7 @@ function Applications() {
         cell: (info) => reformatDate(info.getValue() as string),
       },
     ],
-    [createMutation, handleSort],
+    [createMutation, handleSort, createAuthHeader],
   );
 
   const table = useReactTable({
@@ -222,8 +240,8 @@ function Applications() {
   });
 
   return (
-    <div className="flex h-full w-full flex-col gap-4">
-      <div className="flex items-center justify-between">
+    <div className="flex h-full w-full flex-col">
+      <div className="flex items-center justify-between pb-4">
         <h1 className="artemis-h2 text-brand-300">Applications</h1>
 
         <Select
@@ -252,80 +270,84 @@ function Applications() {
         </Select>
       </div>
 
-      <div className="rounded-lg border border-brand-700 bg-surface-50 shadow-card">
-        <Table>
-          <TableHeader className="border-b border-brand-700 bg-brand-800">
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow
-                key={headerGroup.id}
-                className="border-brand-700 hover:bg-brand-800"
-              >
-                {headerGroup.headers.map((header) => (
-                  <TableHead
-                    key={header.id}
-                    className="artemis-body1 font-semibold text-brand-300"
-                  >
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
-                  </TableHead>
-                ))}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {applications.isLoading ? (
-              <TableRow className="hover:bg-transparent">
-                <TableCell
-                  colSpan={columns.length}
-                  className="py-12 text-center"
-                >
-                  <div className="flex items-center justify-center">
-                    <div className="size-8 animate-spin rounded-full border-4 border-brand-600 border-t-brand-300" />
-                  </div>
-                </TableCell>
-              </TableRow>
-            ) : !applications.data || applications.data.length === 0 ? (
-              <TableRow className="hover:bg-transparent">
-                <TableCell
-                  colSpan={columns.length}
-                  className="py-12 text-center"
-                >
-                  <div className="flex flex-col items-center gap-2">
-                    <p className="artemis-h4 text-brand-300">
-                      No applications yet
-                    </p>
-                    <p className="artemis-body2 text-brand-500">
-                      Save or exclude job postings to track your applications
-                    </p>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ) : (
-              table.getRowModel().rows.map((row) => (
+      <div className="flex flex-1 flex-col overflow-hidden rounded-lg border border-brand-700 bg-surface-50 shadow-card">
+        <div className="flex-1 overflow-auto">
+          <Table>
+            <TableHeader className="sticky top-0 z-10 border-b border-brand-700 bg-brand-800">
+              {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow
-                  key={row.id}
+                  key={headerGroup.id}
                   className="border-brand-700 hover:bg-brand-800"
                 >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell
-                      key={cell.id}
-                      className="artemis-body2 text-brand-300"
+                  {headerGroup.headers.map((header) => (
+                    <TableHead
+                      key={header.id}
+                      className="artemis-body1 font-semibold text-brand-200"
+                      style={{ width: header.column.getSize() }}
                     >
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
-                    </TableCell>
+                      {header.isPlaceholder
+                        ? null
+                        : flexRender(
+                            header.column.columnDef.header,
+                            header.getContext(),
+                          )}
+                    </TableHead>
                   ))}
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
+              ))}
+            </TableHeader>
+            <TableBody>
+              {applications.isLoading ? (
+                <TableRow className="hover:bg-transparent">
+                  <TableCell
+                    colSpan={columns.length}
+                    className="py-12 text-center"
+                  >
+                    <div className="flex items-center justify-center">
+                      <div className="size-8 animate-spin rounded-full border-4 border-brand-600 border-t-brand-300" />
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ) : !applications.data || applications.data.length === 0 ? (
+                <TableRow className="hover:bg-transparent">
+                  <TableCell
+                    colSpan={columns.length}
+                    className="py-12 text-center"
+                  >
+                    <div className="flex flex-col items-center gap-2">
+                      <p className="artemis-h4 text-brand-300">
+                        No applications yet
+                      </p>
+                      <p className="artemis-body2 text-brand-500">
+                        Save or exclude job postings to track your applications
+                      </p>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ) : (
+                table.getRowModel().rows.map((row) => (
+                  <TableRow
+                    key={row.id}
+                    className="border-brand-700 hover:bg-brand-800"
+                  >
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell
+                        key={cell.id}
+                        className="artemis-body2 text-brand-200"
+                        style={{ width: cell.column.getSize() }}
+                      >
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext(),
+                        )}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
 
         <div className="flex items-center justify-between border-t border-brand-700 px-4 py-3">
           <div className="artemis-body2 text-brand-400">
