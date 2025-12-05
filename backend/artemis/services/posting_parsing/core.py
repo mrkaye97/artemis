@@ -45,6 +45,9 @@ NUMBER_TO_DIGIT_MAP = {
 async def extract_metadata_using_openai(
     content: str | None, prompt: str, json_response_format: str, link_href: str
 ) -> dict[str, str | int]:
+    if not settings.llm_parsing_enabled:
+        return {}
+
     if not content:
         return {}
 
@@ -65,9 +68,7 @@ async def extract_metadata_using_openai(
         {json_response_format}
 
         If you can't find the matching information, just return `null`.
-    """.format(
-        prompt=prompt, json_response_format=json_response_format
-    )
+    """.format(prompt=prompt, json_response_format=json_response_format)
 
     completion = await client.chat.completions.create(
         model="gpt-5-nano",

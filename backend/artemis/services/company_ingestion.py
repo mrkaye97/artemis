@@ -45,6 +45,9 @@ def _format_posting(html: str, index: int) -> str:
 async def create_company_description(
     name: str, postings: list[JobPosting]
 ) -> str | None:
+    if not settings.llm_parsing_enabled:
+        return None
+
     posting_contents = "\n".join(
         [
             _format_posting(posting.content__html, ix)

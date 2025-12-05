@@ -33,6 +33,8 @@ class Settings(BaseSettings):
     otel_exporter_service_name: str | None = None
     otel_exporter_sample_ratio: float = 1
 
+    llm_parsing_enabled: bool = True
+
     model_config = SettingsConfigDict(
         extra="ignore",
         env_file=".env",
