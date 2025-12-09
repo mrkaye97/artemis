@@ -67,7 +67,6 @@ async def create_user(db: AsyncSession, registration: UserRegistration) -> UserS
     db_user_password = UserPassword(
         user_id=db_user.id,
         password_hash=hash_password(registration.password),
-        needs_rehash=False,
     )
     db.add(db_user_password)
 
