@@ -6,10 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from artemis.db.database import with_query_name_otel_attr
 from artemis.db.models import User, UserPassword
-from artemis.services.auth import (
-    hash_password,
-    verify_password,
-)
+from artemis.services.auth import hash_password, verify_password
 from artemis.types.internal.crud.auth import UserRegistration
 from artemis.types.internal.crud.users import User as UserSchema
 from artemis.types.internal.crud.users import UserUpdate
