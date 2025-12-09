@@ -6,7 +6,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from artemis.db.database import with_query_name_otel_attr
 from artemis.db.models import User, UserPassword
-from artemis.services.auth import hash_password
+from artemis.services.auth import (
+    hash_password,
+    hash_password_bcrypt,
+    verify_password_bcrypt,
+)
 from artemis.types.internal.crud.auth import UserRegistration
 from artemis.types.internal.crud.users import User as UserSchema
 from artemis.types.internal.crud.users import UserUpdate
@@ -65,7 +69,9 @@ async def create_user(db: AsyncSession, registration: UserRegistration) -> UserS
     await db.commit()
 
     db_user_password = UserPassword(
-        user_id=db_user.id, password_hash=hash_password(registration.password)
+        user_id=db_user.id,
+        password_hash=hash_password_bcrypt(registration.password),
+        needs_rehash=False,
     )
     db.add(db_user_password)
 
@@ -82,16 +88,30 @@ async def authenticate_user(
 
     maybe_user = (
         await db.execute(
-            select(User)
+            select(User, UserPassword)
             .join(UserPassword, UserPassword.user_id == User.id)
-            .where(User.email == email, UserPassword.password_hash == pw)
+            .where(User.email == email)
         )
     ).one_or_none()
 
     if not maybe_user:
         return None
 
-    return parse_user(maybe_user.t[0])
+    user, user_password = maybe_user.t
+
+    if user_password.password_hash == pw:
+        await db.execute(
+            update(UserPassword)
+            .where(UserPassword.user_id == user.id)
+            .values(password_hash=hash_password_bcrypt(password), needs_rehash=False)
+        )
+        await db.commit()
+        return parse_user(user)
+
+    if verify_password_bcrypt(password, user_password.password_hash):
+        return parse_user(user)
+
+    return None
 
 
 @with_query_name_otel_attr

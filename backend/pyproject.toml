@@ -31,6 +31,7 @@ opentelemetry-api = "^1.29.0"
 opentelemetry-sdk = "^1.29.0"
 opentelemetry-exporter-otlp = "*"
 opentelemetry-instrumentation-sqlalchemy = "^0.50b0"
+bcrypt = "^5.0.0"
 
 [tool.poetry.group.dev.dependencies]
 black = "^23.9.1"

@@ -136,6 +136,9 @@ class UserPassword(Base, BaseArtemisColumnsMixin):
     )
 
     password_hash: Mapped[str] = mapped_column(nullable=False)
+    needs_rehash: Mapped[bool] = mapped_column(
+        nullable=False, default=True, server_default="true"
+    )
 
     user = relationship("User", back_populates="user_password", cascade="all, delete")
 
