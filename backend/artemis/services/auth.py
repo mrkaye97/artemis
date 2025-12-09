@@ -11,14 +11,10 @@ from artemis.types.internal.crud.auth import TokenData
 
 
 def hash_password(password: str) -> str:
-    return hashlib.sha256(password.encode()).hexdigest()
-
-
-def hash_password_bcrypt(password: str) -> str:
     return hashpw(password.encode(), gensalt()).decode()
 
 
-def verify_password_bcrypt(plain_password: str, hashed_password: str) -> bool:
+def verify_password(plain_password: str, hashed_password: str) -> bool:
     try:
         return checkpw(plain_password.encode(), hashed_password.encode())
     except ValueError:

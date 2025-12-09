@@ -8,8 +8,7 @@ from artemis.db.database import with_query_name_otel_attr
 from artemis.db.models import User, UserPassword
 from artemis.services.auth import (
     hash_password,
-    hash_password_bcrypt,
-    verify_password_bcrypt,
+    verify_password,
 )
 from artemis.types.internal.crud.auth import UserRegistration
 from artemis.types.internal.crud.users import User as UserSchema
@@ -70,7 +69,7 @@ async def create_user(db: AsyncSession, registration: UserRegistration) -> UserS
 
     db_user_password = UserPassword(
         user_id=db_user.id,
-        password_hash=hash_password_bcrypt(registration.password),
+        password_hash=hash_password(registration.password),
         needs_rehash=False,
     )
     db.add(db_user_password)
@@ -84,8 +83,6 @@ async def create_user(db: AsyncSession, registration: UserRegistration) -> UserS
 async def authenticate_user(
     db: AsyncSession, email: str, password: str
 ) -> UserSchema | None:
-    pw = hash_password(password)
-
     maybe_user = (
         await db.execute(
             select(User, UserPassword)
@@ -99,16 +96,7 @@ async def authenticate_user(
 
     user, user_password = maybe_user.t
 
-    if user_password.password_hash == pw:
-        await db.execute(
-            update(UserPassword)
-            .where(UserPassword.user_id == user.id)
-            .values(password_hash=hash_password_bcrypt(password), needs_rehash=False)
-        )
-        await db.commit()
-        return parse_user(user)
-
-    if verify_password_bcrypt(password, user_password.password_hash):
+    if verify_password(password, user_password.password_hash):
         return parse_user(user)
 
     return None
