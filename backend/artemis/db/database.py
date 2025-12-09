@@ -22,10 +22,10 @@ from artemis.telemetry.tracing import provider
 driver, url = settings.database_url.get_secret_value().split("://")
 engine = create_async_engine(
     driver + "+asyncpg://" + url,
-    pool_size=120,
-    max_overflow=40,
-    pool_pre_ping=False,
-    pool_use_lifo=True,
+    pool_size=20,
+    max_overflow=10,
+    pool_pre_ping=True,
+    pool_use_lifo=False,
     connect_args={"server_settings": {"jit": "off"}},
 )
 
