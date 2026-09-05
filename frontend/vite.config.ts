@@ -19,9 +19,10 @@ export default defineConfig(({ mode }) => {
       },
     },
     preview: {
-      allowedHosts: ["localhost", env.VITE_HOST].filter(
-        (host): host is string => Boolean(host),
-      ),
+      allowedHosts: [
+        "localhost",
+        ...(env.VITE_HOST ?? "").split(",").map((host) => host.trim()),
+      ].filter((host): host is string => Boolean(host)),
     },
   };
 });
