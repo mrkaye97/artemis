@@ -248,9 +248,6 @@ async def update_existing_postings(
 async def ingest_postings(
     company_id: UUID, parsed_postings: list[JobPosting], result_hash: str
 ) -> None:
-    if not parsed_postings:
-        return None
-
     async with SessionManager() as db:
         new_posting_failures = await ingest_new_postings(
             db,
@@ -281,6 +278,19 @@ async def ingest_postings(
         await set_last_extraction_result_hash(
             db, company_id=company_id, hash=result_hash
         )
+
+
+async def close_postings_of_companies_with_broken_job_boards(db: AsyncSession) -> None:
+    await db.execute(
+        update(Posting)
+        .where(
+            Posting.is_open,
+            Posting.company_id.in_(select(Company.id).where(Company.ats_is_incorrect)),
+        )
+        .values(is_open=False, last_closed_at=datetime.now(tz=timezone.utc))
+        .execution_options(synchronize_session=False)
+    )
+    await db.commit()
 
 
 async def fetch_company_ids_with_working_atses(db: AsyncSession) -> Sequence[UUID]:
@@ -413,6 +423,7 @@ async def main() -> PgQueuer:
             "artemis.worker.dispatch_posting_ingestion_cron"
         ) as span:
             async with SessionManager() as db:
+                await close_postings_of_companies_with_broken_job_boards(db)
                 company_ids = await fetch_company_ids_with_working_atses(db)
                 span.set_attribute("company_ids_count", len(company_ids))
 
@@ -429,6 +440,7 @@ async def main() -> PgQueuer:
             "artemis.worker.dispatch_posting_ingestion"
         ) as span:
             async with SessionManager() as db:
+                await close_postings_of_companies_with_broken_job_boards(db)
                 company_ids = await fetch_company_ids_with_working_atses(db)
                 span.set_attribute("company_ids_count", len(company_ids))
                 serialized_ids = ", ".join([str(cid) for cid in company_ids])

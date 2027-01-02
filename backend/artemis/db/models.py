@@ -17,6 +17,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     event,
+    text,
 )
 from sqlalchemy.dialects.postgresql import TSVECTOR, UUID
 from sqlalchemy.engine import Connection
@@ -194,6 +195,7 @@ class City(Base, ArtemisColumnsMixin):
             "longitude",
             "population",
         ),
+        Index("ix_city_lower_name", text("lower(name)")),
     )
 
     name: Mapped[str] = mapped_column(String(2048), nullable=False)
@@ -651,6 +653,7 @@ class Application(Base, BaseArtemisColumnsMixin):
             ["posting_id", "posting_is_open", "posting_last_opened_at"],
             ["posting.id", "posting.is_open", "posting.last_opened_at"],
             ondelete="CASCADE",
+            onupdate="CASCADE",
         ),
     )
 

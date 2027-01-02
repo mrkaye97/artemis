@@ -9,4 +9,13 @@ export const fetchClient = createFetchClient<paths>({
   baseUrl: backendUrl,
 });
 
+fetchClient.use({
+  onResponse: ({ request, response }) => {
+    if (response.status === 401 && request.headers.has("Authorization")) {
+      localStorage.removeItem("artemis_auth_token");
+      window.location.assign("/login");
+    }
+  },
+});
+
 export const apiClient = createClient(fetchClient);

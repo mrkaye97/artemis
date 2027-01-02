@@ -157,7 +157,7 @@ async def ingest_company(
     if existing_company:
         return existing_company
 
-    postings = await ats.collect_postings()
+    postings = await ats.collect_postings() or []
 
     description = raw_company.description
 

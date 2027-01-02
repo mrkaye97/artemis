@@ -11,12 +11,16 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from artemis.common.core import create_md5_hash
+from artemis.crud.applications import create_application
 from artemis.crud.cities import create_country as _create_country
 from artemis.crud.cities import create_geo_subdivision as _create_geo_subdivision
+from artemis.crud.companies import get_company_for_backend_use_only
 from artemis.crud.postings import create_posting, get_postings_single_company
-from artemis.db.models import City, Company
+from artemis.crud.users import create_user
+from artemis.db.models import Application, ApplicationStatus, City, Company
 from artemis.etl.posting_collection import extract_postings_from_ats
 from artemis.services.posting_parsing.core import PostingMetadata
+from artemis.types.internal.crud.auth import UserRegistration
 from artemis.types.internal.crud.postings import PostingCreate
 from artemis.types.internal.posting_parsing import (
     EmploymentType,
@@ -369,3 +373,42 @@ class SessionManagerMock:
             warn("Transaction failed. Rolling back.")
             await self.mock_session.rollback()
         await self.mock_session.close()
+
+
+@pytest.mark.asyncio()
+async def test_postings_with_applications_close_when_job_board_is_empty(
+    seed,
+    strava: Company,
+    session: AsyncSession,
+):
+    user = await create_user(
+        session,
+        UserRegistration(first_name="Anna", email="anna@example.com", password="x"),
+    )
+    applied_posting = (
+        await get_postings_single_company(
+            db=session, company_id=strava.id, only_open=True
+        )
+    )[0]
+    await create_application(
+        session, user.id, applied_posting, ApplicationStatus.APPLIED
+    )
+
+    with mock.patch(
+        "artemis.worker.main.SessionManager",
+        side_effect=lambda: SessionManagerMock(session),
+    ), mock.patch("artemis.services.ats.ATS.perform_fetch", return_value={"jobs": []}):
+        result = await extract_postings_from_ats(
+            company=await get_company_for_backend_use_only(session, strava.id)
+        )
+        assert result is not None
+        await ingest_postings(strava.id, result.postings, result.result_hash)
+
+    assert not await get_postings_single_company(
+        db=session, company_id=strava.id, only_open=True
+    )
+    assert (
+        await session.execute(
+            select(Application.posting_id, Application.posting_is_open)
+        )
+    ).all() == [(applied_posting.id, False)]

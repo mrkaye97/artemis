@@ -141,7 +141,7 @@ async def extract_postings_from_ats(
 
     parsed_postings = await company.ats.collect_postings()
 
-    if not parsed_postings:
+    if parsed_postings is None:
         return None
 
     extraction_result_hash = create_md5_hash(

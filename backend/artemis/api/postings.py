@@ -103,7 +103,9 @@ async def get_posting(
     if not company:
         raise Exception("Company not found")
 
-    pwc = await p.populate_posting_metadata(db, user_id, postings=[posting])
+    pwc = await p.populate_posting_metadata(
+        db, user_id, postings=[posting], include_content=True
+    )
 
     if not pwc:
         raise Exception("Posting not found after metadata population")

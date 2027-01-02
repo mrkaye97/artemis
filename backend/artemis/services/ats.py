@@ -84,7 +84,7 @@ class ATS(ABC):
         )
 
     @abstractmethod
-    async def fetch(self) -> list[Any]:
+    async def fetch(self) -> list[Any] | None:
         raise NotImplementedError(
             "This method needs to be implemented in the subclass."
         )
@@ -103,11 +103,12 @@ class ATS(ABC):
     def board_url_matches_this_ats(self, board_url: str) -> bool:
         return bool(re.search(self.get_board_token_extraction_regex(), board_url))
 
-    async def collect_postings(self) -> list[JobPosting]:
+    async def collect_postings(self) -> list[JobPosting] | None:
+        """Returns None if the job board could not be read, as opposed to being empty"""
         unparsed_job_postings = await self.fetch()
 
-        if not unparsed_job_postings:
-            return []
+        if unparsed_job_postings is None:
+            return None
 
         parsed_job_postings = [
             self.parse_ats_response(posting) for posting in unparsed_job_postings
@@ -233,15 +234,18 @@ class Ashby(ATS):
         else:
             return None
 
-    async def fetch(self) -> list[dict[str, Any]]:
+    async def fetch(self) -> list[dict[str, Any]] | None:
         json = await self.perform_fetch(
             self.api_url, params={"includeCompensation": "true"}
         )
 
         if not json:
-            return []
+            return None
 
-        postings: list[dict[str, Any]] = json.get("jobs", [])
+        postings: list[dict[str, Any]] | None = json.get("jobs")
+
+        if postings is None:
+            return None
 
         return [p for p in postings if p.get("isListed")]
 
@@ -380,13 +384,13 @@ class Greenhouse(ATS):
         else:
             return None
 
-    async def fetch(self) -> list[dict[str, Any]]:
+    async def fetch(self) -> list[dict[str, Any]] | None:
         json = await self.perform_fetch(self.api_url, params={"content": "true"})
 
         if not json:
-            return []
+            return None
 
-        return cast(list[dict[str, Any]], json.get("jobs", []))
+        return cast(list[dict[str, Any]] | None, json.get("jobs"))
 
     def parse_ats_response(self, posting: dict[str, Any]) -> JobPosting | None:
         if not posting.get("title") or not posting.get("absolute_url"):
@@ -494,8 +498,8 @@ class Lever(ATS):
         else:
             return None
 
-    async def fetch(self) -> list[dict[str, Any]]:
-        return cast(list[dict[str, Any]], await self.perform_fetch(self.api_url))
+    async def fetch(self) -> list[dict[str, Any]] | None:
+        return cast(list[dict[str, Any]] | None, await self.perform_fetch(self.api_url))
 
     def parse_ats_response(self, posting: dict[str, Any]) -> JobPosting | None:
         if not posting.get("text") or not posting.get("hostedUrl"):

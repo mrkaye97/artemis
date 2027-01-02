@@ -507,7 +507,10 @@ async def get_posting_matches(
 
 
 async def populate_posting_metadata(
-    db: AsyncSession, user_id: UUID | None, postings: list[models.Posting]
+    db: AsyncSession,
+    user_id: UUID | None,
+    postings: list[models.Posting],
+    include_content: bool = False,
 ) -> list[PostingWithCompany]:
     work_environment_id_to_name = {
         w.id: w.name for w in await list_work_environments(db)
@@ -569,8 +572,8 @@ async def populate_posting_metadata(
             employment_type=employment_type_id_to_name.get(p.employment_type_id),
             employment_type_id=p.employment_type_id,
             job_title_synonym_id=p.job_title_synonym_id,
-            content__html=p.content__html,
-            content__text=p.content__text,
+            content__html=p.content__html if include_content else None,
+            content__text=p.content__text if include_content else None,
             last_closed_at=p.last_closed_at,
             last_opened_at=p.last_opened_at,
             company=company_id_to_company[p.company_id],
