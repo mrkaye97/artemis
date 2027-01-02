@@ -1,3 +1,17 @@
+FROM --platform=$BUILDPLATFORM node:22-alpine AS frontend-builder
+
+WORKDIR /app
+
+RUN corepack enable
+
+COPY frontend/package.json frontend/pnpm-lock.yaml ./
+RUN pnpm install --prod --frozen-lockfile
+
+COPY frontend/ .
+
+ENV VITE_API_URL=""
+RUN pnpm build
+
 FROM python:3.12-slim-bookworm AS builder
 
 RUN pip install poetry==1.6.1
@@ -12,7 +26,7 @@ ENV POETRY_VIRTUALENVS_CREATE=1
 
 WORKDIR /opt/backend
 
-COPY pyproject.toml poetry.lock ./
+COPY backend/pyproject.toml backend/poetry.lock ./
 
 RUN apt-get update \
     && apt-get install -y wget gnupg2 curl \
@@ -48,7 +62,8 @@ RUN apt-get update && \
     gcc
 
 
-COPY . ./opt/backend
+COPY backend/ /opt/backend
+COPY --from=frontend-builder /app/dist /opt/backend/static
 
 RUN python -c "import nltk; nltk.download('punkt'); nltk.download('punkt_tab')"
 

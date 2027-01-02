@@ -1,4 +1,4 @@
-.PHONY: help setup install fmt check lint test clean openapi-generate openapi-check frontend-fmt frontend-check frontend-lint run run-fe run-be stop migration migrate rollback psql deploy deploy-be deploy-fe
+.PHONY: help setup install fmt check lint test clean openapi-generate openapi-check frontend-fmt frontend-check frontend-lint run run-fe run-be stop migration migrate rollback psql deploy
 
 help:
 	@echo "Available targets:"
@@ -214,19 +214,9 @@ endif
 psql:
 	psql postgresql://postgres:postgres@localhost:5442/artemis
 
-deploy-be:
-	cd backend && docker buildx build \
+deploy:
+	docker buildx build \
 		--platform linux/amd64,linux/arm64 \
-		-t mrkaye97/artemis-backend:latest \
+		-t mrkaye97/artemis:latest \
 		--push \
 		.
-
-deploy-fe:
-	cd frontend && docker buildx build \
-		--platform linux/amd64,linux/arm64 \
-		-t mrkaye97/artemis-frontend:latest \
-		--push \
-		.
-
-deploy: deploy-be deploy-fe
-	@echo "Deployed backend and frontend images to Docker Hub"

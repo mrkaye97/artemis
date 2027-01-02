@@ -5,10 +5,6 @@
 
 
 export interface paths {
-  "/": {
-    /** Root */
-    get: operations["root__get"];
-  };
   "/health": {
     /** Ping */
     head: operations["ping_health_head"];
@@ -781,17 +777,6 @@ export type external = Record<string, never>;
 
 export interface operations {
 
-  /** Root */
-  root__get: {
-    responses: {
-      /** @description Successful Response */
-      200: {
-        content: {
-          "application/json": string;
-        };
-      };
-    };
-  };
   /** Ping */
   ping_health_head: {
     responses: {
