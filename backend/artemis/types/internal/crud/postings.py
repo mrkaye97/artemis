@@ -10,7 +10,6 @@ from artemis.types.shared import BaseModel
 
 class PostingMatchStatus(str, Enum):
     SAVED = "saved"
-    APPLIED = "applied"
     EXCLUDED = "excluded"
     ALL = "all"
     FAVORITE_COMPANIES = "favorite_companies"
@@ -55,7 +54,6 @@ class Posting(BaseModel):
     content__text: str | None = None
 
     is_saved_posting: bool | None = None
-    is_applied_posting: bool | None = None
     is_ignored_posting: bool | None = None
 
     last_opened_at: datetime

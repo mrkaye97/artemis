@@ -150,8 +150,6 @@ export interface paths {
     post: operations["login_api_login_post"];
   };
   "/api/applications": {
-    /** Get  Applications */
-    get: operations["get__applications_api_applications_get"];
     /** Post  Application */
     post: operations["post__application_api_applications_post"];
   };
@@ -204,30 +202,6 @@ export interface components {
       /** All Countries */
       all_countries: components["schemas"]["Country"][];
     };
-    /** Application */
-    Application: {
-      /**
-       * Posting Id
-       * Format: uuid
-       */
-      posting_id: string;
-      /**
-       * User Id
-       * Format: uuid
-       */
-      user_id: string;
-      status: components["schemas"]["ApplicationStatus"];
-      /**
-       * Created At
-       * Format: date-time
-       */
-      created_at: string;
-      /**
-       * Updated At
-       * Format: date-time
-       */
-      updated_at: string;
-    };
     /** ApplicationPost */
     ApplicationPost: {
       /**
@@ -237,16 +211,11 @@ export interface components {
       posting_id: string;
       status: components["schemas"]["ApplicationStatus"];
     };
-    /** ApplicationPostingTuple */
-    ApplicationPostingTuple: {
-      application: components["schemas"]["Application"];
-      posting: components["schemas"]["PostingWithCompany"];
-    };
     /**
      * ApplicationStatus
      * @enum {string}
      */
-    ApplicationStatus: "Excluded" | "Saved" | "Applied" | "Interviewing" | "Ghosted" | "Rejected" | "Offer Received" | "Offer Accepted" | "Offer Declined" | "Withdrew";
+    ApplicationStatus: "Excluded" | "Saved";
     /** Body_login_api_login_post */
     Body_login_api_login_post: {
       /** Grant Type */
@@ -545,20 +514,10 @@ export interface components {
       status: components["schemas"]["PreferenceFavoriteIgnore"];
     };
     /**
-     * OrderByColumn
-     * @enum {string}
-     */
-    OrderByColumn: "created_at" | "updated_at" | "company" | "status" | "job_title";
-    /**
-     * OrderByDirection
-     * @enum {string}
-     */
-    OrderByDirection: "asc" | "desc";
-    /**
      * PostingMatchStatus
      * @enum {string}
      */
-    PostingMatchStatus: "saved" | "applied" | "excluded" | "all" | "favorite_companies";
+    PostingMatchStatus: "saved" | "excluded" | "all" | "favorite_companies";
     /**
      * PostingPostedAtFilterOption
      * @enum {string}
@@ -635,8 +594,6 @@ export interface components {
       content__text?: string | null;
       /** Is Saved Posting */
       is_saved_posting?: boolean | null;
-      /** Is Applied Posting */
-      is_applied_posting?: boolean | null;
       /** Is Ignored Posting */
       is_ignored_posting?: boolean | null;
       /**
@@ -1535,30 +1492,6 @@ export interface operations {
       200: {
         content: {
           "application/json": components["schemas"]["Token"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  /** Get  Applications */
-  get__applications_api_applications_get: {
-    parameters: {
-      query?: {
-        status?: components["schemas"]["ApplicationStatus"] | null;
-        order_by_column?: components["schemas"]["OrderByColumn"];
-        order_by_direction?: components["schemas"]["OrderByDirection"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        content: {
-          "application/json": components["schemas"]["ApplicationPostingTuple"][];
         };
       };
       /** @description Validation Error */

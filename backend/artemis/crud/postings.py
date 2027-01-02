@@ -1,5 +1,4 @@
 from datetime import datetime, timezone
-from enum import Enum
 from typing import Any, cast
 from uuid import UUID
 
@@ -8,7 +7,6 @@ from bs4 import BeautifulSoup
 from sqlalchemy import Result, func, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import InstrumentedAttribute
 
 from artemis.common.asyncio import gather_max_concurrency
 from artemis.common.core import remove_non_alphas
@@ -25,10 +23,6 @@ from artemis.crud.preferences.work_environment import list_work_environments
 from artemis.db import models
 from artemis.db.database import with_query_name_otel_attr
 from artemis.db.models import ApplicationStatus
-from artemis.types.internal.crud.applications import (
-    Application,
-    ApplicationPostingTuple,
-)
 from artemis.types.internal.crud.postings import (
     Posting,
     PostingCreate,
@@ -38,19 +32,6 @@ from artemis.types.internal.crud.postings import (
     PostingWithCompany,
 )
 from artemis.types.internal.crud.preferences import UserPreferencesSchema
-
-
-class OrderByDirection(str, Enum):
-    ASC = "asc"
-    DESC = "desc"
-
-
-class OrderByColumn(str, Enum):
-    CREATED_AT = "created_at"
-    UPDATED_AT = "updated_at"
-    COMPANY = "company"
-    STATUS = "status"
-    JOB_TITLE = "job_title"
 
 
 def validate_posting(posting: models.Posting) -> Posting:
@@ -480,24 +461,6 @@ async def get_posting_matches(
                 statuses=[ApplicationStatus.EXCLUDED],
                 since=since,
             )
-        case PostingMatchStatus.APPLIED:
-            postings, count = await _get_interacted_postings(
-                db,
-                user_id=user_id,
-                limit=limit,
-                offset=offset,
-                statuses=[
-                    ApplicationStatus.APPLIED,
-                    ApplicationStatus.GHOSTED,
-                    ApplicationStatus.INTERVIEWING,
-                    ApplicationStatus.OFFER_RECEIVED,
-                    ApplicationStatus.OFFER_ACCEPTED,
-                    ApplicationStatus.OFFER_DECLINED,
-                    ApplicationStatus.WITHDREW,
-                    ApplicationStatus.REJECTED,
-                ],
-                since=since,
-            )
         case _:
             raise Exception("Only ALL status is implemented in SQL version")
 
@@ -577,39 +540,9 @@ async def populate_posting_metadata(
             last_closed_at=p.last_closed_at,
             last_opened_at=p.last_opened_at,
             company=company_id_to_company[p.company_id],
-            is_saved_posting=(
-                posting_to_app_status.get(p.id)
-                in [
-                    ApplicationStatus.SAVED,
-                    ApplicationStatus.APPLIED,
-                    ApplicationStatus.INTERVIEWING,
-                    ApplicationStatus.GHOSTED,
-                    ApplicationStatus.OFFER_ACCEPTED,
-                    ApplicationStatus.OFFER_DECLINED,
-                    ApplicationStatus.OFFER_RECEIVED,
-                    ApplicationStatus.WITHDREW,
-                    ApplicationStatus.REJECTED,
-                ]
-            )
-            or False,
-            is_applied_posting=(
-                posting_to_app_status.get(p.id)
-                in [
-                    ApplicationStatus.APPLIED,
-                    ApplicationStatus.INTERVIEWING,
-                    ApplicationStatus.GHOSTED,
-                    ApplicationStatus.OFFER_ACCEPTED,
-                    ApplicationStatus.OFFER_DECLINED,
-                    ApplicationStatus.OFFER_RECEIVED,
-                    ApplicationStatus.WITHDREW,
-                    ApplicationStatus.REJECTED,
-                ]
-            )
-            or False,
-            is_ignored_posting=(
-                posting_to_app_status.get(p.id) == ApplicationStatus.EXCLUDED
-            )
-            or False,
+            is_saved_posting=posting_to_app_status.get(p.id) == ApplicationStatus.SAVED,
+            is_ignored_posting=posting_to_app_status.get(p.id)
+            == ApplicationStatus.EXCLUDED,
         )
         for p in postings
     ]
@@ -644,67 +577,3 @@ async def get_single_company_postings(
     populated = await populate_posting_metadata(db, user_id=user_id, postings=postings)
 
     return PostingResponse(postings=populated, total=len(populated))
-
-
-def order_by_column_to_sqlalchemy_column(
-    order_by_column: OrderByColumn,
-) -> InstrumentedAttribute[Any]:
-    match order_by_column:
-        case OrderByColumn.CREATED_AT:
-            return models.Application.created_at
-        case OrderByColumn.UPDATED_AT:
-            return models.Application.updated_at
-        case OrderByColumn.COMPANY:
-            return models.Company.name
-        case OrderByColumn.STATUS:
-            return models.Application.status
-        case OrderByColumn.JOB_TITLE:
-            return models.Posting.link_text
-        case _:
-            raise Exception("Unsupported order by column")
-
-
-async def list_applications_with_posting_details(
-    db: AsyncSession,
-    user_id: UUID,
-    statuses: list[models.ApplicationStatus] | None = None,
-    order_by_column: OrderByColumn = OrderByColumn.UPDATED_AT,
-    order_by_direction: OrderByDirection = OrderByDirection.DESC,
-) -> list[ApplicationPostingTuple]:
-    base = (
-        select(models.Application, models.Posting)
-        .join(models.Posting, models.Application.posting_id == models.Posting.id)
-        .join(models.Company, models.Posting.company_id == models.Company.id)
-        .filter(
-            models.Application.user_id == user_id,
-            models.Application.status != ApplicationStatus.EXCLUDED,
-        )
-    )
-
-    if statuses:
-        base = base.filter(models.Application.status.in_(statuses))
-
-    order_by = order_by_column_to_sqlalchemy_column(order_by_column)
-    if order_by_direction == "desc":
-        base = base.order_by(order_by.desc())
-    else:
-        base = base.order_by(order_by.asc())
-
-    tuples = (await db.execute(base)).all()
-    applications = [app.t[0] for app in tuples]
-    db_postings = [app.t[1] for app in tuples]
-    postings = await populate_posting_metadata(db, user_id, db_postings)
-
-    return [
-        ApplicationPostingTuple(
-            application=Application(
-                posting_id=application.posting_id,
-                user_id=user_id,
-                status=application.status,
-                created_at=application.created_at,
-                updated_at=application.updated_at,
-            ),
-            posting=posting,
-        )
-        for (application, posting) in zip(applications, postings)
-    ]

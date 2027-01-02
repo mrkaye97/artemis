@@ -30,14 +30,6 @@ from artemis.db.database import Base
 class ApplicationStatus(Enum):
     EXCLUDED = "Excluded"
     SAVED = "Saved"
-    APPLIED = "Applied"
-    INTERVIEWING = "Interviewing"
-    GHOSTED = "Ghosted"
-    REJECTED = "Rejected"
-    OFFER_RECEIVED = "Offer Received"
-    OFFER_ACCEPTED = "Offer Accepted"
-    OFFER_DECLINED = "Offer Declined"
-    WITHDREW = "Withdrew"
 
 
 class PreferenceFavoriteIgnore(Enum):

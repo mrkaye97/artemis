@@ -376,7 +376,7 @@ class SessionManagerMock:
 
 
 @pytest.mark.asyncio()
-async def test_postings_with_applications_close_when_job_board_is_empty(
+async def test_saved_postings_close_when_job_board_is_empty(
     seed,
     strava: Company,
     session: AsyncSession,
@@ -385,14 +385,12 @@ async def test_postings_with_applications_close_when_job_board_is_empty(
         session,
         UserRegistration(first_name="Anna", email="anna@example.com", password="x"),
     )
-    applied_posting = (
+    saved_posting = (
         await get_postings_single_company(
             db=session, company_id=strava.id, only_open=True
         )
     )[0]
-    await create_application(
-        session, user.id, applied_posting, ApplicationStatus.APPLIED
-    )
+    await create_application(session, user.id, saved_posting, ApplicationStatus.SAVED)
 
     with mock.patch(
         "artemis.worker.main.SessionManager",
@@ -411,4 +409,4 @@ async def test_postings_with_applications_close_when_job_board_is_empty(
         await session.execute(
             select(Application.posting_id, Application.posting_is_open)
         )
-    ).all() == [(applied_posting.id, False)]
+    ).all() == [(saved_posting.id, False)]

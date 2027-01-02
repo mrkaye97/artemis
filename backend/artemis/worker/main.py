@@ -369,6 +369,16 @@ async def main() -> PgQueuer:
                 conn = await conn.execution_options(isolation_level="AUTOCOMMIT")
                 await conn.execute(text("VACUUM ANALYZE"))
 
+    @pgq.schedule("delete_old_job_logs", "30 6 * * *")
+    async def delete_old_job_logs(schedule: Schedule) -> None:
+        async with SessionManager() as db:
+            await db.execute(
+                text(
+                    "DELETE FROM pgqueuer_log WHERE created < now() - interval '30 days'"
+                )
+            )
+            await db.commit()
+
     @pgq.schedule("create_posting_partitions", "11 * * * *")
     async def create_partitions(schedule: Schedule) -> None:
         with tracer.start_as_current_span("artemis.worker.create_posting_partitions"):
