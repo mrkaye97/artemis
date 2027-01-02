@@ -16,6 +16,7 @@ from artemis.crud.cities import create_geo_subdivision as _create_geo_subdivisio
 from artemis.crud.postings import create_posting, get_postings_single_company
 from artemis.db.models import City, Company
 from artemis.etl.posting_collection import extract_postings_from_ats
+from artemis.services.posting_parsing.core import PostingMetadata
 from artemis.types.internal.crud.postings import PostingCreate
 from artemis.types.internal.posting_parsing import (
     EmploymentType,
@@ -25,6 +26,14 @@ from artemis.types.internal.posting_parsing import (
     YearsOfExperience,
 )
 from artemis.worker.main import PostingParsingError, ingest_postings
+
+HYBRID_FULLTIME_METADATA = PostingMetadata(
+    salary_minimum=None,
+    salary_maximum=None,
+    years_of_experience=None,
+    work_environment="hybrid",
+    employment_type="fulltime",
+)
 
 
 async def create_country(
@@ -101,8 +110,8 @@ async def test_collecting_postings(
         "artemis.worker.main.SessionManager",
         side_effect=lambda: SessionManagerMock(session),
     ), mock.patch(
-        "artemis.services.posting_parsing.core.extract_metadata_using_claude",
-        return_value={},
+        "artemis.etl.posting_collection.extract_posting_metadata",
+        return_value=HYBRID_FULLTIME_METADATA,
     ):
         await ingest_postings(
             company_id=strava.id,
@@ -296,17 +305,17 @@ async def test_llm_failure_only_skips_the_failing_posting(
     failing_href = gen_link_href("llm-fails")
     working_href = gen_link_href("llm-works")
 
-    async def fail_for_one_posting(link_href: str, **kwargs):
-        if link_href == failing_href:
+    async def fail_for_one_posting(posting: JobPosting) -> PostingMetadata:
+        if posting.href == failing_href:
             raise AnthropicError("No credits remaining")
 
-        return {"work_environment": "hybrid"}
+        return HYBRID_FULLTIME_METADATA
 
     with mock.patch(
         "artemis.worker.main.SessionManager",
         side_effect=lambda: SessionManagerMock(session),
     ), mock.patch(
-        "artemis.services.posting_parsing.work_environment.extract_metadata_using_claude",
+        "artemis.etl.posting_collection.extract_posting_metadata",
         side_effect=fail_for_one_posting,
     ):
         with pytest.raises(PostingParsingError):

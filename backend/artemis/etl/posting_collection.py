@@ -2,6 +2,7 @@ import json
 from uuid import UUID
 
 from anthropic import AnthropicError
+from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from artemis.common.core import create_md5_hash
@@ -10,12 +11,10 @@ from artemis.crud.preferences.employment_type import list_employment_types
 from artemis.crud.preferences.job_title import list_job_title_synonyms
 from artemis.crud.preferences.work_environment import list_work_environments
 from artemis.services.location import infer_location
-from artemis.services.posting_parsing.core import parse_job_title
-from artemis.services.posting_parsing.employment_type import parse_employment_type
-from artemis.services.posting_parsing.salary import parse_salary
-from artemis.services.posting_parsing.work_environment import parse_work_environment
-from artemis.services.posting_parsing.years_of_experience import (
-    parse_years_of_experience,
+from artemis.services.posting_parsing.core import (
+    extract_posting_metadata,
+    find_option_id_by_name,
+    parse_job_title,
 )
 from artemis.telemetry.logging.logger import logger
 from artemis.types.internal.crud.companies import CompanyDoNotUseOnFrontEnd
@@ -55,39 +54,20 @@ async def add_metadata_to_posting(
     if not job_title_synonym_id:
         return None
 
-    work_environment_id = await parse_work_environment(
-        title=posting.text,
-        posting_html_content=posting.content__html or "",
-        work_environment=posting.work_environment,
-        work_environment_options=work_environment_options,
-        city=posting.city,
-        link_href=posting.href,
-    )
+    metadata = await extract_posting_metadata(posting)
 
-    if not work_environment_id:
+    if not metadata:
         return None
 
-    employment_type_id = await parse_employment_type(
-        posting_html_content=posting.content__html or "",
-        title=posting.text,
-        employment_type=posting.employment_type,
-        employment_type_options=employment_type_options,
+    work_environment_id = find_option_id_by_name(
+        metadata.work_environment, work_environment_options
+    )
+    employment_type_id = find_option_id_by_name(
+        metadata.employment_type, employment_type_options
     )
 
-    if not employment_type_id:
+    if not work_environment_id or not employment_type_id:
         return None
-
-    salary = await parse_salary(
-        posting_html_content=posting.content__html or "",
-        salary=posting.salary,
-        link_href=posting.href,
-    )
-
-    years_of_experience = await parse_years_of_experience(
-        posting_html_content=posting.content__html or "",
-        link_href=posting.href,
-        years_of_experience=posting.years_of_experience.years_of_experience,
-    )
 
     return PostingCreate(
         company_id=company_id,
@@ -100,12 +80,12 @@ async def add_metadata_to_posting(
         country_id=location.country_id,
         geo_subdivision_id=location.geo_subdivision_id,
         is_open=True,
-        years_of_experience=years_of_experience,
+        years_of_experience=metadata.years_of_experience,
         work_environment_id=work_environment_id,
         job_title_synonym_id=job_title_synonym_id,
         employment_type_id=employment_type_id,
-        salary__minimum=salary.minimum if salary else None,
-        salary__maximum=salary.maximum if salary else None,
+        salary__minimum=metadata.salary_minimum,
+        salary__maximum=metadata.salary_maximum,
     )
 
 
@@ -136,7 +116,7 @@ async def prepare_postings_for_ingestion(
                 employment_type_options=employment_type_options,
                 job_title_synonym_options=job_title_synonym_options,
             )
-        except AnthropicError:
+        except (AnthropicError, ValidationError):
             logger.exception(f"Claude failed to parse {parsed_posting.href}")
             llm_failure_count += 1
             continue
