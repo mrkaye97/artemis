@@ -2,7 +2,7 @@ from artemis.common.core import map_coalesce
 from artemis.services.posting_parsing.core import (
     contains_number,
     contains_salary_keyword,
-    extract_metadata_using_openai,
+    extract_metadata_using_claude,
     extract_ranges,
     extract_relevant_html_sections,
     extract_relevant_sentences,
@@ -96,7 +96,7 @@ async def extract_salary_range_with_regex(
     return None
 
 
-async def extract_salary_range_with_openai(
+async def extract_salary_range_with_claude(
     posting_html_content: str,
     salary: Salary,
     link_href: str,
@@ -106,19 +106,22 @@ async def extract_salary_range_with_openai(
         salary=salary,
     )
 
-    openai_response = await extract_metadata_using_openai(
+    claude_response = await extract_metadata_using_claude(
         content=sentences,
         prompt="The job's salary range. If only one number is specified, that is the minimum.",
-        json_response_format='{"minimum": 100000, "maximum": 150000}',
+        json_schema_properties={
+            "minimum": {"type": ["integer", "null"]},
+            "maximum": {"type": ["integer", "null"]},
+        },
         link_href=link_href,
     )
 
-    if not openai_response:
+    if not claude_response:
         return None
 
     return Salary(
-        minimum=parse_maybe_int(openai_response.get("minimum")),
-        maximum=parse_maybe_int(openai_response.get("maximum")),
+        minimum=parse_maybe_int(claude_response.get("minimum")),
+        maximum=parse_maybe_int(claude_response.get("maximum")),
     )
 
 
@@ -128,7 +131,7 @@ async def parse_salary(
     parsers = [
         use_existing_salary,
         extract_salary_range_with_regex,
-        extract_salary_range_with_openai,
+        extract_salary_range_with_claude,
     ]
 
     return await map_coalesce(

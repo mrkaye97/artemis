@@ -8,7 +8,7 @@ from artemis.db.models import WorkEnvironment as WorkEnvironmentModel
 from artemis.services.posting_parsing.core import (
     contains_salary_keyword,
     contains_work_environment_keyword,
-    extract_metadata_using_openai,
+    extract_metadata_using_claude,
     extract_relevant_html_sections,
     extract_relevant_sentences,
     parse_maybe_str,
@@ -72,7 +72,7 @@ async def match_work_environment_to_keywords(
         return None
 
 
-async def extract_work_environment_using_openai(
+async def extract_work_environment_using_claude(
     work_environment: WorkEnvironmentParser,
     posting_html_content: str,
     link_href: str,
@@ -94,14 +94,19 @@ async def extract_work_environment_using_openai(
         ],
     )
 
-    openai_response = await extract_metadata_using_openai(
+    claude_response = await extract_metadata_using_claude(
         content=sentences,
         prompt="The job's work environment, which should be one of the following: remote, hybrid, or onsite. Please map the result to one of these three fields. For example: `telecommuting` means `remote`.",
-        json_response_format='{"work_environment": "remote"}',
+        json_schema_properties={
+            "work_environment": {
+                "type": ["string", "null"],
+                "enum": ["remote", "hybrid", "onsite", None],
+            }
+        },
         link_href=link_href,
     )
 
-    if city and not openai_response:
+    if city and not claude_response:
         return match_work_environment_to_id(
             "onsite", work_environment_options=work_environment_options
         )
@@ -112,7 +117,7 @@ async def extract_work_environment_using_openai(
             parse_maybe_str(
                 cast(
                     Literal["hybrid", "onsite", "remote"] | None,
-                    openai_response.get("work_environment"),
+                    claude_response.get("work_environment"),
                 )
             ),
         )
@@ -150,7 +155,7 @@ async def parse_work_environment(
     parsers = [
         use_initial_work_environment,
         match_work_environment_to_keywords,
-        extract_work_environment_using_openai,
+        extract_work_environment_using_claude,
     ]
 
     return await map_coalesce(

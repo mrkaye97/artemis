@@ -1,9 +1,9 @@
-from json import dumps
 from typing import Optional
 from unittest.mock import AsyncMock, patch
 
-import openai
 import pytest
+from anthropic import AnthropicError
+from anthropic.types import Message, TextBlock, ThinkingBlock, Usage
 from nltk import sent_tokenize  # type: ignore
 
 import artemis.types.internal.posting_parsing as schemas
@@ -155,7 +155,7 @@ async def test_parse_employment_type__no_exact_match_initially(
 @pytest.mark.asyncio()
 async def test_parse_years_of_experience(qualifications, expectation) -> None:
     with patch(
-        "artemis.services.posting_parsing.years_of_experience.extract_metadata_using_openai",
+        "artemis.services.posting_parsing.years_of_experience.extract_metadata_using_claude",
         return_value={"years_of_experience": expectation},
     ):
         assert (
@@ -170,7 +170,7 @@ async def test_parse_years_of_experience(qualifications, expectation) -> None:
 @pytest.mark.asyncio()
 async def test_parse_salary__canonical(posting_html_content: str) -> None:
     with patch(
-        "artemis.services.posting_parsing.salary.extract_metadata_using_openai",
+        "artemis.services.posting_parsing.salary.extract_metadata_using_claude",
         return_value={},
     ):
         assert await parse_salary(
@@ -193,7 +193,7 @@ async def test_parse_salary__canonical__nones(
     posting_html_content: str, minimum, maximum
 ) -> None:
     with patch(
-        "artemis.services.posting_parsing.salary.extract_metadata_using_openai",
+        "artemis.services.posting_parsing.salary.extract_metadata_using_claude",
         return_value={},
     ):
         assert (
@@ -207,11 +207,11 @@ async def test_parse_salary__canonical__nones(
 
 
 @pytest.mark.asyncio()
-async def test_parse_salary__no_openai_call() -> None:
+async def test_parse_salary__no_claude_call() -> None:
     with patch(
-        "artemis.services.posting_parsing.salary.extract_metadata_using_openai",
+        "artemis.services.posting_parsing.salary.extract_metadata_using_claude",
         return_value={"minimum": 100_000, "maximum": 200_000},
-    ) as mock_extract_metadata_using_openai:
+    ) as mock_extract_metadata_using_claude:
         assert await parse_salary(
             "<p>The salary range for this role is 100,000 to 200,000 USD</p>",
             schemas.Salary(),
@@ -225,7 +225,7 @@ async def test_parse_salary__no_openai_call() -> None:
             link_href="foo",
         ) == schemas.Salary(minimum=100_000, maximum=200_000)
 
-        """Job posting salary parsed from OpenAI should not take precedence over the canonical salary"""
+        """Job posting salary parsed from Claude should not take precedence over the canonical salary"""
         assert await parse_salary(
             "<p>The salary range for this role is 100,000 to 200,000 USD</p>",
             schemas.Salary(minimum=125_000),
@@ -238,22 +238,22 @@ async def test_parse_salary__no_openai_call() -> None:
             link_href="foo",
         ) == schemas.Salary(minimum=100_000, maximum=200_000)
 
-        mock_extract_metadata_using_openai.assert_not_called()
+        mock_extract_metadata_using_claude.assert_not_called()
 
 
 @pytest.mark.asyncio()
-async def test_parse_salary__openai() -> None:
+async def test_parse_salary__claude() -> None:
     with patch(
-        "artemis.services.posting_parsing.salary.extract_metadata_using_openai",
+        "artemis.services.posting_parsing.salary.extract_metadata_using_claude",
         return_value={"minimum": 100_000, "maximum": 200_000},
-    ) as mock_extract_metadata_using_openai:
+    ) as mock_extract_metadata_using_claude:
         assert await parse_salary(
             "<p>The salary range for this role is between 100,000 n' 200,000 USD</p>",
             schemas.Salary(maximum=200_000),
             link_href="foo",
         ) == schemas.Salary(minimum=100_000, maximum=200_000)
 
-        mock_extract_metadata_using_openai.assert_called_once()
+        mock_extract_metadata_using_claude.assert_called_once()
 
 
 @pytest.mark.parametrize(
@@ -275,7 +275,7 @@ async def test_parse_work_environment__canonical(
     posting_html_content: str,
 ) -> None:
     with patch(
-        "artemis.services.posting_parsing.work_environment.extract_metadata_using_openai",
+        "artemis.services.posting_parsing.work_environment.extract_metadata_using_claude",
         return_value={},
     ):
         assert (
@@ -294,13 +294,13 @@ async def test_parse_work_environment__canonical(
 
 
 @pytest.mark.asyncio()
-async def test_parse_work_environment__openai(
+async def test_parse_work_environment__claude(
     work_environment_options: list[WorkEnvironment], posting_html_content: str
 ) -> None:
     with patch(
-        "artemis.services.posting_parsing.work_environment.extract_metadata_using_openai",
+        "artemis.services.posting_parsing.work_environment.extract_metadata_using_claude",
         return_value={"work_environment": "remote"},
-    ) as mock_extract_metadata_using_openai:
+    ) as mock_extract_metadata_using_claude:
         work_environment = schemas.WorkEnvironment()
 
         result = await parse_work_environment(
@@ -313,7 +313,7 @@ async def test_parse_work_environment__openai(
         )
 
         assert result == 1
-        mock_extract_metadata_using_openai.assert_called_once()
+        mock_extract_metadata_using_claude.assert_called_once()
 
 
 @pytest.mark.parametrize(
@@ -347,15 +347,15 @@ async def test_parse_job_title(
 
 @pytest.mark.parametrize("return_value", [{}, {"work_environment": None}])
 @pytest.mark.asyncio()
-async def test_parsing__openai_failure(
+async def test_parsing__claude_failure(
     return_value: Optional[dict[str, str]],
     work_environment_options: list[WorkEnvironment],
     posting_html_content: str,
 ) -> None:
     with patch(
-        "artemis.services.posting_parsing.work_environment.extract_metadata_using_openai",
+        "artemis.services.posting_parsing.work_environment.extract_metadata_using_claude",
         return_value=return_value,
-    ) as mock_extract_metadata_using_openai:
+    ) as mock_extract_metadata_using_claude:
         work_environment = schemas.WorkEnvironment()
 
         result = await parse_work_environment(
@@ -368,66 +368,58 @@ async def test_parsing__openai_failure(
         )
 
         assert result is None
-        mock_extract_metadata_using_openai.assert_called_once()
+        mock_extract_metadata_using_claude.assert_called_once()
+
+
+def patch_claude(**kwargs):
+    return patch(
+        "artemis.services.posting_parsing.core.claude_client.messages.create",
+        new_callable=AsyncMock,
+        **kwargs,
+    )
+
+
+async def extract_years_of_experience_from_mock() -> dict[str, str | int | None]:
+    return await core.extract_metadata_using_claude(
+        content="foo",
+        prompt="bar",
+        json_schema_properties={"years_of_experience": {"type": ["integer", "null"]}},
+        link_href="foo",
+    )
 
 
 @pytest.mark.parametrize(
-    "json",
+    "stop_reason, expected",
     [
-        {},
-        None,
-        "",
+        ("end_turn", {"years_of_experience": 5}),
+        ("refusal", {}),
+        ("max_tokens", {}),
     ],
 )
 @pytest.mark.asyncio()
-async def test_openai_failure_response_handling_with_response(json) -> None:
-    with patch(
-        "artemis.services.posting_parsing.core.client.chat.completions.create",
-        new_callable=AsyncMock,
-        return_value=openai.types.chat.chat_completion.ChatCompletion(
-            choices=[
-                openai.types.chat.chat_completion.Choice(
-                    message=openai.types.chat.chat_completion.ChatCompletionMessage(
-                        content=dumps(json), role="assistant"
-                    ),
-                    finish_reason="stop",
-                    index=0,
-                )
-            ],
-            id="foo",
-            created=0,
-            model="gpt-5-nano",
-            object="chat.completion",
-        ),
-    ) as mock_chat_completion:
-        result = await core.extract_metadata_using_openai(
-            content="foo",
-            prompt="bar",
-            json_response_format="baz",
-            link_href="foo",
-        )
+async def test_claude_response_handling(stop_reason, expected) -> None:
+    response = Message(
+        id="foo",
+        content=[
+            ThinkingBlock(type="thinking", thinking="", signature="foo"),
+            TextBlock(type="text", text='{"years_of_experience": 5}'),
+        ],
+        model="claude-haiku-5-5",
+        role="assistant",
+        stop_reason=stop_reason,
+        type="message",
+        usage=Usage(input_tokens=1, output_tokens=1),
+    )
 
-        assert not result
-        mock_chat_completion.assert_called_once()
+    with patch_claude(return_value=response):
+        assert await extract_years_of_experience_from_mock() == expected
 
 
 @pytest.mark.asyncio()
-async def test_openai_failure_response_handling() -> None:
-    with patch(
-        "artemis.services.posting_parsing.core.client.chat.completions.create",
-        new_callable=AsyncMock,
-        side_effect=openai.OpenAIError("A foo went wrong"),
-    ) as mock_chat_completion:
-        with pytest.raises(openai.OpenAIError):
-            result = await core.extract_metadata_using_openai(
-                content="foo",
-                prompt="bar",
-                json_response_format="baz",
-                link_href="foo",
-            )
-
-            assert not result
-            mock_chat_completion.assert_called_once()
+async def test_claude_error_is_raised() -> None:
+    with patch_claude(side_effect=AnthropicError("A foo went wrong")):
+        with pytest.raises(AnthropicError):
+            await extract_years_of_experience_from_mock()
 
 
 @pytest.mark.parametrize(
@@ -517,7 +509,7 @@ async def test_remote_parsing_edge_cases(
     input: str,
 ) -> None:
     with patch(
-        "artemis.services.posting_parsing.work_environment.extract_metadata_using_openai",
+        "artemis.services.posting_parsing.work_environment.extract_metadata_using_claude",
         return_value={},
     ):
         assert (
@@ -538,9 +530,9 @@ async def test_greenhouse_remote_hybrid_edge_case(
     work_environment_options: list[WorkEnvironment],
 ) -> None:
     with patch(
-        "artemis.services.posting_parsing.work_environment.extract_metadata_using_openai",
+        "artemis.services.posting_parsing.work_environment.extract_metadata_using_claude",
         return_value={},
-    ) as mock_openai_call:
+    ) as mock_claude_call:
         parse_result = await parse_work_environment(
             title="Staff Product Designer, Frameworks (Hybrid)",
             work_environment=schemas.WorkEnvironment(work_environment=""),
@@ -550,5 +542,5 @@ async def test_greenhouse_remote_hybrid_edge_case(
             link_href="foo",
         )
 
-        mock_openai_call.assert_not_called()
+        mock_claude_call.assert_not_called()
         assert parse_result == 2

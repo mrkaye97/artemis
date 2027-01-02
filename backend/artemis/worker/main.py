@@ -37,6 +37,10 @@ from artemis.types.internal.crud.postings import PostingUpdate
 from artemis.types.internal.posting_parsing import JobPosting
 
 
+class PostingParsingError(Exception):
+    pass
+
+
 async def find_missing_postings_by_url(
     db: AsyncSession,
     urls: list[str],
@@ -56,13 +60,13 @@ async def find_missing_postings_by_url(
 
 async def ingest_new_postings(
     db: AsyncSession, postings: list[JobPosting], company_id: UUID
-) -> None:
+) -> int:
     missing_hrefs = await find_missing_postings_by_url(
         db,
         urls=[posting.href for posting in postings],
     )
 
-    new_postings_to_ingest = await prepare_postings_for_ingestion(
+    prepared = await prepare_postings_for_ingestion(
         db,
         parsed_postings=[
             posting for posting in postings if posting.href in missing_hrefs
@@ -71,10 +75,10 @@ async def ingest_new_postings(
     )
 
     logger.info(
-        f"Ingesting {len(new_postings_to_ingest)} new postings for company {company_id}"
+        f"Ingesting {len(prepared.postings)} new postings for company {company_id}"
     )
 
-    for posting in new_postings_to_ingest:
+    for posting in prepared.postings:
         values = posting.model_dump()
         values.pop("content__html")
 
@@ -82,6 +86,8 @@ async def ingest_new_postings(
             db,
             posting=posting,
         )
+
+    return prepared.llm_failure_count
 
 
 async def update_open_closed_statuses(
@@ -144,7 +150,8 @@ async def update_existing_postings(
     db: AsyncSession,
     company_id: UUID,
     parsed_postings: list[JobPosting],
-) -> None:
+) -> int:
+    llm_failure_count = 0
     existing_postings = await get_postings_single_company(
         db, company_id=company_id, only_open=True
     )
@@ -190,16 +197,18 @@ async def update_existing_postings(
             settings.env != "PROD"
             and posting_to_update.text != existing_posting.link_text
         ):
-            to_update_ls = await prepare_postings_for_ingestion(
+            prepared = await prepare_postings_for_ingestion(
                 db,
                 parsed_postings=[posting_to_update],
                 company_id=company_id,
             )
 
-            if not to_update_ls:
+            llm_failure_count += prepared.llm_failure_count
+
+            if not prepared.postings:
                 continue
 
-            to_update = to_update_ls[0]
+            to_update = prepared.postings[0]
 
             ## For logging purposes, we want to remove the content__html field
             new_values = to_update.model_dump()
@@ -232,6 +241,8 @@ async def update_existing_postings(
                 ),
             )
 
+    return llm_failure_count
+
 
 async def ingest_postings(
     company_id: UUID, parsed_postings: list[JobPosting], result_hash: str
@@ -240,7 +251,7 @@ async def ingest_postings(
         return None
 
     async with SessionManager() as db:
-        await ingest_new_postings(
+        new_posting_failures = await ingest_new_postings(
             db,
             postings=parsed_postings,
             company_id=company_id,
@@ -252,11 +263,19 @@ async def ingest_postings(
             parsed_postings=parsed_postings,
         )
 
-        await update_existing_postings(
+        updated_posting_failures = await update_existing_postings(
             db,
             company_id=company_id,
             parsed_postings=parsed_postings,
         )
+
+        llm_failure_count = new_posting_failures + updated_posting_failures
+
+        ## Raise before saving the hash so that the next run retries these postings
+        if llm_failure_count:
+            raise PostingParsingError(
+                f"Claude failed to parse {llm_failure_count} postings for company {company_id}"
+            )
 
         await set_last_extraction_result_hash(
             db, company_id=company_id, hash=result_hash
@@ -306,14 +325,28 @@ async def main() -> PgQueuer:
                 max_concurrency=5,
             )
 
+            failed_company_ids: list[UUID] = []
+
             for record in extraction_results:
                 if not record:
                     continue
 
-                await ingest_postings(
-                    company_id=record.company_id,
-                    parsed_postings=record.postings,
-                    result_hash=record.result_hash,
+                try:
+                    await ingest_postings(
+                        company_id=record.company_id,
+                        parsed_postings=record.postings,
+                        result_hash=record.result_hash,
+                    )
+                except Exception:
+                    logger.exception(
+                        f"Failed to ingest postings for company {record.company_id}"
+                    )
+                    failed_company_ids.append(record.company_id)
+
+            ## Raise so that the job is recorded as failed, which the Grafana alert watches
+            if failed_company_ids:
+                raise RuntimeError(
+                    f"Failed to ingest postings for companies {failed_company_ids}"
                 )
 
     @pgq.schedule("analyze_tables", "0 * * * *")

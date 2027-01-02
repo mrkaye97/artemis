@@ -4,7 +4,7 @@ from artemis.services.posting_parsing.core import (
     contains_salary_keyword,
     contains_years_of_experience_keyword,
     extract_individual_numbers,
-    extract_metadata_using_openai,
+    extract_metadata_using_claude,
     extract_ranges,
     extract_relevant_html_sections,
     extract_relevant_sentences,
@@ -60,7 +60,7 @@ async def parse_years_of_experience(
     max_from_individual_numbers = maybe_max([x for x in individual_numbers if x < 20])
 
     ## Finally, if we end up with `-999` for both the ranges and the individual numbers,
-    ## we should fall back to trying to use OpenAI to parse
+    ## we should fall back to trying to use Claude to parse
     if max_from_individual_numbers is None and max_from_yoe_ranges is None:
         if not sections_with_years_of_experience_keyword:
             sections_with_years_of_experience_keyword = extract_relevant_html_sections(
@@ -85,17 +85,19 @@ async def parse_years_of_experience(
                 ],
             )
 
-        openai_response = await extract_metadata_using_openai(
+        claude_response = await extract_metadata_using_claude(
             content=sentences,
             prompt="The job's minimum years of experience required. This should be an integer. If the posting specifies a range, please return the minimum. If the job does not explicitly state how many years of experience are required, return null.",
-            json_response_format='{"years_of_experience": 5}',
+            json_schema_properties={
+                "years_of_experience": {"type": ["integer", "null"]}
+            },
             link_href=link_href,
         )
 
-        if not openai_response:
+        if not claude_response:
             return None
 
-        return parse_maybe_int(openai_response.get("years_of_experience"))
+        return parse_maybe_int(claude_response.get("years_of_experience"))
 
     ## Otherwise, pick the max of the two numbers we parsed out
     else:

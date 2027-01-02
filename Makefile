@@ -74,15 +74,15 @@ setup:
 		echo "S3_ACCESS_KEY=user" >> backend/.env; \
 		echo "S3_SECRET_KEY=password" >> backend/.env; \
 		echo "S3_BUCKET=artemis" >> backend/.env; \
-		echo "OPENAI_API_KEY=your_openai_api_key_here" >> backend/.env; \
+		echo "ANTHROPIC_API_KEY=your_anthropic_api_key_here" >> backend/.env; \
 		echo "✓ Created backend/.env template"; \
-		echo "⚠️  Don't forget to update OPENAI_API_KEY in backend/.env"; \
+		echo "⚠️  Don't forget to update ANTHROPIC_API_KEY in backend/.env"; \
 	else \
 		echo "✓ backend/.env already exists"; \
 	fi
 	@echo ""
 	@echo "==> Setup complete! Next steps:"
-	@echo "  1. Update backend/.env with your OpenAI API key"
+	@echo "  1. Update backend/.env with your Anthropic API key"
 	@echo "  2. Start services: make run"
 	@echo "  3. Visit http://localhost:3000"
 

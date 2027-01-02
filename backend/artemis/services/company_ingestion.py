@@ -1,9 +1,7 @@
 from uuid import UUID
 
 import aiohttp
-import instructor
 from bs4 import BeautifulSoup
-from openai import AsyncOpenAI
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from artemis.common.core import strip_scheme
@@ -15,6 +13,7 @@ from artemis.crud.companies import (
 )
 from artemis.etl.posting_collection import extract_postings_from_ats
 from artemis.services.ats import infer_ats_from_name
+from artemis.services.claude import claude_client, get_text_from_response
 from artemis.services.s3 import S3Service
 from artemis.telemetry.logging.logger import logger
 from artemis.types.internal.crud.companies import (
@@ -25,10 +24,6 @@ from artemis.types.internal.crud.companies import (
 )
 from artemis.types.internal.posting_parsing import JobPosting
 from artemis.worker.main import ingest_postings
-
-openai_client = instructor.patch(
-    AsyncOpenAI(api_key=settings.openai_api_key.get_secret_value())
-)
 
 
 def _format_posting(html: str, index: int) -> str:
@@ -57,8 +52,10 @@ async def create_company_description(
     )
 
     try:
-        completion = await openai_client.chat.completions.create(
-            model="gpt-5-nano",
+        response = await claude_client.messages.create(
+            model=settings.claude_model,
+            max_tokens=2048,
+            output_config={"effort": "low"},
             messages=[
                 {
                     "role": "user",
@@ -104,9 +101,7 @@ async def create_company_description(
             ],
         )
 
-        description = completion.choices[0].message.content
-
-        return description.strip() if description else None
+        return get_text_from_response(response).strip() or None
     except Exception:
         logger.exception(f"Error generating company description for {name}")
         return ""

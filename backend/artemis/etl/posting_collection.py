@@ -1,6 +1,7 @@
 import json
 from uuid import UUID
 
+from anthropic import AnthropicError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from artemis.common.core import create_md5_hash
@@ -16,6 +17,7 @@ from artemis.services.posting_parsing.work_environment import parse_work_environ
 from artemis.services.posting_parsing.years_of_experience import (
     parse_years_of_experience,
 )
+from artemis.telemetry.logging.logger import logger
 from artemis.types.internal.crud.companies import CompanyDoNotUseOnFrontEnd
 from artemis.types.internal.crud.postings import PostingCreate
 from artemis.types.internal.crud.preferences import (
@@ -107,20 +109,26 @@ async def add_metadata_to_posting(
     )
 
 
+class PreparedPostings(BaseModel):
+    postings: list[PostingCreate]
+    llm_failure_count: int
+
+
 async def prepare_postings_for_ingestion(
     db: AsyncSession,
     parsed_postings: list[JobPosting],
     company_id: UUID,
-) -> list[PostingCreate]:
+) -> PreparedPostings:
     work_environment_options = await list_work_environments(db)
     job_title_synonym_options = await list_job_title_synonyms(db)
     employment_type_options = await list_employment_types(db)
 
-    return [
-        x
-        for parsed_posting in parsed_postings
-        if (
-            x := await add_metadata_to_posting(
+    postings: list[PostingCreate] = []
+    llm_failure_count = 0
+
+    for parsed_posting in parsed_postings:
+        try:
+            posting = await add_metadata_to_posting(
                 db,
                 company_id=company_id,
                 posting=parsed_posting,
@@ -128,8 +136,15 @@ async def prepare_postings_for_ingestion(
                 employment_type_options=employment_type_options,
                 job_title_synonym_options=job_title_synonym_options,
             )
-        )
-    ]
+        except AnthropicError:
+            logger.exception(f"Claude failed to parse {parsed_posting.href}")
+            llm_failure_count += 1
+            continue
+
+        if posting:
+            postings.append(posting)
+
+    return PreparedPostings(postings=postings, llm_failure_count=llm_failure_count)
 
 
 class ATSExtractionResult(BaseModel):

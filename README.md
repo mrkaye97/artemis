@@ -85,7 +85,7 @@ Note: The first run will take a while.
 
 ### Environment Configuration
 
-`make setup` creates a `.env` template in the `backend` directory. Update it with your OpenAI API key:
+`make setup` creates a `.env` template in the `backend` directory. Update it with your Anthropic API key:
 
 ```bash
 DATABASE_URL=postgresql://postgres:postgres@localhost:5442/artemis
@@ -93,7 +93,7 @@ S3_ENDPOINT=http://localhost:9000
 S3_ACCESS_KEY=user
 S3_SECRET_KEY=password
 S3_BUCKET=artemis
-OPENAI_API_KEY=your_openai_api_key  # For AI-powered parsing
+ANTHROPIC_API_KEY=your_anthropic_api_key  # For AI-powered parsing
 ```
 
 ## Development
@@ -139,7 +139,7 @@ make rollback count=1
 
 ## Tech Stack
 
-**Backend**: FastAPI, SQLAlchemy, PostgreSQL, Alembic, OpenAI
+**Backend**: FastAPI, SQLAlchemy, PostgreSQL, Alembic, Claude
 **Frontend**: React, TanStack Router, TanStack Query, Radix UI, Tailwind CSS
 **Infrastructure**: Docker, MinIO (S3-compatible storage), pgqueuer (background jobs)
 **Observability**: OpenTelemetry

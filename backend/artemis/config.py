@@ -15,7 +15,8 @@ class Settings(BaseSettings):
         "postgresql://postgres:postgres@localhost:5442/artemis"
     )
 
-    openai_api_key: SecretStr = SecretStr("your-api-key-change-this-in-production")
+    anthropic_api_key: SecretStr = SecretStr("your-api-key-change-this-in-production")
+    claude_model: str = "claude-haiku-5-5"
 
     s3_bucket: str = ""
     cdn_root_url: str = ""

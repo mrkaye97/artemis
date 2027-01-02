@@ -6,6 +6,8 @@ from warnings import warn
 
 import pytest
 import pytest_asyncio
+from anthropic import AnthropicError
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from artemis.common.core import create_md5_hash
@@ -22,7 +24,7 @@ from artemis.types.internal.posting_parsing import (
     WorkEnvironment,
     YearsOfExperience,
 )
-from artemis.worker.main import ingest_postings
+from artemis.worker.main import PostingParsingError, ingest_postings
 
 
 async def create_country(
@@ -99,7 +101,7 @@ async def test_collecting_postings(
         "artemis.worker.main.SessionManager",
         side_effect=lambda: SessionManagerMock(session),
     ), mock.patch(
-        "artemis.services.posting_parsing.core.extract_metadata_using_openai",
+        "artemis.services.posting_parsing.core.extract_metadata_using_claude",
         return_value={},
     ):
         await ingest_postings(
@@ -283,6 +285,67 @@ async def test_hash_correctly_skips_if_no_change(
             await extract_postings_from_ats(company=strava)
         ).result_hash == expected_hash
         mock_collector.assert_called_once()
+
+
+@pytest.mark.asyncio()
+async def test_llm_failure_only_skips_the_failing_posting(
+    seed,
+    strava: Company,
+    session: AsyncSession,
+):
+    failing_href = gen_link_href("llm-fails")
+    working_href = gen_link_href("llm-works")
+
+    async def fail_for_one_posting(link_href: str, **kwargs):
+        if link_href == failing_href:
+            raise AnthropicError("No credits remaining")
+
+        return {"work_environment": "hybrid"}
+
+    with mock.patch(
+        "artemis.worker.main.SessionManager",
+        side_effect=lambda: SessionManagerMock(session),
+    ), mock.patch(
+        "artemis.services.posting_parsing.work_environment.extract_metadata_using_claude",
+        side_effect=fail_for_one_posting,
+    ):
+        with pytest.raises(PostingParsingError):
+            await ingest_postings(
+                company_id=strava.id,
+                result_hash="new-hash",
+                parsed_postings=[
+                    JobPosting(
+                        text="Software Engineer",
+                        href=href,
+                        city="Boston, MA",
+                        country="USA",
+                        work_environment=WorkEnvironment(),
+                        years_of_experience=YearsOfExperience(),
+                        salary=Salary(),
+                        employment_type=EmploymentType(),
+                    )
+                    for href in [failing_href, working_href]
+                ],
+            )
+
+    is_open_by_href = {
+        posting.link_href: posting.is_open
+        for posting in await get_postings_single_company(
+            db=session, company_id=strava.id, only_open=False
+        )
+    }
+
+    assert failing_href not in is_open_by_href
+    assert is_open_by_href[working_href]
+    assert not is_open_by_href[gen_link_href("should-be-deleted")]
+
+    ## The hash has to stay unset so that the next run retries the failed posting
+    company = await session.scalar(
+        select(Company)
+        .where(Company.id == strava.id)
+        .execution_options(populate_existing=True)
+    )
+    assert company.last_ats_extraction_response_content_hash != "new-hash"
 
 
 class SessionManagerMock:

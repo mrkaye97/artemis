@@ -3,19 +3,16 @@ import re
 from typing import Any, Callable, cast
 from uuid import UUID
 
-import instructor
 from bs4 import BeautifulSoup, NavigableString, Tag
 from nltk import ngrams, sent_tokenize, word_tokenize  # type: ignore
-from openai import AsyncOpenAI
-from openai.types.shared_params import ResponseFormatJSONObject
 
 from artemis.common.core import deduplicate_list
 from artemis.config import settings
+from artemis.services.claude import claude_client, get_text_from_response
+from artemis.telemetry.logging.logger import logger
 from artemis.types.internal.crud.preferences import JobTitleSynonym
 
-client = instructor.patch(
-    AsyncOpenAI(api_key=settings.openai_api_key.get_secret_value())
-)
+JSONSchemaProperty = dict[str, str | list[str | None]]
 
 NUMBER_TO_DIGIT_MAP = {
     "zero": 0,
@@ -42,9 +39,12 @@ NUMBER_TO_DIGIT_MAP = {
 }
 
 
-async def extract_metadata_using_openai(
-    content: str | None, prompt: str, json_response_format: str, link_href: str
-) -> dict[str, str | int]:
+async def extract_metadata_using_claude(
+    content: str | None,
+    prompt: str,
+    json_schema_properties: dict[str, JSONSchemaProperty],
+    link_href: str,
+) -> dict[str, str | int | None]:
     if not settings.llm_parsing_enabled:
         return {}
 
@@ -60,41 +60,38 @@ async def extract_metadata_using_openai(
     sentences = [sentence.rstrip(".").strip() for sentence in sent_tokenize(content)]
     content = " ".join(deduplicate_list(sentences))
 
-    system_prompt = """
-        You are a job posting parsing expert. Please extract the following information from these portions of a job posting: {prompt}
+    response = await claude_client.messages.create(
+        model=settings.claude_model,
+        max_tokens=2048,
+        system=f"""
+            You are a job posting parsing expert. Please extract the following information from these portions of a job posting: {prompt}
 
-        Return your response as a JSON formatted like this:
-
-        {json_response_format}
-
-        If you can't find the matching information, just return `null`.
-    """.format(
-        prompt=prompt, json_response_format=json_response_format
-    )
-
-    completion = await client.chat.completions.create(
-        model="gpt-5-nano",
-        messages=[
-            {
-                "role": "system",
-                "content": system_prompt,
+            If you can't find the matching information, use `null`.
+        """,
+        messages=[{"role": "user", "content": content}],
+        output_config={
+            "effort": "low",
+            "format": {
+                "type": "json_schema",
+                "schema": {
+                    "type": "object",
+                    "properties": json_schema_properties,
+                    "required": list(json_schema_properties),
+                    "additionalProperties": False,
+                },
             },
-            {"role": "user", "content": content},
-        ],
-        response_format=ResponseFormatJSONObject(type="json_object"),
+        },
     )
 
-    result = completion.choices[0].message.content
-
-    if not result:
+    if response.stop_reason != "end_turn":
+        logger.warning(
+            f"Claude stopped with {response.stop_reason} while parsing {link_href}"
+        )
         return {}
 
-    try:
-        parsed = cast(dict[str, str | int], json.loads(result))
-
-        return parsed
-    except json.JSONDecodeError:
-        return {}
+    return cast(
+        dict[str, str | int | None], json.loads(get_text_from_response(response))
+    )
 
 
 def extract_relevant_html_sections(
