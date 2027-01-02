@@ -277,11 +277,6 @@ class Posting(Base, ArtemisColumnsMixin):
             "company_id",
             "last_opened_at",
         ),
-        Index(
-            "ix_posting_content_search",
-            "content_search_vector",
-            postgresql_using="gin",
-        ),
         PrimaryKeyConstraint("id", "is_open", "last_opened_at", name="posting_pk"),
         UniqueConstraint("link_href", "company_id", "is_open", "last_opened_at"),
         {"postgresql_partition_by": "LIST (is_open)"},
@@ -415,7 +410,6 @@ def create_partitions(_target: Any, connection: Connection, **_kw: Any) -> None:
         CREATE TABLE IF NOT EXISTS posting_false
             PARTITION OF posting
             FOR VALUES IN (FALSE)
-            PARTITION BY RANGE (last_opened_at)
     """
         )
     )

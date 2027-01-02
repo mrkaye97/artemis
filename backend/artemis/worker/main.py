@@ -405,15 +405,6 @@ async def main() -> PgQueuer:
                         """
                     )
                 )
-                await db.execute(
-                    text(
-                        f"""
-                        CREATE TABLE IF NOT EXISTS posting_false_{next_monday.replace('-', '_')}
-                            PARTITION OF posting_false
-                            FOR VALUES FROM ('{next_monday}') TO ('{two_weeks_from_monday}')
-                        """
-                    )
-                )
 
                 await db.commit()
 
