@@ -139,7 +139,7 @@ class CompanyDoNotUseOnFrontEnd(CompanyBase):
 class CompanyUpdate(BaseModel):
     name: str | None = None
     site_url: str | None = None
-    ats: ATS | None = None
+    ats_name: ATS | None = None
     ats_api_url: str | None = None
     board_url: str | None = None
     description: str | None = None

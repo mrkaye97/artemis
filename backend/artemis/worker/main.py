@@ -31,6 +31,7 @@ from artemis.etl.posting_collection import (
     extract_postings_from_ats,
     prepare_postings_for_ingestion,
 )
+from artemis.services.job_board_repair import repair_broken_job_boards
 from artemis.telemetry.logging.logger import logger
 from artemis.telemetry.tracing import get_tracer
 from artemis.types.internal.crud.postings import PostingUpdate
@@ -439,5 +440,14 @@ async def main() -> PgQueuer:
                     "ingest_postings",
                     encoded_ids,
                 )
+
+    @pgq.schedule("dispatch_job_board_repair_cron", "0 12 1 * *")
+    async def dispatch_job_board_repair_cron(schedule: Schedule) -> None:
+        await q.enqueue("repair_broken_job_boards", None)
+
+    @pgq.entrypoint("repair_broken_job_boards", concurrency_limit=1)
+    async def perform_job_board_repair(job: Job) -> None:
+        with tracer.start_as_current_span("artemis.worker.repair_broken_job_boards"):
+            await repair_broken_job_boards()
 
     return pgq
