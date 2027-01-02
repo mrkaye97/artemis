@@ -42,7 +42,7 @@ async def list_cities(
         .join(Country, City.country_id == Country.id, isouter=True)
     )
 
-    if ids:
+    if ids is not None:
         base = base.filter(City.id.in_(ids))
 
     if country_id:
@@ -86,7 +86,7 @@ async def list_countries(
 ) -> list[CountrySchema]:
     base = select(Country)
 
-    if ids:
+    if ids is not None:
         base = base.filter(Country.id.in_(ids))
 
     base = base.order_by(Country.name)
@@ -107,7 +107,7 @@ async def list_geo_subdivisions(
 ) -> list[GeoSubdivisionSchema]:
     base = select(GeoSubdivision)
 
-    if ids:
+    if ids is not None:
         base = base.filter(GeoSubdivision.id.in_(ids))
 
     if country_id:

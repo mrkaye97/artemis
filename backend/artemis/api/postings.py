@@ -12,7 +12,6 @@ from artemis.types.client.response import CustomResponseMessage, PostingResponse
 from artemis.types.internal.crud.postings import (
     PostingMatchStatus as PostingMatchStatus,
 )
-from artemis.worker.main import create_pgqueuer
 
 router = APIRouter(prefix="/api")
 
@@ -110,10 +109,3 @@ async def get_posting(
         raise Exception("Posting not found after metadata population")
 
     return PostingResponse(postings=pwc, total=1)
-
-
-@router.post("/postings/ingest")
-async def run_posting_ingestion_job() -> list[int]:
-    _, q = await create_pgqueuer()
-
-    return await q.enqueue("dispatch_posting_ingestion", None)
